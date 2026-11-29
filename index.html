@@ -2794,7 +2794,7 @@ async function searchFoodDatabase(term){
    const exact=name===q,prefix=name.startsWith(q),all=hit===terms.length;
    const score=(exact?1000:0)+(prefix?300:0)+hit*20+(name.includes(q)?100:0);
    return {f,hit,exact,prefix,all,score};
-  }).filter(x=>x.all).sort((a,b)=>b.score-a.score||a.f.name.localeCompare(b.f.name)).slice(0,35);
+  }).filter(x=>x.all).sort((a,b)=>b.score-a.score||a.f.name.localeCompare(b.f.name)).slice(0,20);
   matches.forEach(({f})=>{
    const p=f.per100||{};
    if(![p.calories,p.protein,p.carbs,p.fat].every(v=>v!==null&&v!==undefined&&Number.isFinite(Number(v))))return;
@@ -2805,7 +2805,7 @@ async function searchFoodDatabase(term){
  const fetchProducts=async(url,source,limit,brandOnly=false)=>{
   const res=await fetch(url);if(!res.ok)throw new Error("Branded food search unavailable");
   const data=await res.json();
-  (data.products||[]).forEach(p=>{
+  (data.products||[]).slice(0,limit).forEach(p=>{
    const name=(p.product_name||p.product_name_en||"").trim(),brand=p.brands||"",n=p.nutriments||"";
    const kcal=n["energy-kcal_100g"]??(n["energy_100g"]?Math.round(n["energy_100g"]/4.184):null);
    const protein=n.proteins_100g,carbs=n.carbohydrates_100g,fat=n.fat_100g;
@@ -2816,10 +2816,10 @@ async function searchFoodDatabase(term){
  };
  const base="https://world.openfoodfacts.org/cgi/search.pl?search_terms="+encodeURIComponent(q)+"&search_simple=1&action=process&json=1&page_size=";
  try{
-  await fetchProducts(base+"50&sort_by=unique_scans_n&fields=product_name,product_name_en,brands,nutriments&brands_tags=aldi","ALDI product database",35,true);
+  await fetchProducts(base+"50&sort_by=unique_scans_n&fields=product_name,product_name_en,brands,nutriments&brands_tags=aldi","ALDI product database",20,true);
  }catch(e){console.warn("Aldi food search:",e);}
  try{
-  await fetchProducts(base+"50&sort_by=unique_scans_n&fields=product_name,product_name_en,brands,nutriments","Open Food Facts",35,false);
+  await fetchProducts(base+"50&sort_by=unique_scans_n&fields=product_name,product_name_en,brands,nutriments","Open Food Facts",20,false);
  }catch(e){console.warn("Branded food search:",e);}
  if(requestId!==foodSearchRequestId)return;
  if(list.options.length>60){Array.from(list.options).slice(60).forEach(opt=>opt.remove());}
