@@ -166,6 +166,50 @@ footer{text-align:center;color:#69705f;font-size:10px;letter-spacing:2px;margin-
 
 /* Always-visible meal plan builder totals */
 #coachMealPlanLiveTotals{position:sticky;top:8px;z-index:5;margin:12px 0 16px;padding:13px;background:#1b2410;border:1px solid #789c19;border-radius:13px;box-shadow:0 8px 24px #0008}.coach-meal-live-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.coach-meal-live-head strong{font-size:12px;letter-spacing:1px;color:var(--lime)}.coach-meal-live-head span{font-size:10px;color:var(--muted)}.coach-meal-live-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.coach-meal-live-grid>div{min-width:0;padding:9px 8px;background:#0b0f08;border:1px solid #3d4b29;border-radius:9px}.coach-meal-live-grid small{display:block;color:var(--muted);font-size:9px;font-weight:850;letter-spacing:.7px}.coach-meal-live-grid strong{display:block;color:var(--white);font-size:clamp(15px,3.5vw,21px);line-height:1.25;margin-top:5px;overflow-wrap:anywhere}.meal-summary{padding:8px 10px;margin-top:9px;background:#1b2410;border:1px solid #3d4b29;border-radius:8px;line-height:1.5}@media(max-width:390px){.coach-meal-live-grid{gap:5px}.coach-meal-live-grid>div{padding:8px 5px}.coach-meal-live-grid strong{font-size:14px}}
+
+/* Client nutrition UI polish v2 — CSS only; no data, state, or logging logic changed */
+#foodDiaryView{padding:clamp(15px,3.5vw,26px);overflow:hidden}
+#foodDiaryView>.eyebrow{letter-spacing:2px;margin-bottom:5px}
+#foodDiaryView>.heading{font-size:clamp(25px,5vw,32px);line-height:1.12;margin:5px 0 8px}
+#foodDiaryView>p.muted{font-size:14px;max-width:680px;margin:0 0 18px}
+#foodDiaryView #foodDate{max-width:100%;min-height:48px;background:#0c1009;border-color:#343b2c}
+#foodDiaryView .section-title{font-size:18px;letter-spacing:-.25px;margin-top:23px!important}
+#foodDiaryView .grid>.tile{min-height:108px;border-radius:16px;padding:16px;background:linear-gradient(145deg,#171b14,#0d100a);border-color:#30382a}
+#foodDiaryView .grid>.tile:first-child strong{font-size:clamp(26px,6vw,34px)}
+#foodDiaryView .grid>.tile strong{font-size:clamp(23px,5vw,31px);font-weight:900;letter-spacing:-.6px;margin:9px 0 5px}
+#foodDiaryView .grid>.tile span{font-size:12px}
+#foodTargetSummary{padding:16px!important;border-radius:16px;border:1px solid #3b4630;background:linear-gradient(145deg,#1b2017,#0e120b)}
+#foodTargetSummary>div{padding:9px 0!important;border-bottom-color:#343b2c!important;align-items:center!important}
+#foodTargetSummary>div:last-child{border-bottom:0!important}
+#clientNutritionDayType{min-height:48px;border-radius:12px;background:#10140d;border-color:#3c4631}
+#clientNutritionDayStatus{font-size:12px;line-height:1.45}
+#clientMealPlanSection,#foodDiaryView>details:not(#clientMealPlanSection){margin:12px 0!important;border:1px solid #343b2c;border-radius:16px;background:linear-gradient(145deg,#171b14,#10130d);overflow:hidden}
+#foodDiaryView>details>summary{display:flex;align-items:center;justify-content:space-between;gap:14px;cursor:pointer;list-style:none;padding:17px 16px;min-height:72px}
+#foodDiaryView>details>summary::-webkit-details-marker{display:none}
+#foodDiaryView>details>summary>span:first-child{display:grid;gap:5px;min-width:0}
+#foodDiaryView>details>summary strong{font-size:15px;line-height:1.3}
+#foodDiaryView>details>summary small{font-size:12px;line-height:1.45;color:var(--muted)}
+#foodDiaryView .accordion-mark{display:grid;place-items:center;width:36px;height:36px;flex:0 0 36px;border-radius:50%;background:#252c1e;color:var(--lime);font-size:23px;font-weight:900}
+#foodDiaryView>details[open]>summary{border-bottom:1px solid #343b2c;background:#141910}
+#foodDiaryView .nutrition-accordion-body{padding:15px}
+#clientMealPlan .meal-plan-block{padding:15px;margin:12px 0;border-radius:15px;background:linear-gradient(145deg,#171b14,#0c1009);border-color:#343b2c}
+#clientMealPlan .meal-plan-block h3{font-size:17px;margin-bottom:12px}
+#clientMealPlan .client-meal-check-row{padding:11px 12px;border-radius:12px}
+#clientMealPlan .client-meal-food-row{padding:11px 0;gap:8px}
+#clientMealPlan .client-meal-food-row input{border-radius:9px;background:#090c07}
+#clientMealPlan .meal-plan-block .primary{border-radius:12px;letter-spacing:.25px}
+#foodDiaryEntries{display:grid;gap:10px}
+#foodDiaryEntries .diary-meal-group{margin:0;padding:0;border:1px solid #343b2c;border-radius:14px;background:#11150e;overflow:hidden}
+#foodDiaryEntries .diary-meal-dropdown{margin:0}
+#foodDiaryEntries .diary-meal-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:15px 16px;cursor:pointer;list-style:none}
+#foodDiaryEntries .diary-meal-heading::-webkit-details-marker{display:none}
+#foodDiaryEntries .diary-meal-heading strong{color:var(--lime);font-size:15px}
+#foodDiaryEntries .diary-meal-heading span{font-size:12px;color:var(--muted);text-align:right}
+#foodDiaryEntries .diary-food-row{margin:0 12px 10px!important;min-height:0;padding:12px;border-radius:11px;background:#0c1009;border-color:#30382a}
+#foodDiaryView .food-search-wrap{position:relative}
+#foodDiaryView .food-search-results{z-index:30;border:1px solid #46513a;border-radius:12px;background:#10140d;box-shadow:0 12px 30px #0008;overflow:hidden}
+#foodDiaryView button{min-height:44px;border-radius:12px}
+@media(max-width:560px){#foodDiaryView .grid>.tile{padding:14px;min-height:102px}#foodDiaryView>details>summary{padding:15px 13px}#foodDiaryView .nutrition-accordion-body{padding:12px}}
 </style>
 </head>
 <body><main>
