@@ -2786,7 +2786,7 @@ async function searchFoodDatabase(term){
    "prawns":["prawns","shrimp"],
    "shrimp":["shrimp","prawns"]
   };
-  const terms=q.split(/\\s+/).filter(Boolean);
+  const terms=q.split(/\s+/).filter(Boolean);
   const expanded=terms.map(t=>aliases[t]||[t]);
   const matches=foods.map(f=>{
    const name=String(f.name||"").toLowerCase();
