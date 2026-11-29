@@ -2728,7 +2728,7 @@ function showFoodSearchResults(){
  const list=$("foodSearchOptions"),box=$("foodSearchResults"),input=$("foodName");if(!list||!box||!input)return;
  box.replaceChildren();
  if(!list.options.length){hideFoodSearchResults();return;}
- Array.from(list.options).slice(0,30).forEach(opt=>{
+ Array.from(list.options).slice(0,60).forEach(opt=>{
   const item=foodLookupCache.get(opt.value.toLowerCase());if(!item)return;
   const button=document.createElement("button");button.type="button";button.className="food-search-result";button.setAttribute("role","option");
   const title=document.createElement("span");title.className="food-search-result-title";title.textContent=item.name;
@@ -2758,12 +2758,43 @@ async function searchFoodDatabase(term){
  // CoFID: concise, relevant UK reference-food matches, ranked by exact and prefix matches.
  try{
   const foods=await loadCofidFoods();
-  const terms=q.split(/\s+/).filter(Boolean);
+  const aliases={
+   "cooked":["cooked","roasted","grilled","boiled","baked","fried"],
+   "grilled":["grilled","roasted","cooked"],
+   "roasted":["roasted","cooked","grilled"],
+   "sliced":["sliced","slices","pieces"],
+   "slices":["slices","sliced","pieces"],
+   "mince":["mince","minced"],
+   "minced":["minced","mince"],
+   "wrap":["wrap","tortilla","flatbread"],
+   "wraps":["wraps","tortilla","flatbread"],
+   "porridge":["porridge","oats","oat"],
+   "oat":["oat","oats","porridge"],
+   "oats":["oats","oat","porridge"],
+   "yoghurt":["yoghurt","yogurt"],
+   "yogurt":["yogurt","yoghurt"],
+   "sweet potato":["sweet potato","sweet potatoes"],
+   "potato":["potato","potatoes"],
+   "chips":["chips","fries"],
+   "fries":["fries","chips"],
+   "cottage cheese":["cottage cheese","curd cheese"],
+   "bagel":["bagel","bagels"],
+   "banana":["banana","bananas"],
+   "egg":["egg","eggs"],
+   "eggs":["eggs","egg"],
+   "tuna":["tuna","tunny"],
+   "prawns":["prawns","shrimp"],
+   "shrimp":["shrimp","prawns"]
+  };
+  const terms=q.split(/\\s+/).filter(Boolean);
+  const expanded=terms.map(t=>aliases[t]||[t]);
   const matches=foods.map(f=>{
    const name=String(f.name||"").toLowerCase();
-   const hit=terms.filter(t=>name.includes(t)).length;
-   return {f,hit,exact:name===q,prefix:name.startsWith(q)};
-  }).filter(x=>x.hit===terms.length).sort((a,b)=>(b.exact-a.exact)||(b.prefix-a.prefix)||(b.hit-a.hit)||a.f.name.localeCompare(b.f.name)).slice(0,15);
+   const hit=expanded.filter(group=>group.some(t=>name.includes(t))).length;
+   const exact=name===q,prefix=name.startsWith(q),all=hit===terms.length;
+   const score=(exact?1000:0)+(prefix?300:0)+hit*20+(name.includes(q)?100:0);
+   return {f,hit,exact,prefix,all,score};
+  }).filter(x=>x.all).sort((a,b)=>b.score-a.score||a.f.name.localeCompare(b.f.name)).slice(0,35);
   matches.forEach(({f})=>{
    const p=f.per100||{};
    if(![p.calories,p.protein,p.carbs,p.fat].every(v=>v!==null&&v!==undefined&&Number.isFinite(Number(v))))return;
@@ -2785,12 +2816,13 @@ async function searchFoodDatabase(term){
  };
  const base="https://world.openfoodfacts.org/cgi/search.pl?search_terms="+encodeURIComponent(q)+"&search_simple=1&action=process&json=1&page_size=";
  try{
-  await fetchProducts(base+"20&sort_by=unique_scans_n&fields=product_name,product_name_en,brands,nutriments&brands_tags=aldi","ALDI product database",15,true);
+  await fetchProducts(base+"50&sort_by=unique_scans_n&fields=product_name,product_name_en,brands,nutriments&brands_tags=aldi","ALDI product database",35,true);
  }catch(e){console.warn("Aldi food search:",e);}
  try{
-  await fetchProducts(base+"20&sort_by=unique_scans_n&fields=product_name,product_name_en,brands,nutriments","Open Food Facts",15,false);
+  await fetchProducts(base+"50&sort_by=unique_scans_n&fields=product_name,product_name_en,brands,nutriments","Open Food Facts",35,false);
  }catch(e){console.warn("Branded food search:",e);}
  if(requestId!==foodSearchRequestId)return;
+ if(list.options.length>60){Array.from(list.options).slice(60).forEach(opt=>opt.remove());}
  if(!list.options.length){const opt=document.createElement("option");opt.value="No matching food found — try another search";list.append(opt);}
  showFoodSearchResults();
 }
