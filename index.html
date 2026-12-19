@@ -198,6 +198,21 @@ footer{text-align:center;color:#69705f;font-size:10px;letter-spacing:2px;margin-
 .food-add-panel{border-color:#465436!important}
 .food-add-button{min-height:55px!important;background:var(--lime)!important;color:#10140b!important;border:0!important;border-radius:13px!important;font-weight:900!important;letter-spacing:.25px}
 @media(max-width:560px){.food-entry-refresh{gap:11px}.food-method-card>summary{min-height:70px;padding:12px}.food-entry-panel{padding:13px}.food-nutrition-inputs{gap:8px!important}}
+
+/* Coach dashboard navigation polish */
+#clientsView{padding:clamp(14px,2.8vw,24px)}
+#clientsView>.section-title{display:flex;align-items:center;gap:9px;letter-spacing:-.2px}
+#clientsView #clientList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px;align-items:stretch}
+#clientsView #clientList>.tile{margin:0!important;min-width:0;border:1px solid #343d2c;border-radius:16px;background:linear-gradient(145deg,#191e15,#10140d);padding:16px}
+#clientsView #clientList>.tile>strong{font-size:17px;line-height:1.3;overflow-wrap:anywhere}
+#clientsView #clientList>.tile button{min-height:44px;border-radius:11px}
+#clientsView #coachActionList,#clientsView #coachReviewList,#clientsView #clientEngagementPulse{display:grid;gap:10px}
+#clientsView #coachActionList>.tile,#clientsView #coachReviewList>.tile,#clientsView #clientEngagementPulse>.tile{margin:0!important;border-radius:14px}
+#clientProfileView{padding:clamp(14px,2.8vw,24px)}
+#clientProfileView>.profile-quick-nav{position:sticky;top:8px;z-index:12;padding:12px 14px;border:1px solid #465239;border-radius:14px;background:rgba(20,25,16,.96);backdrop-filter:blur(12px)}
+#clientProfileView .profile-anchor{scroll-margin-top:100px}
+#clientProfileView .profile-snapshot{border-radius:17px}
+@media(max-width:600px){#clientsView #clientList{grid-template-columns:1fr}#clientProfileView>.profile-quick-nav{top:4px}}
 </style>
 </head>
 <body><main>
@@ -2490,17 +2505,17 @@ $("inviteBtn").addEventListener("click",async()=>{
 let selectedClient=null,clientProfileLoadToken=0,coachMealPlanLoadToken=0;
 async function showClientProfile(client){
  const profileToken=++clientProfileLoadToken;
+ const clientUid=client?.uid;
+ if(!clientUid){alert("This client profile is missing its user ID.");return;}
  selectedClient=client;
- // Clear the previous client's meal totals immediately while the next profile loads.
+ // Clear client-specific state and visible values immediately to prevent previous-client data flashing.
  coachMealPlan={highDay:[],lowDay:[]};coachPlanType="highDay";renderCoachMealPlan();
- await loadCoachExerciseSettings();
+ clientMealPlan={highDay:[],lowDay:[]};clientMealSelections={};
  coachProgressTimelineItems=[];coachProgressPhotoRows=[];
- $("clientsView").classList.add("hidden");
- $("overviewView").classList.add("hidden");
- $("nutritionView").classList.add("hidden");
- $("trainingView").classList.add("hidden");
- $("progressView").classList.add("hidden");
- $("checkinsView").classList.add("hidden");
+ const textIds=["profileName","profileEmail","profileRole","profileStatus","profileJoined","coachOnboardingSummaryText","snapshotUpdated","snapshotGoal","snapshotGoalDate","snapshotWeight","snapshotWeightDate","snapshotTraining","snapshotNutrition","snapshotCheckin","snapshotCheckinNote","snapshotMilestones","snapshotMilestoneNote","snapshotCoachNote","coachProgressWeight","coachProgressWeightDate","coachProgressChange","coachProgressSessions","coachProgressCheckins","coachProgressMeasurements","coachProgressWeightHistory","coachWeightTrendChart","coachMeasurementTrendChart","coachProgressTimeline","clientGoalMilestoneList","coachNutritionAnalytics","coachDailyLogs","coachCardioPlan","coachMessageHistory","coachCheckinList","coachProgressPhotoList","coachWorkoutReviews","coachTrainingAnalytics","clientPlanChangeHistory"];
+ textIds.forEach(id=>{const el=$(id);if(el)el.textContent="Loading…";});
+ ["detailDob","detailHeight","detailStartWeight","detailCurrentWeight","detailGoalWeight","detailGoal","detailTrainingDays","detailTrainingExperience","detailActivity","detailFoodPreferences","detailDietaryRequirements","detailGoalDate","detailGoalStatus","detailMilestone","detailMilestoneDate","detailNotes"].forEach(id=>{const el=$(id);if(el)el.value="";});
+ ["clientsView","overviewView","nutritionView","trainingView","progressView","checkinsView"].forEach(id=>$(id).classList.add("hidden"));
  $("clientProfileView").classList.remove("hidden");
  $("profileName").textContent=client.displayName||"Unnamed client";
  $("profileEmail").textContent=client.email||"No email recorded";
@@ -2519,55 +2534,30 @@ async function showClientProfile(client){
   onboarding.dateOfBirth&&("Date of birth: "+onboarding.dateOfBirth),
   onboarding.preferences&&("Notes: "+onboarding.preferences)
  ].filter(Boolean);
- $("coachOnboardingSummaryText").textContent=client.onboardingComplete
-  ?(onboardingLines.join(" · ")||"Client completed onboarding without optional details.")
-  :"Client has not completed onboarding yet.";
-
+ $("coachOnboardingSummaryText").textContent=client.onboardingComplete?(onboardingLines.join(" · ")||"Client completed onboarding without optional details."):"Client has not completed onboarding yet.";
  $("clientDetailsStatus").textContent="Loading saved details…";
- ["detailDob","detailHeight","detailStartWeight","detailCurrentWeight","detailGoalWeight","detailGoal","detailTrainingDays","detailTrainingExperience","detailActivity","detailFoodPreferences","detailDietaryRequirements","detailGoalDate","detailGoalStatus","detailMilestone","detailMilestoneDate","detailNotes"].forEach(id=>$(id).value="");
  try{
-  if(!client.uid) throw new Error("This client profile is missing its user ID.");
-  const detailSnap=await getDoc(doc(db,"users",client.uid,"profile","details"));
+  await loadCoachExerciseSettings();
+  if(profileToken!==clientProfileLoadToken||selectedClient?.uid!==clientUid)return;
+  const detailSnap=await getDoc(doc(db,"users",clientUid,"profile","details"));
+  if(profileToken!==clientProfileLoadToken||selectedClient?.uid!==clientUid)return;
   if(detailSnap.exists()){
    const d=detailSnap.data();
-   $("detailDob").value=d.dateOfBirth||"";
-   $("detailHeight").value=d.heightCm??"";
-   $("detailStartWeight").value=d.startingWeightKg??"";
-   $("detailCurrentWeight").value=d.currentWeightKg??"";
-   $("detailGoalWeight").value=d.goalWeightKg??"";
-   $("detailGoal").value=d.primaryGoal||"";
-   $("detailTrainingDays").value=d.trainingDaysPerWeek??"";
-   $("detailTrainingExperience").value=d.trainingExperience||"";
-   $("detailActivity").value=d.dailyActivity||"";
-   $("detailFoodPreferences").value=d.foodPreferences||"";
-   $("detailDietaryRequirements").value=d.dietaryRequirements||"";
-   $("detailGoalDate").value=d.goalTargetDate||"";
-   $("detailGoalStatus").value=d.goalStatus||"On track";
-   $("detailMilestone").value=d.nextMilestone||"";
-   $("detailMilestoneDate").value=d.milestoneTargetDate||"";
-   $("detailNotes").value=d.coachingNotes||"";
+   $("detailDob").value=d.dateOfBirth||"";$("detailHeight").value=d.heightCm??"";$("detailStartWeight").value=d.startingWeightKg??"";$("detailCurrentWeight").value=d.currentWeightKg??"";$("detailGoalWeight").value=d.goalWeightKg??"";$("detailGoal").value=d.primaryGoal||"";$("detailTrainingDays").value=d.trainingDaysPerWeek??"";$("detailTrainingExperience").value=d.trainingExperience||"";$("detailActivity").value=d.dailyActivity||"";$("detailFoodPreferences").value=d.foodPreferences||"";$("detailDietaryRequirements").value=d.dietaryRequirements||"";$("detailGoalDate").value=d.goalTargetDate||"";$("detailGoalStatus").value=d.goalStatus||"On track";$("detailMilestone").value=d.nextMilestone||"";$("detailMilestoneDate").value=d.milestoneTargetDate||"";$("detailNotes").value=d.coachingNotes||"";
   }
   $("clientDetailsStatus").textContent="";
-  await loadWeightHistory();
-  await loadClientGoalMilestones();
-  await loadClientProfileSnapshot();
-  await loadNutritionTargets(true);
-  await loadCoachClientNutritionAnalytics();
-  await loadCoachDailyLogs();
-  await loadCoachCardioPlan();
-  renderMessageThread(selectedClient.uid,"coachMessageHistory");
-  await loadCoachCheckins();
-  await loadCoachProgressOverview();
+  const loaders=[loadWeightHistory,loadClientGoalMilestones,loadClientProfileSnapshot,()=>loadNutritionTargets(true),loadCoachClientNutritionAnalytics,loadCoachDailyLogs,loadCoachCardioPlan,()=>renderMessageThread(clientUid,"coachMessageHistory"),loadCoachCheckins,loadCoachProgressOverview,loadCoachMealPlan,loadCoachTrainingProgram,loadCoachWorkoutReviews,loadCoachClientTrainingAnalytics,loadClientPlanChangeHistory,loadCoachProgressPhotos,()=>loadPedRecords(clientUid,"coach")];
+  for(const load of loaders){
+   if(profileToken!==clientProfileLoadToken||selectedClient?.uid!==clientUid)return;
+   await load();
+   if(profileToken!==clientProfileLoadToken||selectedClient?.uid!==clientUid)return;
+  }
   $("coachPlanReviewDate").value=localDateString();
-  await loadCoachMealPlan();
-  await loadCoachTrainingProgram();
-  await loadCoachWorkoutReviews();
-  await loadCoachClientTrainingAnalytics();
-  await loadClientPlanChangeHistory();
-  await loadCoachProgressPhotos();
-  await loadPedRecords(client.uid,"coach");
- }catch(e){$("clientDetailsStatus").textContent="Could not load saved details: "+e.message;}
+ }catch(e){
+  if(profileToken===clientProfileLoadToken&&selectedClient?.uid===clientUid)$("clientDetailsStatus").textContent="Could not load saved details: "+e.message;
+ }
 }
+
 async function loadClientGoalMilestones(){
  const host=$("clientGoalMilestoneList");if(!host||!selectedClient?.uid)return;
  host.textContent="Loading milestones…";
