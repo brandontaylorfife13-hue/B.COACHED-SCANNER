@@ -166,6 +166,38 @@ footer{text-align:center;color:#69705f;font-size:10px;letter-spacing:2px;margin-
 
 /* Always-visible meal plan builder totals */
 #coachMealPlanLiveTotals{position:sticky;top:8px;z-index:5;margin:12px 0 16px;padding:13px;background:#1b2410;border:1px solid #789c19;border-radius:13px;box-shadow:0 8px 24px #0008}.coach-meal-live-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.coach-meal-live-head strong{font-size:12px;letter-spacing:1px;color:var(--lime)}.coach-meal-live-head span{font-size:10px;color:var(--muted)}.coach-meal-live-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.coach-meal-live-grid>div{min-width:0;padding:9px 8px;background:#0b0f08;border:1px solid #3d4b29;border-radius:9px}.coach-meal-live-grid small{display:block;color:var(--muted);font-size:9px;font-weight:850;letter-spacing:.7px}.coach-meal-live-grid strong{display:block;color:var(--white);font-size:clamp(15px,3.5vw,21px);line-height:1.25;margin-top:5px;overflow-wrap:anywhere}.meal-summary{padding:8px 10px;margin-top:9px;background:#1b2410;border:1px solid #3d4b29;border-radius:8px;line-height:1.5}@media(max-width:390px){.coach-meal-live-grid{gap:5px}.coach-meal-live-grid>div{padding:8px 5px}.coach-meal-live-grid strong{font-size:14px}}
+
+/* Meal Plan food-entry refresh: presentation only; existing input IDs and handlers retained */
+.food-entry-refresh{display:grid;gap:13px;margin-top:12px}
+.food-entry-heading{padding:2px 2px 5px}
+.food-entry-heading .eyebrow{color:var(--lime);letter-spacing:1.5px}
+.food-entry-methods{display:grid;gap:10px}
+.food-method-card,.food-entry-panel{min-width:0;margin:0!important;border:1px solid #30382a!important;border-radius:17px!important;background:linear-gradient(145deg,#171b14,#10130d)!important;overflow:visible}
+.food-method-card>summary{display:flex;align-items:center;gap:12px;min-height:76px;padding:14px 15px;cursor:pointer;list-style:none}
+.food-method-card>summary::-webkit-details-marker{display:none}
+.food-method-card>summary>span:nth-child(2),.food-method-title>span:nth-child(2){display:grid;gap:4px;flex:1;min-width:0}
+.food-method-card strong,.food-method-title strong,.food-panel-heading strong{font-size:15px;color:var(--white)}
+.food-method-card small,.food-method-title small,.food-panel-heading small{font-size:12px;color:var(--muted);line-height:1.4}
+.food-method-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:13px;background:#29321e;color:var(--lime);font-size:25px;font-weight:800}
+.food-method-arrow{font-size:27px;color:var(--muted);line-height:1}
+.food-method-card[open]>summary{border-bottom:1px solid #30382a}
+.food-method-body{padding:14px}
+.food-method-body input,.food-entry-panel input,.food-search-card input{background:#090c07;border-color:#414b35;border-radius:12px;min-height:52px}
+.food-search-card{padding:14px}
+.food-method-title,.food-panel-heading{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.food-search-card>label{margin-top:5px}
+.food-entry-help{font-size:12px;line-height:1.5;margin:9px 0 0}
+.food-entry-panel{padding:15px}
+.food-panel-heading{margin-bottom:12px}
+.food-panel-heading>div{display:grid;gap:4px}
+.food-entry-panel>label{margin-top:5px}
+.food-nutrition-heading{margin:17px 0 9px;font-size:13px;font-weight:800;color:var(--muted)}
+.food-nutrition-inputs{gap:10px!important}
+.food-nutrition-inputs>div{min-width:0}
+.food-nutrition-inputs input{min-width:0}
+.food-add-panel{border-color:#465436!important}
+.food-add-button{min-height:55px!important;background:var(--lime)!important;color:#10140b!important;border:0!important;border-radius:13px!important;font-weight:900!important;letter-spacing:.25px}
+@media(max-width:560px){.food-entry-refresh{gap:11px}.food-method-card>summary{min-height:70px;padding:12px}.food-entry-panel{padding:13px}.food-nutrition-inputs{gap:8px!important}}
 </style>
 </head>
 <body><main>
@@ -674,22 +706,49 @@ footer{text-align:center;color:#69705f;font-size:10px;letter-spacing:2px;margin-
    <summary><span><strong>YOUR MEALS</strong><small>Pick an option, adjust portions, then add it to the meal slot you choose's diary</small></span><span class="accordion-mark">+</span></summary>
    <div class="nutrition-accordion-body"><p class="muted">Your coach's original plan stays intact. Choose the meal option you are having. You can send it to Breakfast, Lunch, Dinner or Snacks. The diary records what you actually ate and remembers which planned meal it came from.</p><div id="clientMealPlan"></div></div>
   </details>
-  <details class="nutrition-accordion"><summary><span><strong>Find a packaged food</strong><small>Scan a barcode or enter the product number</small></span><span class="accordion-mark">+</span></summary><div class="nutrition-accordion-body"><div class="section-title" style="margin-top:20px">Find a packaged food</div>
-  <label for="foodBarcode">Barcode number (optional manual entry)</label><input id="foodBarcode" inputmode="numeric" placeholder="Scan with camera or enter barcode"> <button type="button" id="startBarcodeScan" class="secondary" style="width:100%;margin-top:8px">OPEN CAMERA BARCODE SCANNER</button><div id="barcodeScanner" class="hidden" style="margin-top:10px"><video id="barcodeVideo" class="scan-video" playsinline muted></video><button type="button" id="stopBarcodeScan" class="secondary" style="width:100%;margin-top:8px">STOP SCANNER</button></div>
-  <button id="lookupBarcode" class="secondary" style="width:100%;margin-top:10px">LOOK UP BARCODE</button>
-  <div id="barcodeStatus" class="status" role="status"></div></div></details>
-  <details class="nutrition-accordion"><summary><span><strong>Add food manually</strong><small>Search the food database and enter your portion</small></span><span class="accordion-mark">+</span></summary><div class="nutrition-accordion-body"><div class="section-title" style="margin-top:20px">Add food</div>
-  <label for="foodName">Find a food</label><div id="foodSearchWrap" class="food-search-wrap"><input id="foodName" autocomplete="off" autocapitalize="off" placeholder="Search chicken, oats, rice…"><div id="foodSearchResults" class="food-search-results hidden" role="listbox" aria-label="Food search results"></div><datalist id="foodSearchOptions" hidden></datalist></div><p class="muted">Search by food name or product. Choose a result to fill the nutrition values, then set your portion size. Results show the source and nutrition is calculated for your grams.</p><label for="foodGrams">Portion size (g)</label><input id="foodGrams" type="number" min="1" step="1" value="100">
-  <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
-   <div><label for="foodCalories">Calories (kcal)</label><input id="foodCalories" type="number" min="0" step="1" placeholder="0"></div>
-   <div><label for="foodProtein">Protein (g)</label><input id="foodProtein" type="number" min="0" step="0.1" placeholder="0"></div>
-   <div><label for="foodCarbs">Carbs (g)</label><input id="foodCarbs" type="number" min="0" step="0.1" placeholder="0"></div>
-   <div><label for="foodFats">Fats (g)</label><input id="foodFats" type="number" min="0" step="0.1" placeholder="0"></div>
+  <div class="food-entry-refresh">
+   <div class="food-entry-heading"><div class="eyebrow">ADD TO YOUR DIARY</div><div class="section-title" style="margin:4px 0 6px">Add food</div><p class="muted" style="margin:0">Scan a product, search your food database or enter nutrition manually.</p></div>
+   <div class="food-entry-methods">
+    <details class="food-method-card food-barcode-card">
+     <summary><span class="food-method-icon">▥</span><span><strong>Scan barcode</strong><small>Use your camera to find packaged food</small></span><span class="food-method-arrow">›</span></summary>
+     <div class="food-method-body">
+      <label for="foodBarcode">Barcode number</label><input id="foodBarcode" inputmode="numeric" placeholder="Enter barcode number">
+      <button type="button" id="startBarcodeScan" class="secondary" style="width:100%;margin-top:8px">OPEN CAMERA SCANNER</button>
+      <div id="barcodeScanner" class="hidden" style="margin-top:10px"><video id="barcodeVideo" class="scan-video" playsinline muted></video><button type="button" id="stopBarcodeScan" class="secondary" style="width:100%;margin-top:8px">STOP SCANNER</button></div>
+      <button id="lookupBarcode" class="secondary" style="width:100%;margin-top:10px">LOOK UP BARCODE</button>
+      <div id="barcodeStatus" class="status" role="status"></div>
+     </div>
+    </details>
+    <section class="food-method-card food-search-card">
+     <div class="food-method-title"><span class="food-method-icon">⌕</span><span><strong>Search food</strong><small>Find foods in your database</small></span></div>
+     <label for="foodName">Find a food</label>
+     <div id="foodSearchWrap" class="food-search-wrap"><input id="foodName" autocomplete="off" autocapitalize="off" placeholder="Search chicken, oats, rice…"><div id="foodSearchResults" class="food-search-results hidden" role="listbox" aria-label="Food search results"></div><datalist id="foodSearchOptions" hidden></datalist></div>
+     <p class="muted food-entry-help">Choose a result to fill the nutrition values. Nutrition is calculated for your portion size.</p>
+    </section>
+    <details class="food-method-card food-manual-card">
+     <summary><span class="food-method-icon">✎</span><span><strong>Manual entry</strong><small>Enter or adjust nutrition values yourself</small></span><span class="food-method-arrow">›</span></summary>
+     <div class="food-method-body"><p class="muted">You can enter nutrition values below, or adjust values filled from a food search.</p></div>
+    </details>
+   </div>
+   <section class="food-entry-panel">
+    <div class="food-panel-heading"><span class="food-method-icon">⚖</span><div><strong>Your portion</strong><small>Adjust the amount you are logging</small></div></div>
+    <label for="foodGrams">Portion size (g)</label><input id="foodGrams" type="number" min="1" step="1" value="100">
+    <div class="food-nutrition-heading">Nutrition values</div>
+    <div class="grid food-nutrition-inputs" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+     <div><label for="foodCalories">Calories (kcal)</label><input id="foodCalories" type="number" min="0" step="1" placeholder="0"></div>
+     <div><label for="foodProtein">Protein (g)</label><input id="foodProtein" type="number" min="0" step="0.1" placeholder="0"></div>
+     <div><label for="foodCarbs">Carbs (g)</label><input id="foodCarbs" type="number" min="0" step="0.1" placeholder="0"></div>
+     <div><label for="foodFats">Fats (g)</label><input id="foodFats" type="number" min="0" step="0.1" placeholder="0"></div>
+    </div>
+   </section>
+   <section class="food-entry-panel food-add-panel">
+    <div class="food-panel-heading"><span class="food-method-icon">♧</span><div><strong>Add to meal</strong><small>Choose where this food belongs</small></div></div>
+    <label for="foodMeal">Diary meal</label><input id="foodMeal" list="diaryMealOptions" placeholder="Meal 1, Meal 2, Meal 3…"><datalist id="diaryMealOptions"><option>Meal 1</option><option>Meal 2</option><option>Meal 3</option><option>Meal 4</option><option>Meal 5</option><option>Meal 6</option><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snacks</option></datalist>
+    <p class="muted" style="margin:6px 0 0">You can use as many meal slots as you need.</p>
+    <button id="addFoodBtn" class="food-add-button" style="width:100%;margin-top:14px">＋ ADD FOOD TO MEAL</button>
+    <div id="foodStatus" class="status" role="status"></div>
+   </section>
   </div>
-  <label for="foodMeal">Add to diary meal</label><input id="foodMeal" list="diaryMealOptions" placeholder="Breakfast, Lunch, Dinner, Snacks..."><datalist id="diaryMealOptions"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snacks</option></datalist>
-  <p class="muted" style="margin:6px 0 0">Use as many meals as you need. There is no fixed limit — label them Meal 1, Meal 2, Meal 3 and so on.</p>
-  <button id="addFoodBtn" style="width:100%;margin-top:14px">ADD TO FOOD DIARY</button>
-  <div id="foodStatus" class="status" role="status"></div></div></details>
   <div class="section-title" style="margin-top:22px">Your meals · tap to expand</div>
   <div id="foodDiaryEntries" class="muted">No food logged yet.</div>
  </section>
