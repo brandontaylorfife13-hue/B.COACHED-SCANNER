@@ -2384,8 +2384,25 @@ async function loadClients(){
    const pedText=document.createElement("span");pedText.textContent="Enable PED tracking (client can view)";
    pedToggle.addEventListener("change",async()=>{pedToggle.disabled=true;try{await setDoc(doc(db,"users",c.uid,"settings","pedTracking"),{enabled:pedToggle.checked,updatedAt:serverTimestamp(),updatedBy:currentUser.uid},{merge:true});c.pedTrackingEnabled=pedToggle.checked;if(currentRole==="coach")await loadCoachPedClientOptions();}catch(e){pedToggle.checked=!pedToggle.checked;alert("Could not update PED tracking. "+e.message);}finally{pedToggle.disabled=false;}});
    pedWrap.append(pedToggle,pedText);
-   const open=document.createElement("button");open.className="secondary";open.textContent="OPEN CLIENT PROFILE";open.style.width="100%";open.style.marginTop="12px";open.addEventListener("click",()=>showClientProfile(c));
-   card.append(name,email,state,pedWrap,open);list.append(card);
+   const editName=document.createElement("button");editName.className="secondary";editName.textContent="EDIT CLIENT NAME";editName.style.width="100%";editName.style.marginTop="12px";
+   editName.addEventListener("click",async()=>{
+    const proposed=prompt("Edit client name:",c.displayName||"");
+    if(proposed===null)return;
+    const nextName=proposed.trim();
+    if(!nextName){alert("Client name cannot be blank.");return;}
+    if(nextName===String(c.displayName||"").trim())return;
+    editName.disabled=true;editName.textContent="SAVING…";
+    try{
+     await updateDoc(doc(db,"users",c.uid),{displayName:nextName,updatedAt:serverTimestamp()});
+     c.displayName=nextName;name.textContent=nextName;
+     editName.textContent="SAVED ✓";
+    }catch(error){
+     alert("Could not update client name. "+(error?.message||error));
+     editName.textContent="EDIT CLIENT NAME";
+    }finally{editName.disabled=false;}
+   });
+   const open=document.createElement("button");open.className="secondary";open.textContent="OPEN CLIENT PROFILE";open.style.width="100%";open.style.marginTop="8px";open.addEventListener("click",()=>showClientProfile(c));
+   card.append(name,email,state,pedWrap,editName,open);list.append(card);
   });
   await loadInvitations();
   if(currentRole==="coach")await loadCoachPedClientOptions();
