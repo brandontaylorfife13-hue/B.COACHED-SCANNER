@@ -479,7 +479,7 @@ footer{text-align:center;color:#69705f;font-size:10px;letter-spacing:2px;margin-
    </select>
   </div>
   <div class="eyebrow" style="margin-top:20px">CLIENT PROFILE</div>
-  <div class="heading" id="profileName">Client</div>
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px"><div class="heading" id="profileName" style="margin:0">Client</div><button type="button" id="editProfileClientName" class="secondary" style="min-height:38px;padding:8px 12px;font-size:12px">EDIT CLIENT NAME</button></div>
   <div class="pill" id="profileStatus">Active</div>
   <div class="grid" style="margin-top:18px">
    <div class="tile">EMAIL<strong id="profileEmail" style="font-size:15px;overflow-wrap:anywhere">—</strong><span>Account email</span></div>
@@ -572,7 +572,7 @@ footer{text-align:center;color:#69705f;font-size:10px;letter-spacing:2px;margin-
   <p class="muted">Review the client's food diary against their assigned high- and low-day targets. Only logged food is counted; missing diary days are not treated as zero intake.</p>
   <div id="coachClientNutritionAnalytics" class="muted">Loading nutrition adherence…</div>
   <div class="section-title profile-anchor" id="profile-training-program" style="margin-top:28px">Training programme builder</div><p class="muted">Create the client's weekly split and prescribe exercises, target sets, rep ranges and muscle groups. Clients log their working weights and reps against this plan.</p>
-  <div class="tile" style="margin:12px 0"><div class="eyebrow">WORKOUT TEMPLATE LIBRARY</div><p class="muted">Save a client programme as a reusable template, then load a copy for another client. Editing one client will not change the saved template or other clients.</p><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px"><div><label for="trainingTemplateName">Template name</label><input id="trainingTemplateName" placeholder="e.g. Megan – Glute & Leg Development"></div><div><label for="trainingTemplateCategory">Template category</label><select id="trainingTemplateCategory" class="training-select"><option>Glute & Legs</option><option>Push / Pull / Legs</option><option>Torso / Limbs</option><option>Upper / Lower</option><option>Full Body</option><option>Women's Training</option><option>Men's Hypertrophy</option><option>Other</option></select></div><button type="button" id="saveTrainingTemplate" class="secondary">SAVE CURRENT PROGRAMME AS TEMPLATE</button></div><div style="margin-top:12px"><label for="trainingTemplateFilter">Filter by category</label><select id="trainingTemplateFilter" class="training-select"><option value="all">All categories</option><option>Glute & Legs</option><option>Push / Pull / Legs</option><option>Torso / Limbs</option><option>Upper / Lower</option><option>Full Body</option><option>Women's Training</option><option>Men's Hypertrophy</option><option>Other</option></select><label for="trainingTemplateSelect" style="margin-top:10px">Saved templates</label><select id="trainingTemplateSelect" class="training-select"><option value="">Choose a saved template</option></select><button type="button" id="loadTrainingTemplate" style="width:100%;margin-top:8px">LOAD SELECTED TEMPLATE</button><button type="button" id="updateTrainingTemplate" class="secondary" style="width:100%;margin-top:8px">UPDATE SELECTED TEMPLATE WITH EDITS</button></div><div style="height:1px;background:var(--line);margin:16px 0"></div><strong style="font-size:15px;color:#f5f7f1">Built-in: Torso / Limb Split</strong><p class="muted">Load the four-session torso/limb programme into this client’s editor.</p><button type="button" id="applyTorsoLimbTemplate" class="secondary" style="width:100%">LOAD TORSO / LIMB TEMPLATE</button><div style="height:1px;background:var(--line);margin:14px 0"></div><strong style="font-size:15px;color:#f5f7f1">Built-in: PPLRULR Split</strong><p class="muted">Seven-day rotation with exercise names only. Clients add their own feeler and working sets, weights and reps.</p><button type="button" id="applyPplrulrTemplate" class="secondary" style="width:100%">SAVE TO TEMPLATE LIBRARY & LOAD PPLRULR</button><div id="trainingTemplateStatus" class="status"></div></div></div>
+  <div class="tile" style="margin:12px 0"><div class="eyebrow">WORKOUT TEMPLATE LIBRARY</div><p class="muted">Save a client programme as a reusable template, then load a copy for another client. Editing one client will not change the saved template or other clients.</p><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px"><div><label for="trainingTemplateName">Template name</label><input id="trainingTemplateName" placeholder="e.g. Megan – Glute & Leg Development"></div><div><label for="trainingTemplateCategory">Template category</label><select id="trainingTemplateCategory" class="training-select"><option>Glute & Legs</option><option>Push / Pull / Legs</option><option>Torso / Limbs</option><option>Upper / Lower</option><option>Full Body</option><option>Women's Training</option><option>Men's Hypertrophy</option><option>Other</option></select></div><button type="button" id="saveTrainingTemplate" class="secondary">SAVE CURRENT PROGRAMME AS TEMPLATE</button></div><div style="margin-top:12px"><label for="trainingTemplateFilter">Filter by category</label><select id="trainingTemplateFilter" class="training-select"><option value="all">All categories</option><option>Glute & Legs</option><option>Push / Pull / Legs</option><option>Torso / Limbs</option><option>Upper / Lower</option><option>Full Body</option><option>Women's Training</option><option>Men's Hypertrophy</option><option>Other</option></select><label for="trainingTemplateSelect" style="margin-top:10px">Saved templates</label><select id="trainingTemplateSelect" class="training-select"><option value="">Choose a saved template</option></select><button type="button" id="loadTrainingTemplate" style="width:100%;margin-top:8px">LOAD SELECTED TEMPLATE</button><button type="button" id="updateTrainingTemplate" class="secondary" style="width:100%;margin-top:8px">UPDATE SELECTED TEMPLATE WITH EDITS</button></div><div style="height:1px;background:var(--line);margin:16px 0"></div><strong style="font-size:15px;color:#f5f7f1">Built-in: Torso / Limb Split</strong><p class="muted">Load the four-session torso/limb programme into this client’s editor.</p><button type="button" id="applyTorsoLimbTemplate" class="secondary" style="width:100%">LOAD TORSO / LIMB TEMPLATE</button><div id="trainingTemplateStatus" class="status"></div></div></div>
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
   <div><label for="coachWorkoutName">Workout name</label><input id="coachWorkoutName" placeholder="e.g. Push A"></div><div><label for="coachExerciseMuscle">Body part / muscle group</label><select id="coachExerciseMuscle" class="training-select"><option value="">Choose body part</option><option>Chest</option><option>Lats</option><option>Upper back</option><option>Back</option><option>Shoulders</option><option>Biceps</option><option>Triceps</option><option>Quadriceps</option><option>Hamstrings</option><option>Glutes</option><option>Calves</option><option>Abdominals</option><option>Adductors</option><option>Abductors</option></select></div><div><label for="coachExerciseEquipment">Equipment filter</label><select id="coachExerciseEquipment" class="training-select"><option value="all">All equipment</option><option value="machine">Machines</option><option value="cable">Cables</option><option value="dumbbell">Dumbbells</option><option value="barbell">Barbells</option><option value="smith">Smith machine</option><option value="bodyweight">Bodyweight</option><option value="other">Other / mixed</option></select></div><div><label for="coachExerciseLibrary">Choose exercise</label><select id="coachExerciseLibrary" class="training-select"><option value="">Choose body part first</option></select></div><div><label for="coachExerciseName">Exercise name (or custom)</label><input id="coachExerciseName" placeholder="Choose above or type a custom exercise"></div><div><label for="coachExerciseFavouriteOnly">Exercise list</label><select id="coachExerciseFavouriteOnly" class="training-select"><option value="all">All exercises</option><option value="favourites">My favourites</option></select></div><div><button type="button" class="secondary" id="toggleCoachExerciseFavourite" style="width:100%;margin-top:22px">☆ SAVE SELECTED AS FAVOURITE</button></div><div><label for="coachExerciseSets">Working sets</label><input id="coachExerciseSets" type="number" min="1" max="20" value="3"></div><div><label for="coachExerciseReps">Rep target</label><input id="coachExerciseReps" value="8–12" placeholder="e.g. 8–12"></div></div>
   <div class="actions"><button type="button" id="addCoachExercise">ADD EXERCISE TO WORKOUT</button><button type="button" class="secondary" id="addCoachWorkout">ADD WORKOUT DAY</button></div><div id="coachTrainingEditor" style="margin-top:14px"></div><button id="saveTrainingProgram" style="width:100%;margin-top:12px">SAVE TRAINING PROGRAMME</button><div id="coachTrainingStatus" class="status" role="status"></div>
@@ -2458,6 +2458,23 @@ async function loadClients(){
    const pedText=document.createElement("span");pedText.textContent="Enable PED tracking (client can view)";
    pedToggle.addEventListener("change",async()=>{pedToggle.disabled=true;try{await setDoc(doc(db,"users",c.uid,"settings","pedTracking"),{enabled:pedToggle.checked,updatedAt:serverTimestamp(),updatedBy:currentUser.uid},{merge:true});c.pedTrackingEnabled=pedToggle.checked;if(currentRole==="coach")await loadCoachPedClientOptions();}catch(e){pedToggle.checked=!pedToggle.checked;alert("Could not update PED tracking. "+e.message);}finally{pedToggle.disabled=false;}});
    pedWrap.append(pedToggle,pedText);
+   const editName=document.createElement("button");editName.className="secondary";editName.textContent="EDIT CLIENT NAME";editName.style.width="100%";editName.style.marginTop="12px";
+   editName.addEventListener("click",async()=>{
+    const proposed=prompt("Edit client name:",c.displayName||"");
+    if(proposed===null)return;
+    const nextName=proposed.trim();
+    if(!nextName){alert("Client name cannot be blank.");return;}
+    if(nextName===String(c.displayName||"").trim())return;
+    editName.disabled=true;editName.textContent="SAVING…";
+    try{
+     await updateDoc(doc(db,"users",c.uid),{displayName:nextName,updatedAt:serverTimestamp()});
+     c.displayName=nextName;name.textContent=nextName;
+     editName.textContent="SAVED ✓";
+    }catch(error){
+     alert("Could not update client name. "+(error?.message||error));
+     editName.textContent="EDIT CLIENT NAME";
+    }finally{editName.disabled=false;}
+   });
    const open=document.createElement("button");open.className="secondary";open.textContent="OPEN CLIENT PROFILE";open.style.width="100%";open.style.marginTop="12px";open.addEventListener("click",()=>showClientProfile(c));
    card.append(name,email,state,pedWrap,open);list.append(card);
   });
@@ -2518,6 +2535,28 @@ async function showClientProfile(client){
  ["clientsView","overviewView","nutritionView","trainingView","progressView","checkinsView"].forEach(id=>$(id).classList.add("hidden"));
  $("clientProfileView").classList.remove("hidden");
  $("profileName").textContent=client.displayName||"Unnamed client";
+ const editProfileNameButton=$("editProfileClientName");
+ if(editProfileNameButton){
+  editProfileNameButton.disabled=currentRole!=="coach";
+  editProfileNameButton.onclick=async()=>{
+   if(currentRole!=="coach"||!selectedClient?.uid)return;
+   const proposed=prompt("Edit client name:",selectedClient.displayName||"");
+   if(proposed===null)return;
+   const nextName=proposed.trim();
+   if(!nextName){alert("Client name cannot be blank.");return;}
+   if(nextName===String(selectedClient.displayName||"").trim())return;
+   editProfileNameButton.disabled=true;editProfileNameButton.textContent="SAVING…";
+   try{
+    await updateDoc(doc(db,"users",selectedClient.uid),{displayName:nextName,updatedAt:serverTimestamp()});
+    selectedClient.displayName=nextName;client.displayName=nextName;
+    $("profileName").textContent=nextName;
+    editProfileNameButton.textContent="SAVED ✓";
+   }catch(error){
+    alert("Could not update client name. "+(error?.message||error));
+    editProfileNameButton.textContent="EDIT CLIENT NAME";
+   }finally{editProfileNameButton.disabled=false;}
+  };
+ }
  $("profileEmail").textContent=client.email||"No email recorded";
  $("profileRole").textContent=client.role||"client";
  $("profileStatus").textContent=client.accountStatus||"Status unknown";
@@ -3761,14 +3800,17 @@ function renderCoachTrainingProgram(){
  const host=$("coachTrainingEditor");host.replaceChildren();
  if(!coachTrainingProgram.workouts.length){host.textContent="No workout days added yet.";return;}
  coachTrainingProgram.workouts.forEach((w,wi)=>{
-  const card=document.createElement("div");card.className="meal-plan-block";
-  const label=document.createElement("div");label.className="eyebrow";label.textContent="WORKOUT "+(wi+1);
-  const name=document.createElement("input");name.value=w.name||"";name.dataset.trainingWorkoutName=wi;name.placeholder="Workout name";card.append(label,name);
+  const card=document.createElement("details");card.className="meal-plan-block";card.open=false;
+  const label=document.createElement("summary");label.className="eyebrow";label.style.cssText="cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none;padding:4px 0";
+  const summaryText=document.createElement("span");summaryText.textContent="WORKOUT "+(wi+1)+" · "+(w.name||"Untitled workout");
+  const summaryHint=document.createElement("span");summaryHint.className="muted";summaryHint.textContent=(w.exercises||[]).length+" exercises  ▾";summaryHint.style.cssText="font-size:11px;white-space:nowrap";label.append(summaryText,summaryHint);card.append(label);
+  const content=document.createElement("div");content.style.marginTop="12px";
+  const name=document.createElement("input");name.value=w.name||"";name.dataset.trainingWorkoutName=wi;name.placeholder="Workout name";name.addEventListener("input",()=>{summaryText.textContent="WORKOUT "+(wi+1)+" · "+(name.value.trim()||"Untitled workout");});content.append(name);
   const dayActions=document.createElement("div");dayActions.className="actions";dayActions.style.margin="8px 0";
   const duplicate=document.createElement("button");duplicate.type="button";duplicate.className="secondary";duplicate.textContent="DUPLICATE WORKOUT DAY";duplicate.onclick=()=>{syncCoachWorkoutNames();const copy=JSON.parse(JSON.stringify(coachTrainingProgram.workouts[wi]));copy.name=(copy.name||"Workout")+" (Copy)";coachTrainingProgram.workouts.splice(wi+1,0,copy);renderCoachTrainingProgram();$("coachTrainingStatus").textContent="Workout day duplicated. Rename it and save the programme.";};
   const moveDayUp=document.createElement("button");moveDayUp.type="button";moveDayUp.className="secondary";moveDayUp.textContent="MOVE DAY UP";moveDayUp.disabled=wi===0;moveDayUp.onclick=()=>{syncCoachWorkoutNames();[coachTrainingProgram.workouts[wi-1],coachTrainingProgram.workouts[wi]]=[coachTrainingProgram.workouts[wi],coachTrainingProgram.workouts[wi-1]];renderCoachTrainingProgram();};
   const moveDayDown=document.createElement("button");moveDayDown.type="button";moveDayDown.className="secondary";moveDayDown.textContent="MOVE DAY DOWN";moveDayDown.disabled=wi===coachTrainingProgram.workouts.length-1;moveDayDown.onclick=()=>{syncCoachWorkoutNames();[coachTrainingProgram.workouts[wi+1],coachTrainingProgram.workouts[wi]]=[coachTrainingProgram.workouts[wi],coachTrainingProgram.workouts[wi+1]];renderCoachTrainingProgram();};
-  dayActions.append(duplicate,moveDayUp,moveDayDown);card.append(dayActions);
+  dayActions.append(duplicate,moveDayUp,moveDayDown);content.append(dayActions);
   (w.exercises||[]).forEach((e,ei)=>{
    const row=document.createElement("div");row.className="training-exercise";row.style.display="flex";row.style.flexWrap="wrap";row.style.alignItems="center";row.style.gap="8px";
    const details=document.createElement("div");details.style.flex="1 1 150px";
@@ -3792,13 +3834,13 @@ function renderCoachTrainingProgram(){
    const destination=document.createElement("select");destination.className="training-select";destination.setAttribute("aria-label","Copy "+e.name+" to workout");coachTrainingProgram.workouts.forEach((target,ti)=>{if(ti===wi)return;const option=document.createElement("option");option.value=String(ti);option.textContent="Copy to "+(target.name||"Workout "+(ti+1));destination.append(option);});
    const copy=document.createElement("button");copy.type="button";copy.className="secondary";copy.textContent="COPY";copy.disabled=destination.options.length===0;copy.onclick=()=>{const target=coachTrainingProgram.workouts[Number(destination.value)];if(!target)return;target.exercises=target.exercises||[];target.exercises.push(JSON.parse(JSON.stringify(e)));renderCoachTrainingProgram();$("coachTrainingStatus").textContent=e.name+" copied to "+target.name+".";};
    const del=document.createElement("button");del.type="button";del.className="secondary";del.textContent="REMOVE";del.onclick=()=>{w.exercises.splice(ei,1);renderCoachTrainingProgram();};
-   controls.append(setsWrap,repsWrap,restWrap,up,down,destination,copy,del);row.append(details,controls);card.append(row);
+   controls.append(setsWrap,repsWrap,restWrap,up,down,destination,copy,del);row.append(details,controls);content.append(row);
    const instructionsLabel=document.createElement("label");instructionsLabel.textContent="COACHING INSTRUCTIONS / TECHNIQUE CUES";instructionsLabel.style.cssText="display:block;margin-top:12px;font-size:12px;font-weight:800";
    const instructionsInput=document.createElement("textarea");instructionsInput.value=String(e.instructions||"");instructionsInput.placeholder="e.g. Keep chest supported, control the eccentric for 2–3 seconds, pause briefly in the stretched position…";instructionsInput.rows=3;instructionsInput.setAttribute("aria-label","Coaching instructions for "+e.name);instructionsInput.style.cssText="display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border:1px solid var(--line);border-radius:9px;background:#10140d;color:var(--white);font:inherit;resize:vertical";
    instructionsInput.addEventListener("change",()=>{e.instructions=instructionsInput.value.trim();$("coachTrainingStatus").textContent=e.name+" coaching instructions updated. Save programme to apply them to the client.";});
-   instructionsLabel.append(instructionsInput);card.append(instructionsLabel);
+   instructionsLabel.append(instructionsInput);content.append(instructionsLabel);
   });
-  const delDay=document.createElement("button");delDay.type="button";delDay.className="secondary";delDay.textContent="REMOVE WORKOUT DAY";delDay.style.width="100%";delDay.onclick=()=>{coachTrainingProgram.workouts.splice(wi,1);renderCoachTrainingProgram();};card.append(delDay);host.append(card);
+  const delDay=document.createElement("button");delDay.type="button";delDay.className="secondary";delDay.textContent="REMOVE WORKOUT DAY";delDay.style.width="100%";delDay.onclick=()=>{coachTrainingProgram.workouts.splice(wi,1);renderCoachTrainingProgram();};content.append(delDay);card.append(content);host.append(card);
  });
 }
 let coachProgressPhotoRows=[];
@@ -4006,7 +4048,43 @@ async function refreshTrainingTemplateOptions(){
  }
  async function loadTemplateLibrary(){
   $("templateLibraryStatus").textContent="Loading templates…";
-  try{await refreshTrainingTemplateOptions();renderTemplateLibrary();$("templateLibraryStatus").textContent=coachTrainingTemplates.length?coachTrainingTemplates.length+" saved template(s) ready.":"No templates saved yet — save one from a client’s Training Programme Builder.";}
+  try{
+   if(currentUser){
+    const ref=doc(db,"users",currentUser.uid,"coachSettings","trainingTemplates");
+    const snap=await getDoc(ref);
+    const templates=snap.exists()&&Array.isArray(snap.data().templates)?snap.data().templates:[];
+    if(!templates.some(t=>t.name==="PPLRULR Split")){
+     const workouts=[
+      {name:"Push Day",exercises:[["Incline Press Smith","Chest"],["Dumbbell Shoulder Press","Shoulders"],["Incline Fly","Chest"],["Lateral Raises Db","Shoulders"],["High Cable Fly","Chest"],["Tricep Pushdowns","Triceps"],["Overhead Tricep Extension","Triceps"]]},
+      {name:"Pull Day",exercises:[["Cable Pullovers","Lats"],["Neutral Pulldowns","Lats"],["Single Arm Row","Back"],["Bent Over Rows (BB or DB)","Upper back"],["Slight Incline Seated DB Curls","Biceps"],["Machine Preacher Curls","Biceps"],["Cable Hammer Curls","Biceps"]]},
+      {name:"Quads, Calves + Triceps",exercises:[["Any Calf Raise Variation","Calves"],["Pushdowns","Triceps"],["Ez Skullies","Triceps"],["Overhead Tricep Movement","Triceps"],["Leg Extension","Quadriceps"],["Hack Squat","Quadriceps"],["Pendulum Squat or Leg press","Quadriceps"]]},
+      {name:"Rest",exercises:[]},
+      {name:"Upper",exercises:[["Underhand Latpulldown","Lats"],["Pec Deck + Reverse Pec Deck","Chest / Rear delts"],["Seated Row Variation","Back"],["Incline DB Press","Chest"],["Upper Back Row (Cable)","Upper back"],["Shoulder Press Plate Loaded","Shoulders"],["Y Raises","Shoulders"],["Shrugs","Upper back"]]},
+      {name:"Lower (Hamstrings + Glutes) + Biceps",exercises:[["DB Unilateral Curl","Biceps"],["Cable Curl","Biceps"],["Seated Hamstring Curl","Hamstrings"],["Lying Hamstring Curl","Hamstrings"],["Barbell RDL","Hamstrings / Glutes"],["Leg Press (High Feet)","Glutes"],["Adduction + Abduction","Adductors / Abductors"]]},
+      {name:"Rest",exercises:[]}
+     ].map(w=>({name:w.name,exercises:w.exercises.map(([name,muscleGroup])=>({name,muscleGroup,sets:0,reps:"",rest:""}))}));
+     templates.push({id:"template_pplrulr_split",name:"PPLRULR Split",category:"Push / Pull / Legs",workouts,scheduleNote:"PPLRULR seven-day rotation",progressionNote:"Exercise names only. Client enters their own feeler and working sets.",createdAt:new Date().toISOString()});
+     await setDoc(ref,{templates,updatedAt:serverTimestamp()},{merge:true});
+    }
+   }
+   if(currentUser){
+    const ref=doc(db,"users",currentUser.uid,"coachSettings","trainingTemplates");
+    const snap=await getDoc(ref);
+    const templates=snap.exists()&&Array.isArray(snap.data().templates)?snap.data().templates:[];
+    if(!templates.some(t=>t.name==="Upper / Lower Split")){
+     const workouts=[
+      {name:"Upper 1",exercises:[["Flat Machine Press","Chest"],["Chest Supported Row","Upper back"],["Incline Dumbbell Press","Chest"],["Lat Pulldown","Lats"],["Lateral Raise","Shoulders"],["Cable Triceps Pushdown","Triceps"],["Dumbbell Curl","Biceps"]]},
+      {name:"Lower 1",exercises:[["Hack Squat","Quadriceps"],["Romanian Deadlift","Hamstrings / Glutes"],["Leg Extension","Quadriceps"],["Seated Leg Curl","Hamstrings"],["Standing Calf Raise","Calves"]]},
+      {name:"Upper 2",exercises:[["Incline Smith Press","Chest"],["Single Arm Cable Row","Back"],["Neutral Grip Pulldown","Lats"],["Seated Shoulder Press","Shoulders"],["Cable Fly","Chest"],["Overhead Triceps Extension","Triceps"],["Preacher Curl","Biceps"]]},
+      {name:"Lower 2",exercises:[["Leg Press","Quadriceps"],["Barbell RDL","Hamstrings / Glutes"],["Bulgarian Split Squat","Quadriceps / Glutes"],["Lying Leg Curl","Hamstrings"],["Seated Calf Raise","Calves"]]}
+     ].map(w=>({name:w.name,exercises:w.exercises.map(([name,muscleGroup])=>({name,muscleGroup,sets:3,reps:"8–12",rest:""}))}));
+     templates.push({id:"template_upper_lower_split",name:"Upper / Lower Split",category:"Upper / Lower",workouts,createdAt:new Date().toISOString()});
+     await setDoc(ref,{templates,updatedAt:serverTimestamp()},{merge:true});
+    }
+   }
+   await refreshTrainingTemplateOptions();renderTemplateLibrary();
+   $("templateLibraryStatus").textContent=coachTrainingTemplates.length?coachTrainingTemplates.length+" saved template(s) ready.":"No templates saved yet — save one from a client’s Training Programme Builder.";
+  }
   catch(e){$("templateLibraryStatus").textContent="Could not load templates: "+e.message;}
  }
  $("templateLibraryFilter").addEventListener("change",renderTemplateLibrary);
@@ -4128,33 +4206,6 @@ function applyTorsoLimbTemplate(){
  $("coachTrainingStatus").textContent="Torso / Limb Split loaded into the editor. Review it, then save to assign it to this client.";
  $("trainingTemplateStatus").textContent="Template loaded. The client's saved programme will not change until you press SAVE TRAINING PROGRAMME.";
 }
-$("applyPplrulrTemplate").addEventListener("click",async()=>{
- if(!currentUser){$("trainingTemplateStatus").textContent="Sign in as coach to save this template.";return;}
- const workouts=[
-  {name:"Push Day",exercises:[["Incline Press Smith","Chest"],["Dumbbell Shoulder Press","Shoulders"],["Incline Fly","Chest"],["Lateral Raises Db","Shoulders"],["High Cable Fly","Chest"],["Tricep Pushdowns","Triceps"],["Overhead Tricep Extension","Triceps"]]},
-  {name:"Pull Day",exercises:[["Cable Pullovers","Lats"],["Neutral Pulldowns","Lats"],["Single Arm Row","Back"],["Bent Over Rows (BB or DB)","Upper back"],["Slight Incline Seated DB Curls","Biceps"],["Machine Preacher Curls","Biceps"],["Cable Hammer Curls","Biceps"]]},
-  {name:"Quads, Calves + Triceps",exercises:[["Any Calf Raise Variation","Calves"],["Pushdowns","Triceps"],["Ez Skullies","Triceps"],["Overhead Tricep Movement","Triceps"],["Leg Extension","Quadriceps"],["Hack Squat","Quadriceps"],["Pendulum Squat or Leg press","Quadriceps"]]},
-  {name:"Rest",exercises:[]},
-  {name:"Upper",exercises:[["Underhand Latpulldown","Lats"],["Pec Deck + Reverse Pec Deck","Chest / Rear delts"],["Seated Row Variation","Back"],["Incline DB Press","Chest"],["Upper Back Row (Cable)","Upper back"],["Shoulder Press Plate Loaded","Shoulders"],["Y Raises","Shoulders"],["Shrugs","Upper back"]]},
-  {name:"Lower (Hamstrings + Glutes) + Biceps",exercises:[["DB Unilateral Curl","Biceps"],["Cable Curl","Biceps"],["Seated Hamstring Curl","Hamstrings"],["Lying Hamstring Curl","Hamstrings"],["Barbell RDL","Hamstrings / Glutes"],["Leg Press (High Feet)","Glutes"],["Adduction + Abduction","Adductors / Abductors"]]},
-  {name:"Rest",exercises:[]}
- ].map(w=>({name:w.name,exercises:w.exercises.map(([name,muscleGroup])=>({name,muscleGroup,sets:0,reps:"",rest:""}))}));
- const button=$("applyPplrulrTemplate");button.disabled=true;
- try{
-  const ref=doc(db,"users",currentUser.uid,"coachSettings","trainingTemplates");const snap=await getDoc(ref);const templates=snap.exists()&&Array.isArray(snap.data().templates)?snap.data().templates:[];
-  const existing=templates.find(t=>t.name==="PPLRULR Split");
-  if(existing){existing.category="Push / Pull / Legs";existing.workouts=JSON.parse(JSON.stringify(workouts));existing.updatedAt=new Date().toISOString();}
-  else templates.push({id:"template_pplrulr_split",name:"PPLRULR Split",category:"Push / Pull / Legs",workouts:JSON.parse(JSON.stringify(workouts)),createdAt:new Date().toISOString()});
-  await setDoc(ref,{templates,updatedAt:serverTimestamp()},{merge:true});
-  coachTrainingProgram={workouts:JSON.parse(JSON.stringify(workouts)),scheduleNote:"PPLRULR seven-day rotation",progressionNote:"Exercise names only. Client enters their own feeler and working sets."};
-  renderCoachTrainingProgram();await refreshTrainingTemplateOptions();
-  $("trainingTemplateSelect").value=(templates.find(t=>t.name==="PPLRULR Split")||{}).id||"template_pplrulr_split";
-  $("trainingTemplateName").value="PPLRULR Split";$("trainingTemplateCategory").value="Push / Pull / Legs";
-  $("trainingTemplateStatus").textContent="PPLRULR Split saved to the reusable Workout Template Library and loaded into this client's editor. Press SAVE TRAINING PROGRAMME to assign it to this client.";
-  $("coachTrainingStatus").textContent="PPLRULR loaded. No working sets, reps or weights have been prescribed.";
- }catch(e){$("trainingTemplateStatus").textContent="Could not save PPLRULR template: "+e.message;}
- finally{button.disabled=false;}
-});
 $("applyTorsoLimbTemplate").addEventListener("click",applyTorsoLimbTemplate);
 
 async function ensurePersonalTrainingProgram(){
