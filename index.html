@@ -4051,7 +4051,7 @@ async function refreshTrainingTemplateOptions(){
       {name:"Upper 1",exercises:[["Flat Machine Press","Chest"],["Chest Supported Row","Upper back"],["Incline Dumbbell Press","Chest"],["Lat Pulldown","Lats"],["Lateral Raise","Shoulders"],["Cable Triceps Pushdown","Triceps"],["Dumbbell Curl","Biceps"]]},
       {name:"Lower 1",exercises:[["Hack Squat","Quadriceps"],["Romanian Deadlift","Hamstrings / Glutes"],["Leg Extension","Quadriceps"],["Seated Leg Curl","Hamstrings"],["Standing Calf Raise","Calves"]]},
       {name:"Upper 2",exercises:[["Incline Smith Press","Chest"],["Single Arm Cable Row","Back"],["Neutral Grip Pulldown","Lats"],["Seated Shoulder Press","Shoulders"],["Cable Fly","Chest"],["Overhead Triceps Extension","Triceps"],["Preacher Curl","Biceps"]]},
-      {name:"Lower 2",exercises:[["Leg Press","Quadriceps"],["Barbell RDL","Hamstrings / Glutes"],["Bulgarian Split Squat","Quadriceps / Glutes"],["Lying Leg Curl","Hamstrings"],["Seated Calf Raise","Calves"]}
+      {name:"Lower 2",exercises:[["Leg Press","Quadriceps"],["Barbell RDL","Hamstrings / Glutes"],["Bulgarian Split Squat","Quadriceps / Glutes"],["Lying Leg Curl","Hamstrings"],["Seated Calf Raise","Calves"]]}
      ].map(w=>({name:w.name,exercises:w.exercises.map(([name,muscleGroup])=>({name,muscleGroup,sets:3,reps:"8–12",rest:""}))}));
      templates.push({id:"template_upper_lower_split",name:"Upper / Lower Split",category:"Upper / Lower",workouts,createdAt:new Date().toISOString()});
      await setDoc(ref,{templates,updatedAt:serverTimestamp()},{merge:true});
