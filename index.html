@@ -634,10 +634,10 @@ body.client-mode .status{padding-top:2px}
   <div class="section-title" style="margin-top:24px">Nutrition Adherence Centre</div>
   <p class="muted">Review the client's food diary against their assigned high- and low-day targets. Only logged food is counted; missing diary days are not treated as zero intake.</p>
   <div id="coachClientNutritionAnalytics" class="muted">Loading nutrition adherence…</div>
-  <div class="section-title profile-anchor" id="profile-training-program" style="margin-top:28px">Training programme builder</div><p class="muted">Create the client's weekly split and prescribe exercises, target sets, rep ranges and muscle groups. Clients log their working weights and reps against this plan.</p>
+  <div class="section-title profile-anchor" id="profile-training-program" style="margin-top:28px">Training programme builder</div><p class="muted">Create the client's weekly split and assign exercises and coaching instructions. Clients choose and log their own feeler and working sets, weights and reps.</p>
   <div class="tile" style="margin:12px 0"><div class="eyebrow">WORKOUT TEMPLATE LIBRARY</div><p class="muted">Save a client programme as a reusable template, then load a copy for another client. Editing one client will not change the saved template or other clients.</p><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px"><div><label for="trainingTemplateName">Template name</label><input id="trainingTemplateName" placeholder="e.g. Megan – Glute & Leg Development"></div><div><label for="trainingTemplateCategory">Template category</label><select id="trainingTemplateCategory" class="training-select"><option>Glute & Legs</option><option>Push / Pull / Legs</option><option>Torso / Limbs</option><option>Upper / Lower</option><option>Full Body</option><option>Women's Training</option><option>Men's Hypertrophy</option><option>Other</option></select></div><button type="button" id="saveTrainingTemplate" class="secondary">SAVE CURRENT PROGRAMME AS TEMPLATE</button></div><div style="margin-top:12px"><label for="trainingTemplateFilter">Filter by category</label><select id="trainingTemplateFilter" class="training-select"><option value="all">All categories</option><option>Glute & Legs</option><option>Push / Pull / Legs</option><option>Torso / Limbs</option><option>Upper / Lower</option><option>Full Body</option><option>Women's Training</option><option>Men's Hypertrophy</option><option>Other</option></select><label for="trainingTemplateSelect" style="margin-top:10px">Saved templates</label><select id="trainingTemplateSelect" class="training-select"><option value="">Choose a saved template</option></select><button type="button" id="loadTrainingTemplate" style="width:100%;margin-top:8px">LOAD SELECTED TEMPLATE</button><button type="button" id="updateTrainingTemplate" class="secondary" style="width:100%;margin-top:8px">UPDATE SELECTED TEMPLATE WITH EDITS</button></div><div style="height:1px;background:var(--line);margin:16px 0"></div><strong style="font-size:15px;color:#f5f7f1">Built-in: Torso / Limb Split</strong><p class="muted">Load the four-session torso/limb programme into this client’s editor.</p><button type="button" id="applyTorsoLimbTemplate" class="secondary" style="width:100%">LOAD TORSO / LIMB TEMPLATE</button><div id="trainingTemplateStatus" class="status"></div></div></div>
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
-  <div><label for="coachWorkoutName">Workout name</label><input id="coachWorkoutName" placeholder="e.g. Push A"></div><div><label for="coachExerciseMuscle">Body part / muscle group</label><select id="coachExerciseMuscle" class="training-select"><option value="">Choose body part</option><option>Chest</option><option>Lats</option><option>Upper back</option><option>Back</option><option>Shoulders</option><option>Biceps</option><option>Triceps</option><option>Quadriceps</option><option>Hamstrings</option><option>Glutes</option><option>Calves</option><option>Abdominals</option><option>Adductors</option><option>Abductors</option></select></div><div><label for="coachExerciseEquipment">Equipment filter</label><select id="coachExerciseEquipment" class="training-select"><option value="all">All equipment</option><option value="machine">Machines</option><option value="cable">Cables</option><option value="dumbbell">Dumbbells</option><option value="barbell">Barbells</option><option value="smith">Smith machine</option><option value="bodyweight">Bodyweight</option><option value="other">Other / mixed</option></select></div><div><label for="coachExerciseLibrary">Choose exercise</label><select id="coachExerciseLibrary" class="training-select"><option value="">Choose body part first</option></select></div><div><label for="coachExerciseName">Exercise name (or custom)</label><input id="coachExerciseName" placeholder="Choose above or type a custom exercise"></div><div><label for="coachExerciseFavouriteOnly">Exercise list</label><select id="coachExerciseFavouriteOnly" class="training-select"><option value="all">All exercises</option><option value="favourites">My favourites</option></select></div><div><button type="button" class="secondary" id="toggleCoachExerciseFavourite" style="width:100%;margin-top:22px">☆ SAVE SELECTED AS FAVOURITE</button></div><div><label for="coachExerciseSets">Working sets</label><input id="coachExerciseSets" type="number" min="1" max="20" value="3"></div><div><label for="coachExerciseReps">Rep target</label><input id="coachExerciseReps" value="8–12" placeholder="e.g. 8–12"></div></div>
+  <div><label for="coachWorkoutName">Workout name</label><input id="coachWorkoutName" placeholder="e.g. Push A"></div><div><label for="coachExerciseMuscle">Body part / muscle group</label><select id="coachExerciseMuscle" class="training-select"><option value="">Choose body part</option><option>Chest</option><option>Lats</option><option>Upper back</option><option>Back</option><option>Shoulders</option><option>Biceps</option><option>Triceps</option><option>Quadriceps</option><option>Hamstrings</option><option>Glutes</option><option>Calves</option><option>Abdominals</option><option>Adductors</option><option>Abductors</option></select></div><div><label for="coachExerciseEquipment">Equipment filter</label><select id="coachExerciseEquipment" class="training-select"><option value="all">All equipment</option><option value="machine">Machines</option><option value="cable">Cables</option><option value="dumbbell">Dumbbells</option><option value="barbell">Barbells</option><option value="smith">Smith machine</option><option value="bodyweight">Bodyweight</option><option value="other">Other / mixed</option></select></div><div><label for="coachExerciseLibrary">Choose exercise</label><select id="coachExerciseLibrary" class="training-select"><option value="">Choose body part first</option></select></div><div><label for="coachExerciseName">Exercise name (or custom)</label><input id="coachExerciseName" placeholder="Choose above or type a custom exercise"></div><div><label for="coachExerciseFavouriteOnly">Exercise list</label><select id="coachExerciseFavouriteOnly" class="training-select"><option value="all">All exercises</option><option value="favourites">My favourites</option></select></div><div><button type="button" class="secondary" id="toggleCoachExerciseFavourite" style="width:100%;margin-top:22px">☆ SAVE SELECTED AS FAVOURITE</button></div></div>
   <div class="actions"><button type="button" id="addCoachExercise">ADD EXERCISE TO WORKOUT</button><button type="button" class="secondary" id="addCoachWorkout">ADD WORKOUT DAY</button></div><div id="coachTrainingEditor" style="margin-top:14px"></div><button id="saveTrainingProgram" style="width:100%;margin-top:12px">SAVE TRAINING PROGRAMME</button><div id="coachTrainingStatus" class="status" role="status"></div>
   <div class="section-title" style="margin-top:24px">Training Performance Centre</div>
   <p class="muted">Track strength progression through heavier loads, extra reps at the same load and estimated strength changes, alongside weekly volume and effort.</p>
@@ -3966,24 +3966,12 @@ function renderCoachTrainingProgram(){
    const title=document.createElement("strong");title.textContent=e.name;addExerciseDemoButton(title,e.name);
    const meta=document.createElement("div");meta.className="muted";meta.textContent=(e.muscleGroup||"")+" · "+(e.reps?e.reps+" reps":"Client chooses reps and working sets");details.append(title,meta);
    const controls=document.createElement("div");controls.style.display="flex";controls.style.flexWrap="wrap";controls.style.alignItems="center";controls.style.gap="6px";
-   const setsWrap=document.createElement("label");setsWrap.style.cssText="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700";setsWrap.textContent="SETS";
-   const setsInput=document.createElement("input");setsInput.type="number";setsInput.min="0";setsInput.max="20";setsInput.step="1";setsInput.value=String(Number.isInteger(Number(e.sets))?Number(e.sets):0);setsInput.inputMode="numeric";setsInput.setAttribute("aria-label","Working sets for "+e.name);setsInput.style.cssText="width:66px;min-height:40px;padding:7px;border:1px solid var(--line);border-radius:8px;background:#10140d;color:var(--white);font:inherit";
-   setsInput.addEventListener("change",()=>{const value=Number(setsInput.value);if(!Number.isInteger(value)||value<0||value>20){setsInput.value=String(Number(e.sets)||0);$("coachTrainingStatus").textContent="Enter between 0 and 20 working sets.";return;}e.sets=value;$("coachTrainingStatus").textContent=e.name+" updated to "+value+" working sets. Save programme to apply it to the client.";});
-   setsWrap.append(setsInput);
-   const repsWrap=document.createElement("label");repsWrap.style.cssText="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700";repsWrap.textContent="REPS";
-   const repsInput=document.createElement("input");repsInput.type="text";repsInput.value=String(e.reps||"");repsInput.placeholder="Optional";repsInput.setAttribute("aria-label","Rep target for "+e.name);repsInput.style.cssText="width:78px;min-height:40px;padding:7px;border:1px solid var(--line);border-radius:8px;background:#10140d;color:var(--white);font:inherit";
-   repsInput.addEventListener("change",()=>{const value=repsInput.value.trim();if(!value){e.reps="";meta.textContent=e.muscleGroup+" · Client chooses reps";$("coachTrainingStatus").textContent="Rep target cleared for "+e.name+". Save the programme to apply it.";return;}e.reps=value;meta.textContent=e.muscleGroup+" · "+value+" reps";$("coachTrainingStatus").textContent=e.name+" rep target updated to "+value+". Save programme to apply it to the client.";});
-   repsWrap.append(repsInput);
-   const restWrap=document.createElement("label");restWrap.style.cssText="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700";restWrap.textContent="REST";
-   const restInput=document.createElement("input");restInput.type="text";restInput.value=String(e.rest||"90 sec");restInput.placeholder="90 sec";restInput.setAttribute("aria-label","Rest time for "+e.name);restInput.style.cssText="width:82px;min-height:40px;padding:7px;border:1px solid var(--line);border-radius:8px;background:#10140d;color:var(--white);font:inherit";
-   restInput.addEventListener("change",()=>{const value=restInput.value.trim();if(!value){restInput.value=String(e.rest||"90 sec");$("coachTrainingStatus").textContent="Enter a rest target for "+e.name+".";return;}e.rest=value;$("coachTrainingStatus").textContent=e.name+" rest target updated to "+value+". Save programme to apply it to the client.";});
-   restWrap.append(restInput);
    const up=document.createElement("button");up.type="button";up.className="secondary";up.textContent="↑ UP";up.title="Move exercise up";up.setAttribute("aria-label","Move "+e.name+" up");up.style.cssText="min-height:42px;min-width:64px;padding:8px 10px;font-weight:700";up.disabled=ei===0;up.onclick=()=>{[w.exercises[ei-1],w.exercises[ei]]=[w.exercises[ei],w.exercises[ei-1]];renderCoachTrainingProgram();$("coachTrainingStatus").textContent=e.name+" moved up. Save the programme to apply the new order.";};
    const down=document.createElement("button");down.type="button";down.className="secondary";down.textContent="↓ DOWN";down.title="Move exercise down";down.setAttribute("aria-label","Move "+e.name+" down");down.style.cssText="min-height:42px;min-width:78px;padding:8px 10px;font-weight:700";down.disabled=ei===w.exercises.length-1;down.onclick=()=>{[w.exercises[ei+1],w.exercises[ei]]=[w.exercises[ei],w.exercises[ei+1]];renderCoachTrainingProgram();$("coachTrainingStatus").textContent=e.name+" moved down. Save the programme to apply the new order.";};
    const destination=document.createElement("select");destination.className="training-select";destination.setAttribute("aria-label","Copy "+e.name+" to workout");coachTrainingProgram.workouts.forEach((target,ti)=>{if(ti===wi)return;const option=document.createElement("option");option.value=String(ti);option.textContent="Copy to "+(target.name||"Workout "+(ti+1));destination.append(option);});
    const copy=document.createElement("button");copy.type="button";copy.className="secondary";copy.textContent="COPY";copy.disabled=destination.options.length===0;copy.onclick=()=>{const target=coachTrainingProgram.workouts[Number(destination.value)];if(!target)return;target.exercises=target.exercises||[];target.exercises.push(JSON.parse(JSON.stringify(e)));renderCoachTrainingProgram();$("coachTrainingStatus").textContent=e.name+" copied to "+target.name+".";};
    const del=document.createElement("button");del.type="button";del.className="secondary";del.textContent="REMOVE";del.onclick=()=>{w.exercises.splice(ei,1);renderCoachTrainingProgram();};
-   controls.append(setsWrap,repsWrap,restWrap,up,down,destination,copy,del);row.append(details,controls);content.append(row);
+   controls.append(up,down,destination,copy,del);row.append(details,controls);content.append(row);
    const instructionsLabel=document.createElement("label");instructionsLabel.textContent="COACHING INSTRUCTIONS / TECHNIQUE CUES";instructionsLabel.style.cssText="display:block;margin-top:12px;font-size:12px;font-weight:800";
    const instructionsInput=document.createElement("textarea");instructionsInput.value=String(e.instructions||"");instructionsInput.placeholder="e.g. Keep chest supported, control the eccentric for 2–3 seconds, pause briefly in the stretched position…";instructionsInput.rows=3;instructionsInput.setAttribute("aria-label","Coaching instructions for "+e.name);instructionsInput.style.cssText="display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border:1px solid var(--line);border-radius:9px;background:#10140d;color:var(--white);font:inherit;resize:vertical";
    instructionsInput.addEventListener("change",()=>{e.instructions=instructionsInput.value.trim();$("coachTrainingStatus").textContent=e.name+" coaching instructions updated. Save programme to apply them to the client.";});
@@ -4226,7 +4214,7 @@ async function refreshTrainingTemplateOptions(){
       {name:"Lower 1",exercises:[["Hack Squat","Quadriceps"],["Romanian Deadlift","Hamstrings / Glutes"],["Leg Extension","Quadriceps"],["Seated Leg Curl","Hamstrings"],["Standing Calf Raise","Calves"]]},
       {name:"Upper 2",exercises:[["Incline Smith Press","Chest"],["Single Arm Cable Row","Back"],["Neutral Grip Pulldown","Lats"],["Seated Shoulder Press","Shoulders"],["Cable Fly","Chest"],["Overhead Triceps Extension","Triceps"],["Preacher Curl","Biceps"]]},
       {name:"Lower 2",exercises:[["Leg Press","Quadriceps"],["Barbell RDL","Hamstrings / Glutes"],["Bulgarian Split Squat","Quadriceps / Glutes"],["Lying Leg Curl","Hamstrings"],["Seated Calf Raise","Calves"]]}
-     ].map(w=>({name:w.name,exercises:w.exercises.map(([name,muscleGroup])=>({name,muscleGroup,sets:3,reps:"8–12",rest:""}))}));
+     ].map(w=>({name:w.name,exercises:w.exercises.map(([name,muscleGroup])=>({name,muscleGroup,sets:0,feelerSets:0,reps:"",rest:""}))}));
      templates.push({id:"template_upper_lower_split",name:"Upper / Lower Split",category:"Upper / Lower",workouts,createdAt:new Date().toISOString()});
      await setDoc(ref,{templates,updatedAt:serverTimestamp()},{merge:true});
     }
@@ -4286,12 +4274,12 @@ $("toggleCoachExerciseFavourite").addEventListener("click",async()=>{
  catch(e){coachExerciseFavourites=wasFavourite?[...coachExerciseFavourites,name]:coachExerciseFavourites.filter(x=>x!==name);$("coachTrainingStatus").textContent="Could not save favourite: "+e.message;}
 });
 $("addCoachExercise").addEventListener("click",()=>{
- const name=$("coachExerciseName").value.trim(),muscleGroup=$("coachExerciseMuscle").value.trim(),sets=Number($("coachExerciseSets").value),reps=$("coachExerciseReps").value.trim();
- if(!name||!muscleGroup||!reps||!Number.isInteger(sets)||sets<1||sets>20){$("coachTrainingStatus").textContent="Enter an exercise, muscle group, valid set count and rep target.";return;}
+ const name=$("coachExerciseName").value.trim(),muscleGroup=$("coachExerciseMuscle").value.trim();
+ if(!name||!muscleGroup){$("coachTrainingStatus").textContent="Choose or enter an exercise and muscle group.";return;}
  if(!coachTrainingProgram.workouts.length){$("coachTrainingStatus").textContent="Add a workout day before adding exercises.";return;}
  const target=$("coachWorkoutName").value.trim();const workout=target?coachTrainingProgram.workouts.find(w=>w.name.toLowerCase()===target.toLowerCase()):coachTrainingProgram.workouts[coachTrainingProgram.workouts.length-1];
  if(!workout){$("coachTrainingStatus").textContent="That workout name isn't in the programme. Add it as a workout day first.";return;}
- workout.exercises.push({name,muscleGroup,sets,reps});$("coachExerciseName").value="";$("coachExerciseMuscle").value="";$("coachExerciseReps").value="";refreshCoachExerciseOptions();renderCoachTrainingProgram();$("coachTrainingStatus").textContent="Exercise added to "+workout.name+".";
+ workout.exercises.push({name,muscleGroup,sets:0,feelerSets:0,reps:"",rest:""});$("coachExerciseName").value="";$("coachExerciseMuscle").value="";$("coachExerciseReps").value="";$("coachExerciseSets").value="";refreshCoachExerciseOptions();renderCoachTrainingProgram();$("coachTrainingStatus").textContent="Exercise added to "+workout.name+".";
 });
 $("saveTrainingProgram").addEventListener("click",async()=>{
  if(!selectedClient?.uid||!coachTrainingProgram.workouts.length){$("coachTrainingStatus").textContent="Add at least one workout day before saving.";return;}
@@ -4305,47 +4293,47 @@ const personalTorsoLimbProgram={
  progressionNote:"Use your preferred 8–12 rep range. The first 4 sets are feeler/warm-up sets at approximately 50–70% of your intended working-set weight; they prepare you for the working sets and are not taken as working sets. Complete your planned working sets to failure with good form. Follow your planned progression rule and record weight and reps for every working set.",
  workouts:[
   {name:"Torso 1",exercises:[
-   {name:"Machine Cable Fly with Cuffs",muscleGroup:"Chest",sets:2,reps:"8–12"},
-   {name:"Flat Machine Press",muscleGroup:"Chest",sets:2,reps:"8–12"},
-   {name:"Frontal Plane Lat Pulldown",muscleGroup:"Lats · Width",sets:2,reps:"8–12"},
-   {name:"Single Arm Cable Row",muscleGroup:"Lats · Width",sets:2,reps:"8–12"},
-   {name:"Incline Dumbbell Press",muscleGroup:"Chest",sets:2,reps:"8–12"},
-   {name:"T-Bar Upper Back Row",muscleGroup:"Upper back",sets:1,reps:"8–12"},
-   {name:"Kelso Shrugs",muscleGroup:"Upper back",sets:2,reps:"8–12"},
-   {name:"High/Incline Shoulder Press",muscleGroup:"Shoulders",sets:1,reps:"8–12"},
-   {name:"Dumbbell Preacher Curl",muscleGroup:"Biceps",sets:2,reps:"8–12"}
+   {name:"Machine Cable Fly with Cuffs",muscleGroup:"Chest",sets:0,feelerSets:0,reps:""},
+   {name:"Flat Machine Press",muscleGroup:"Chest",sets:0,feelerSets:0,reps:""},
+   {name:"Frontal Plane Lat Pulldown",muscleGroup:"Lats · Width",sets:0,feelerSets:0,reps:""},
+   {name:"Single Arm Cable Row",muscleGroup:"Lats · Width",sets:0,feelerSets:0,reps:""},
+   {name:"Incline Dumbbell Press",muscleGroup:"Chest",sets:0,feelerSets:0,reps:""},
+   {name:"T-Bar Upper Back Row",muscleGroup:"Upper back",sets:0,feelerSets:0,reps:""},
+   {name:"Kelso Shrugs",muscleGroup:"Upper back",sets:0,feelerSets:0,reps:""},
+   {name:"High/Incline Shoulder Press",muscleGroup:"Shoulders",sets:0,feelerSets:0,reps:""},
+   {name:"Dumbbell Preacher Curl",muscleGroup:"Biceps",sets:0,feelerSets:0,reps:""}
   ]},
   {name:"Limbs 1",exercises:[
-   {name:"Seated Calf Raise",muscleGroup:"Calves",sets:2,reps:"8–12"},
-   {name:"Cable Curl",muscleGroup:"Biceps",sets:2,reps:"8–12"},
-   {name:"Hammer Curl",muscleGroup:"Biceps · Brachialis",sets:1,reps:"8–12"},
-   {name:"Triceps Pushdown",muscleGroup:"Triceps",sets:2,reps:"8–12"},
-   {name:"Overhead Triceps Extension",muscleGroup:"Triceps",sets:2,reps:"8–12"},
-   {name:"Leg Extension",muscleGroup:"Quadriceps",sets:2,reps:"8–12"},
-   {name:"Hack Squat",muscleGroup:"Quadriceps",sets:2,reps:"8–12"},
-   {name:"Pendulum Squat",muscleGroup:"Quadriceps",sets:2,reps:"8–12"},
-   {name:"Adduction",muscleGroup:"Adductors",sets:2,reps:"8–12"}
+   {name:"Seated Calf Raise",muscleGroup:"Calves",sets:0,feelerSets:0,reps:""},
+   {name:"Cable Curl",muscleGroup:"Biceps",sets:0,feelerSets:0,reps:""},
+   {name:"Hammer Curl",muscleGroup:"Biceps · Brachialis",sets:0,feelerSets:0,reps:""},
+   {name:"Triceps Pushdown",muscleGroup:"Triceps",sets:0,feelerSets:0,reps:""},
+   {name:"Overhead Triceps Extension",muscleGroup:"Triceps",sets:0,feelerSets:0,reps:""},
+   {name:"Leg Extension",muscleGroup:"Quadriceps",sets:0,feelerSets:0,reps:""},
+   {name:"Hack Squat",muscleGroup:"Quadriceps",sets:0,feelerSets:0,reps:""},
+   {name:"Pendulum Squat",muscleGroup:"Quadriceps",sets:0,feelerSets:0,reps:""},
+   {name:"Adduction",muscleGroup:"Adductors",sets:0,feelerSets:0,reps:""}
   ]},
   {name:"Torso 2",exercises:[
-   {name:"Pec Deck Fly + Reverse",muscleGroup:"Chest + rear delts",sets:2,reps:"8–12"},
-   {name:"Incline Smith Machine Press",muscleGroup:"Chest",sets:2,reps:"8–12"},
-   {name:"Underhand Pulldown",muscleGroup:"Lats · Width",sets:2,reps:"8–12"},
-   {name:"Bent Over Barbell Row",muscleGroup:"Upper back",sets:1,reps:"8–12"},
-   {name:"Upper Back Seated Row",muscleGroup:"Upper back",sets:1,reps:"8–12"},
-   {name:"Dumbbell Row",muscleGroup:"Back",sets:2,reps:"8–12"},
-   {name:"Plate Shoulder Press",muscleGroup:"Shoulders",sets:2,reps:"8–12"},
-   {name:"Unilateral Cable Lateral Raise",muscleGroup:"Side delts",sets:2,reps:"8–12"}
+   {name:"Pec Deck Fly + Reverse",muscleGroup:"Chest + rear delts",sets:0,feelerSets:0,reps:""},
+   {name:"Incline Smith Machine Press",muscleGroup:"Chest",sets:0,feelerSets:0,reps:""},
+   {name:"Underhand Pulldown",muscleGroup:"Lats · Width",sets:0,feelerSets:0,reps:""},
+   {name:"Bent Over Barbell Row",muscleGroup:"Upper back",sets:0,feelerSets:0,reps:""},
+   {name:"Upper Back Seated Row",muscleGroup:"Upper back",sets:0,feelerSets:0,reps:""},
+   {name:"Dumbbell Row",muscleGroup:"Back",sets:0,feelerSets:0,reps:""},
+   {name:"Plate Shoulder Press",muscleGroup:"Shoulders",sets:0,feelerSets:0,reps:""},
+   {name:"Unilateral Cable Lateral Raise",muscleGroup:"Side delts",sets:0,feelerSets:0,reps:""}
   ]},
   {name:"Limbs 2",exercises:[
-   {name:"Weighted Ab Crunch",muscleGroup:"Abs",sets:2,reps:"8–12"},
-   {name:"Machine Preacher Curl",muscleGroup:"Biceps",sets:1,reps:"8–12"},
-   {name:"Incline Curl",muscleGroup:"Biceps",sets:1,reps:"8–12"},
-   {name:"Cable Overhead Triceps Extension",muscleGroup:"Triceps",sets:1,reps:"8–12"},
-   {name:"Seated Hamstring Curl",muscleGroup:"Hamstrings",sets:2,reps:"8–12"},
-   {name:"Dumbbell Romanian Deadlift",muscleGroup:"Hamstrings · Glutes",sets:1,reps:"8–12"},
-   {name:"Unilateral Lying Hamstring Curl",muscleGroup:"Hamstrings",sets:2,reps:"8–12"},
-   {name:"Adduction",muscleGroup:"Adductors",sets:2,reps:"8–12"},
-   {name:"Abduction",muscleGroup:"Abductors",sets:2,reps:"8–12"}
+   {name:"Weighted Ab Crunch",muscleGroup:"Abs",sets:0,feelerSets:0,reps:""},
+   {name:"Machine Preacher Curl",muscleGroup:"Biceps",sets:0,feelerSets:0,reps:""},
+   {name:"Incline Curl",muscleGroup:"Biceps",sets:0,feelerSets:0,reps:""},
+   {name:"Cable Overhead Triceps Extension",muscleGroup:"Triceps",sets:0,feelerSets:0,reps:""},
+   {name:"Seated Hamstring Curl",muscleGroup:"Hamstrings",sets:0,feelerSets:0,reps:""},
+   {name:"Dumbbell Romanian Deadlift",muscleGroup:"Hamstrings · Glutes",sets:0,feelerSets:0,reps:""},
+   {name:"Unilateral Lying Hamstring Curl",muscleGroup:"Hamstrings",sets:0,feelerSets:0,reps:""},
+   {name:"Adduction",muscleGroup:"Adductors",sets:0,feelerSets:0,reps:""},
+   {name:"Abduction",muscleGroup:"Abductors",sets:0,feelerSets:0,reps:""}
   ]}
  ]
 };
@@ -4534,7 +4522,7 @@ function renderClientWorkoutLogger(){
  const updateExerciseOptions=()=>fillExerciseLibrarySelect(exercise,muscle.value,equipment.value,false);
  muscle.addEventListener("change",updateExerciseOptions);equipment.addEventListener("change",updateExerciseOptions);
  const add=document.createElement("button");add.type="button";add.style.width="100%";add.style.marginTop="9px";add.textContent="ADD EXERCISE TO THIS SESSION";
- add.onclick=()=>{const name=exercise.value,group=muscle.value;if(!name||!group)return;if(activeClientWorkoutExercises.some(x=>x.name===name)){$("trainingLogStatus").textContent="That exercise is already in this workout.";return;}activeClientWorkoutExercises.push({name,muscleGroup:group,sets:3,reps:"8–12",rest:"90 sec"});renderClientWorkoutLogger();$("trainingLogStatus").textContent=name+" added to this session. Your log will autosave.";queueTrainingAutosave();};controls.append(add);host.append(controls);
+ add.onclick=()=>{const name=exercise.value,group=muscle.value;if(!name||!group)return;if(activeClientWorkoutExercises.some(x=>x.name===name)){$("trainingLogStatus").textContent="That exercise is already in this workout.";return;}activeClientWorkoutExercises.push({name,muscleGroup:group,sets:0,feelerSets:0,reps:"",rest:""});renderClientWorkoutLogger();$("trainingLogStatus").textContent=name+" added to this session. Your log will autosave.";queueTrainingAutosave();};controls.append(add);host.append(controls);
  if(!activeClientWorkoutExercises.length){const empty=document.createElement("div");empty.className="muted";empty.textContent="No exercises in this workout. Choose a body part and add an exercise to get started.";host.append(empty);}
  const progressionRefreshers=[];
  activeClientWorkoutExercises.forEach((e,ei)=>{
@@ -4590,7 +4578,7 @@ $("trainingWorkoutSelect").addEventListener("change",()=>{
  const w=clientTrainingProgram.workouts[Number(index)];if(!w)return;
  const selectedDate=$("trainingWorkoutDate").value;
  const saved=clientTrainingLogs.find(log=>log.id===selectedDate+"_"+index);
- activeClientWorkoutExercises=saved?.exercises?.length?saved.exercises.map(ex=>({name:ex.name,muscleGroup:ex.muscleGroup||"",notes:ex.notes||"",clientFeedback:ex.clientFeedback||"",coachReply:ex.coachReply||"",sets:(()=>{const planned=(w.exercises||[]).find(e=>e.name===ex.name)?.sets;return Number.isInteger(planned)?planned:((ex.sets||[]).filter(z=>z.type!=="feeler").length||3);})(),feelerSets:Number(ex.feelerSets)||((ex.sets||[]).filter(z=>z.type==="feeler").length),reps:(w.exercises||[]).find(e=>e.name===ex.name)?.reps||"8–12"})):(w.exercises||[]).map(e=>({...e,notes:e.notes||"",coachReply:""}));
+ activeClientWorkoutExercises=saved?.exercises?.length?saved.exercises.map(ex=>({name:ex.name,muscleGroup:ex.muscleGroup||"",notes:ex.notes||"",clientFeedback:ex.clientFeedback||"",coachReply:ex.coachReply||"",sets:(ex.sets||[]).filter(z=>z.type!=="feeler").length,feelerSets:Number(ex.feelerSets)||((ex.sets||[]).filter(z=>z.type==="feeler").length),reps:(w.exercises||[]).find(e=>e.name===ex.name)?.reps||"8–12"})):(w.exercises||[]).map(e=>({...e,notes:e.notes||"",coachReply:""}));
  renderClientWorkoutLogger();
 });
 $("trainingWorkoutDate").addEventListener("change",()=>{
