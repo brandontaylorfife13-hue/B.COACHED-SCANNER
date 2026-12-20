@@ -419,7 +419,7 @@ export default {
         status: 204,
         headers: {
           "access-control-allow-origin": ALLOWED_ORIGIN,
-          "access-control-allow-methods": "POST, OPTIONS",
+          "access-control-allow-methods": "GET, POST, OPTIONS",
           "access-control-allow-headers": "authorization, content-type, x-photo-date, x-photo-position, x-photo-name",
           "access-control-max-age": "86400",
           "vary": "Origin"
