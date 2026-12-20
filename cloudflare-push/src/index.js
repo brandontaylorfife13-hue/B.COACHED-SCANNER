@@ -69,6 +69,24 @@ async function getGoogleAccessToken(serviceAccount) {
   return cachedAccessToken;
 }
 
+
+async function verifyBcoachedAccount(idToken) {
+  const uid = await verifyFirebaseUser(idToken);
+  const userResponse = await fetch(FIRESTORE_BASE + "/users/" + encodeURIComponent(uid), { headers: { authorization: "Bearer " + idToken } });
+  if (!userResponse.ok) throw new Error("Could not verify your B.COACHED account.");
+  const userData = await userResponse.json();
+  const role = userData.fields?.role?.stringValue || "";
+  if (!["coach", "client"].includes(role)) throw new Error("Your account is not permitted to view exercise demonstrations.");
+  return uid;
+}
+async function crossfitExerciseRequest(path, env) {
+  if (!env.CROSSFITOS_API_KEY) throw new Error("The free CrossFitOS API key has not been configured on the B.COACHED Cloudflare Worker yet.");
+  const result = await fetch("https://crossfitos.com/api/v1" + path, { headers: { authorization: "Bearer " + env.CROSSFITOS_API_KEY, accept: "application/json" } });
+  const data = await result.json().catch(() => ({}));
+  if (!result.ok) throw new Error(data.error?.message || "CrossFitOS returned an error (" + result.status + ").");
+  return data;
+}
+
 async function verifyFirebaseUser(idToken) {
   const result = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" + FIREBASE_API_KEY, {
     method: "POST",
@@ -410,6 +428,28 @@ export default {
     }
     if (origin !== ALLOWED_ORIGIN) return response({ error: "Origin not allowed." }, 403);
     const url = new URL(request.url);
+
+    if ((url.pathname === "/exercise-search" || url.pathname.startsWith("/exercise/")) && request.method === "GET") {
+      try {
+        const authorization = request.headers.get("Authorization") || "";
+        if (!authorization.startsWith("Bearer ")) return response({ error: "Sign in is required." }, 401);
+        await verifyBcoachedAccount(authorization.slice(7));
+        if (url.pathname === "/exercise-search") {
+          const query = (url.searchParams.get("q") || "").trim().slice(0, 100);
+          if (!query) return response({ error: "Enter an exercise name to search." }, 400);
+          return response(await crossfitExerciseRequest("/exercises?q=" + encodeURIComponent(query) + "&limit=10", env));
+        }
+        const exerciseId = decodeURIComponent(url.pathname.slice("/exercise/".length));
+        if (!/^[a-z0-9-]{1,100}$/i.test(exerciseId)) return response({ error: "Invalid exercise reference." }, 400);
+        return response(await crossfitExerciseRequest("/exercises/" + encodeURIComponent(exerciseId), env));
+      } catch (error) {
+        console.error("CrossFitOS exercise request failed:", error);
+        const message = error.message || "Could not load exercise demonstration.";
+        const status = /sign in|verify your|account is not permitted/i.test(message) ? 403 : /not configured/i.test(message) ? 503 : 502;
+        return response({ error: message }, status);
+      }
+    }
+
     if (url.pathname === "/photo-upload" && request.method === "POST") {
       try {
         if (!env.PHOTO_BUCKET) return response({ error: "Photo storage is not connected. Check the PHOTO_BUCKET binding." }, 503);
