@@ -1004,6 +1004,9 @@ async function loadClientSetupChecklist(){
   $("clientSetupProgressBar").style.width=Math.round(complete/items.length*100)+"%";
   $("clientSetupProgressText").textContent=complete+" of "+items.length+" steps complete";
   host.replaceChildren();
+  const saveGroup=document.createElement("button");saveGroup.type="button";saveGroup.className="secondary";saveGroup.style.cssText="width:100%;margin:8px 0 2px;padding:9px;font-size:11px";saveGroup.textContent="★ SAVE "+mealName.toUpperCase()+" AS FAVOURITE";
+  saveGroup.addEventListener("click",async()=>{const name=prompt("Name this favourite meal:",mealName);if(name===null)return;const foods=items.map(item=>{const grams=Number(item.grams)||100;return {name:item.name,grams,calories100:(Number(item.calories)||0)*100/grams,protein100:(Number(item.proteinG)||0)*100/grams,carbs100:(Number(item.carbsG)||0)*100/grams,fats100:(Number(item.fatsG)||0)*100/grams};});saveGroup.disabled=true;saveGroup.textContent="SAVING…";try{await saveClientFavouriteMeal(name,foods);saveGroup.textContent="SAVED ✓";}catch(e){saveGroup.disabled=false;saveGroup.textContent="★ SAVE "+mealName.toUpperCase()+" AS FAVOURITE";alert("Could not save favourite: "+e.message);}});
+  heading.append(saveGroup);
   items.forEach(item=>{
    const row=document.createElement("div");
    row.style.cssText="display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #343b2c";
@@ -3179,6 +3182,37 @@ async function loadCoachMealPlanReview(){
  try{const snap=await getDoc(doc(db,"users",selectedClient.uid,"mealPlanSelections",date));if(!snap.exists()){host.textContent="No meal choices saved for "+date+".";return;}const d=snap.data();host.replaceChildren();const h=document.createElement("div");h.className="pill";h.textContent=d.dayType==="highDay"?"HIGH DAY":"LOW DAY";host.append(h);(d.choices||[]).forEach(x=>{const p=document.createElement("div");p.className="tile";p.style.margin="8px 0";p.textContent=x.meal+": "+x.option+" · "+Math.round(x.calories)+" kcal · P "+fmtMeal(x.proteinG)+"g · C "+fmtMeal(x.carbsG)+"g · F "+fmtMeal(x.fatsG)+"g";host.append(p);});}
  catch(e){host.textContent="Could not load client choices: "+e.message;}
 }
+async function saveClientFavouriteMeal(name,foods){
+ if(!currentUser||currentRole==="coach")throw new Error("Sign in as a client to save favourite meals.");
+ const clean=(foods||[]).map(f=>({name:String(f.name||"Food item"),grams:Number(f.grams)||0,calories100:Number(f.calories100)||0,protein100:Number(f.protein100)||0,carbs100:Number(f.carbs100)||0,fats100:Number(f.fats100)||0})).filter(f=>f.name&&f.grams>0);
+ if(!clean.length)throw new Error("Add at least one food with a portion before saving.");
+ await addDoc(collection(db,"users",currentUser.uid,"favouriteMeals"),{name:String(name||"Favourite meal").trim()||"Favourite meal",foods:clean,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+}
+async function renderClientFavouriteMeals(host,date){
+ const section=document.createElement("section");section.className="meal-plan-block";section.style.cssText="margin:12px 0;border-color:#64734d";
+ const heading=document.createElement("h3");heading.textContent="★ YOUR FAVOURITE MEALS";section.append(heading);
+ const intro=document.createElement("div");intro.className="muted";intro.textContent="Save meals with exact portions and add them to any diary meal whenever you need them.";section.append(intro);
+ const list=document.createElement("div");list.style.marginTop="10px";section.append(list);host.append(section);
+ try{
+  const snap=await getDocs(collection(db,"users",currentUser.uid,"favouriteMeals"));
+  if(snap.empty){const empty=document.createElement("div");empty.className="muted";empty.style.marginTop="10px";empty.textContent="No favourites saved yet. Save one from your meal plan or food diary.";list.append(empty);}
+  snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.name||"").localeCompare(b.name||"")).forEach(item=>{
+   const card=document.createElement("div");card.className="meal-option";card.style.margin="9px 0";
+   const title=document.createElement("strong");title.textContent=item.name||"Favourite meal";card.append(title);
+   const foods=Array.isArray(item.foods)?item.foods:[];
+   const totals=foods.reduce((sum,f)=>{const m=foodMacros(f);sum.calories+=m.calories;sum.protein+=m.proteinG;sum.carbs+=m.carbsG;sum.fats+=m.fatsG;return sum;},{calories:0,protein:0,carbs:0,fats:0});
+   const details=document.createElement("div");details.className="muted";details.style.margin="5px 0 10px";details.textContent=foods.map(f=>(f.name||"Food")+" · "+(Number(f.grams)||0)+"g").join(" · ")+" | "+Math.round(totals.calories)+" kcal · P "+fmtMeal(totals.protein)+"g · C "+fmtMeal(totals.carbs)+"g · F "+fmtMeal(totals.fats)+"g";card.append(details);
+   const controls=document.createElement("div");controls.className="meal-actions";
+   const destination=document.createElement("select");destination.className="training-select";destination.style.flex="1";destination.style.minWidth="120px";
+   for(let n=1;n<=8;n++){const op=document.createElement("option");op.value="Meal "+n;op.textContent="Meal "+n;destination.append(op);}
+   const add=document.createElement("button");add.type="button";add.textContent="ADD TO DIARY";
+   add.addEventListener("click",async()=>{add.disabled=true;add.textContent="ADDING…";try{for(const food of foods){const m=foodMacros(food);await addDoc(collection(db,"users",currentUser.uid,"foodLogs",date,"entries"),{name:food.name||"Food item",meal:destination.value,grams:Number(food.grams)||0,calories:m.calories,proteinG:m.proteinG,carbsG:m.carbsG,fatsG:m.fatsG,source:"favouriteMeal",plannedMeal:item.name,createdAt:serverTimestamp()});}await loadFoodDiary();const status=$("foodStatus");if(status)status.textContent=item.name+" added to "+destination.value+".";}catch(e){const status=$("foodStatus");if(status)status.textContent="Could not add favourite meal: "+e.message;}finally{add.disabled=false;add.textContent="ADD TO DIARY";}});
+   const remove=document.createElement("button");remove.type="button";remove.className="secondary";remove.textContent="DELETE";
+   remove.addEventListener("click",async()=>{if(!confirm("Delete "+(item.name||"this favourite meal")+"?"))return;remove.disabled=true;try{await deleteDoc(doc(db,"users",currentUser.uid,"favouriteMeals",item.id));card.remove();if(!list.children.length){const empty=document.createElement("div");empty.className="muted";empty.textContent="No favourites saved yet.";list.append(empty);}}catch(e){remove.disabled=false;alert("Could not delete favourite: "+e.message);}});
+   controls.append(destination,add,remove);card.append(controls);list.append(card);
+  });
+ }catch(e){const error=document.createElement("div");error.className="muted";error.textContent="Could not load favourite meals: "+e.message;list.append(error);}
+}
 async function loadClientMealPlan(){
  if(!currentUser||currentRole==="coach")return;
  const host=$("clientMealPlan");if(!host)return;
@@ -3208,6 +3242,7 @@ async function loadClientMealPlan(){
   const editedFoods={};
   clientMealConsumed=[];
   host.replaceChildren();
+  await renderClientFavouriteMeals(host,date);
   if(!plan.length){host.textContent="Your coach has not added a meal plan for this "+(type==="highDay"?"high":"low")+" day yet. You can still log your own food above.";if(clientMealPlanMode==="plan")clientMealPlanMode="manual";renderClientMealMode();renderFoodDiary();return;}
   const label=document.createElement("div");label.className="pill";label.textContent=(type==="highDay"?"HIGH DAY":"LOW DAY")+" · "+dayName;host.append(label);
   const progressCard=document.createElement("div");progressCard.className="tile client-meal-progress";progressCard.style.cssText="margin:12px 0;padding:14px;min-height:0";
@@ -3279,7 +3314,9 @@ async function loadClientMealPlan(){
     }catch(error){saveStatus.textContent="Could not add meal: "+error.message;}
     finally{addPlanned.disabled=false;addPlanned.textContent="ADD MEAL";}
    });
-   block.append(destinationWrap);host.append(block);
+   const saveFavourite=document.createElement("button");saveFavourite.type="button";saveFavourite.className="secondary";saveFavourite.style.cssText="width:100%;margin-top:8px";saveFavourite.textContent="★ SAVE AS FAVOURITE";
+   saveFavourite.addEventListener("click",async()=>{const foods=editedFoods[String(mi)]?.optionIndex===Number(select.value)?editedFoods[String(mi)].foods:(customFoods[String(mi)]?.optionIndex===Number(select.value)?customFoods[String(mi)].foods:((meal.options||[])[Number(select.value)]?.foods||[]));const name=prompt("Name this favourite meal:",meal.name||"Favourite meal");if(name===null)return;saveFavourite.disabled=true;saveFavourite.textContent="SAVING…";try{await saveClientFavouriteMeal(name,foods);saveFavourite.textContent="SAVED ✓";await renderClientFavouriteMeals(host,date);}catch(e){saveFavourite.disabled=false;saveFavourite.textContent="★ SAVE AS FAVOURITE";saveStatus.textContent="Could not save favourite: "+e.message;}});
+   block.append(destinationWrap,saveFavourite);host.append(block);
   });
   const total=document.createElement("div");total.className="tile";total.id="clientPlanTotals";host.prepend(total);
   const save=document.createElement("button");save.id="saveClientMealChoices";save.textContent="SAVE NOW";save.style.width="100%";save.style.marginTop="12px";host.append(save);
