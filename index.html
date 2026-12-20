@@ -3964,9 +3964,20 @@ function renderCoachTrainingProgram(){
   dayActions.append(duplicate,moveDayUp,moveDayDown);content.append(dayActions);
   (w.exercises||[]).forEach((e,ei)=>{
    const row=document.createElement("div");row.className="training-exercise";row.style.display="flex";row.style.flexWrap="wrap";row.style.alignItems="center";row.style.gap="8px";
-   const details=document.createElement("div");details.style.flex="1 1 150px";
-   const title=document.createElement("strong");title.textContent=e.name;addExerciseDemoButton(title,e.name);
-   const meta=document.createElement("div");meta.className="muted";meta.textContent=(e.muscleGroup||"")+" · "+(e.reps?e.reps+" reps":"Client chooses reps and working sets");details.append(title,meta);
+   const details=document.createElement("div");details.style.flex="1 1 190px";
+   const titleRow=document.createElement("div");titleRow.style.cssText="display:flex;align-items:center;gap:8px;flex-wrap:wrap";
+   const title=document.createElement("input");title.type="text";title.value=String(e.name||"");title.placeholder="Exercise name";title.setAttribute("aria-label","Edit exercise name");title.style.cssText="flex:1 1 160px;min-width:0;min-height:42px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#10140d;color:var(--white);font:inherit;font-weight:800";
+   const demo=document.createElement("span");demo.style.display="inline-flex";addExerciseDemoButton(demo,e.name);
+   const demoButton=demo.querySelector("button");
+   title.addEventListener("change",()=>{
+    const nextName=title.value.trim();
+    if(!nextName){title.value=String(e.name||"");$("coachTrainingStatus").textContent="Exercise name cannot be blank.";return;}
+    const previousName=String(e.name||"");
+    e.name=nextName;title.value=nextName;
+    if(demoButton){demoButton.title="View 3D exercise demonstration for "+nextName;demoButton.setAttribute("aria-label","View 3D demonstration for "+nextName);demoButton.onclick=()=>openExerciseDemonstration(nextName);}
+    $("coachTrainingStatus").textContent=previousName===nextName?"Exercise name unchanged.":"Exercise renamed to "+nextName+". Save the programme to apply it; its demonstration will search CrossFitOS using the new name.";
+   });
+   const meta=document.createElement("div");meta.className="muted";meta.textContent=(e.muscleGroup||"")+" · "+(e.reps?e.reps+" reps":"Client chooses reps and working sets");titleRow.append(title,demo);details.append(titleRow,meta);
    const controls=document.createElement("div");controls.style.display="flex";controls.style.flexWrap="wrap";controls.style.alignItems="center";controls.style.gap="6px";
    const setsWrap=document.createElement("label");setsWrap.style.cssText="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700";setsWrap.textContent="SETS";
    const setsInput=document.createElement("input");setsInput.type="number";setsInput.min="0";setsInput.max="20";setsInput.step="1";setsInput.value=String(Number.isInteger(Number(e.sets))?Number(e.sets):0);setsInput.inputMode="numeric";setsInput.setAttribute("aria-label","Working sets for "+e.name);setsInput.style.cssText="width:66px;min-height:40px;padding:7px;border:1px solid var(--line);border-radius:8px;background:#10140d;color:var(--white);font:inherit";
