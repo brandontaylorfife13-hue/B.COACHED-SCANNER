@@ -659,6 +659,7 @@ body.client-mode .status{padding-top:2px}
   <div id="weightStatus" class="status" role="status"></div>
   <div class="grid" style="margin-top:12px">
    <div class="tile">LATEST WEIGHT<strong id="latestWeight">—</strong><span id="latestWeightDate">No weigh-ins yet</span></div>
+   <div class="tile">CHANGE SINCE START<strong id="weightChangeFromStart">—</strong><span id="weightChangeFromStartNote">Compared with starting weight</span></div>
    <div class="tile">7-ENTRY AVERAGE<strong id="averageWeight">—</strong><span>Average of latest seven entries</span></div>
    <div class="tile">WEEKLY CHANGE<strong id="weeklyChange">—</strong><span>Latest 7 vs previous 7 entries</span></div>
   </div>
@@ -5320,8 +5321,20 @@ async function loadWeightHistory(){
   history.textContent="Unable to load weigh-ins: "+e.message;
  }
 }
-function renderWeightHistory(entries){
+async function renderWeightHistory(entries){
  const latest=entries[entries.length-1];
+ const validEntries=entries.filter(x=>Number(x.weightKg??x.weight)>0);
+ const firstRecorded=validEntries.length?Number(validEntries[0].weightKg??validEntries[0].weight):null;
+ let savedStart=null;
+ try{
+  const detailsSnap=await getDoc(doc(db,"users",selectedClient.uid,"profile","details"));
+  if(detailsSnap.exists()){const value=Number(detailsSnap.data().startingWeightKg);if(value>0)savedStart=value;}
+ }catch(error){console.warn("Could not load saved starting weight",error);}
+ const start=savedStart??firstRecorded;
+ const latestValue=latest?Number(latest.weightKg??latest.weight):null;
+ const delta=latestValue!==null&&start!==null?latestValue-start:null;
+ $("weightChangeFromStart").textContent=delta===null?"—":(delta>0?"+":"")+delta.toFixed(1)+" kg";
+ $("weightChangeFromStartNote").textContent=savedStart!==null?"Latest vs saved starting weight":"Latest vs first recorded weigh-in";
  $("latestWeight").textContent=latest?Number(latest.weightKg).toFixed(1)+" kg":"—";
  $("latestWeightDate").textContent=latest?new Date(latest.date+"T12:00:00").toLocaleDateString():"No weigh-ins yet";
  const lastSeven=entries.slice(-7);
