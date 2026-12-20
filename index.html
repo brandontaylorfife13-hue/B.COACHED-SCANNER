@@ -3964,9 +3964,13 @@ function renderCoachTrainingProgram(){
   dayActions.append(duplicate,moveDayUp,moveDayDown);content.append(dayActions);
   (w.exercises||[]).forEach((e,ei)=>{
    const row=document.createElement("div");row.className="training-exercise";row.style.display="flex";row.style.flexWrap="wrap";row.style.alignItems="center";row.style.gap="8px";
-   const details=document.createElement("div");details.style.flex="1 1 150px";
-   const title=document.createElement("strong");title.textContent=e.name;addExerciseDemoButton(title,e.name);
-   const meta=document.createElement("div");meta.className="muted";meta.textContent=(e.muscleGroup||"")+" · "+(e.reps?e.reps+" reps":"Client chooses reps and working sets");details.append(title,meta);
+   const details=document.createElement("div");details.style.cssText="flex:1 1 190px;min-width:0";
+   const nameRow=document.createElement("div");nameRow.style.cssText="display:flex;align-items:center;gap:7px;min-width:0";
+   const title=document.createElement("input");title.type="text";title.value=String(e.name||"");title.placeholder="Exercise name";title.setAttribute("aria-label","Edit exercise name");title.style.cssText="flex:1;min-width:0;width:100%;font-weight:800;font-size:15px;min-height:42px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#10140d;color:var(--white)";
+   const demoName=document.createElement("span");addExerciseDemoButton(demoName,e.name);const demoButton=demoName.querySelector("button");if(demoButton){demoButton.style.flexShrink="0";nameRow.append(title,demoButton);}else{nameRow.append(title);}
+   title.addEventListener("change",()=>{const next=title.value.trim();if(!next){title.value=e.name||"";$("coachTrainingStatus").textContent="Exercise name cannot be blank.";return;}const previous=e.name||"";e.name=next;renderCoachTrainingProgram();$("coachTrainingStatus").textContent=previous===next?"Exercise name unchanged.":previous+" renamed to "+next+". Save programme to apply the new name and exercise demonstration search.";});
+   title.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();title.blur();}});
+   const meta=document.createElement("div");meta.className="muted";meta.textContent=(e.muscleGroup||"")+" · "+(e.reps?e.reps+" reps":"Client chooses reps and working sets");details.append(nameRow,meta);
    const controls=document.createElement("div");controls.style.display="flex";controls.style.flexWrap="wrap";controls.style.alignItems="center";controls.style.gap="6px";
    const setsWrap=document.createElement("label");setsWrap.style.cssText="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700";setsWrap.textContent="SETS";
    const setsInput=document.createElement("input");setsInput.type="number";setsInput.min="0";setsInput.max="20";setsInput.step="1";setsInput.value=String(Number.isInteger(Number(e.sets))?Number(e.sets):0);setsInput.inputMode="numeric";setsInput.setAttribute("aria-label","Working sets for "+e.name);setsInput.style.cssText="width:66px;min-height:40px;padding:7px;border:1px solid var(--line);border-radius:8px;background:#10140d;color:var(--white);font:inherit";
