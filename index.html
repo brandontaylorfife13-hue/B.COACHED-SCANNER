@@ -213,6 +213,62 @@ footer{text-align:center;color:#69705f;font-size:10px;letter-spacing:2px;margin-
 #clientProfileView .profile-anchor{scroll-margin-top:100px}
 #clientProfileView .profile-snapshot{border-radius:17px}
 @media(max-width:600px){#clientsView #clientList{grid-template-columns:1fr}#clientProfileView>.profile-quick-nav{top:4px}}
+
+/* Client experience refresh · consistent premium styling across client tabs */
+body.client-mode{background:radial-gradient(ellipse at 50% -12%,#293811 0,transparent 46%),linear-gradient(180deg,#090c07 0%,#080a07 100%)}
+body.client-mode main{padding-top:14px}
+body.client-mode .brand{padding:10px 0 18px}
+body.client-mode .brand-logo{width:min(270px,74vw);margin-bottom:7px}
+body.client-mode nav{position:sticky;top:0;z-index:20;margin:0 -2px 14px;padding:8px 2px 12px;background:linear-gradient(180deg,#090c07 78%,#090c0700);scrollbar-width:none;overscroll-behavior-x:contain}
+body.client-mode nav::-webkit-scrollbar{display:none}
+body.client-mode nav button{border-radius:999px;padding:10px 15px;background:#171d12;border-color:#35412a;font-size:11px;letter-spacing:.35px;transition:background .18s,border-color .18s,transform .18s}
+body.client-mode nav button.active{background:var(--lime);border-color:var(--lime);box-shadow:0 4px 16px #c6ff0028}
+body.client-mode .card{background:linear-gradient(155deg,#171d13 0%,#10140e 100%);border-color:#303b26;border-radius:20px;box-shadow:0 14px 34px #0005}
+body.client-mode .section-title{font-size:16px;letter-spacing:.1px;margin:7px 0 12px}
+body.client-mode .tile{background:linear-gradient(145deg,#12180f,#0c1009);border-color:#2b3623;border-radius:15px;box-shadow:0 5px 16px #0002}
+body.client-mode .tile strong{letter-spacing:-.35px}
+body.client-mode button{border-radius:12px;min-height:43px;letter-spacing:.25px;transition:filter .15s,transform .15s,box-shadow .15s}
+body.client-mode button:active{transform:scale(.985)}
+body.client-mode button.secondary{background:linear-gradient(145deg,#283221,#1a2115);border-color:#46543a}
+body.client-mode input,body.client-mode textarea,body.client-mode select{border-color:#39452e;background-color:#0b1008;border-radius:11px}
+body.client-mode input:focus,body.client-mode textarea:focus,body.client-mode select:focus{border-color:var(--lime);box-shadow:0 0 0 3px #c6ff0020}
+body.client-mode .eyebrow{font-size:10px;letter-spacing:1.7px}
+body.client-mode .muted{line-height:1.6}
+body.client-mode #overviewView{padding:clamp(14px,3vw,24px)}
+body.client-mode #overviewView>.eyebrow{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border:1px solid #3a4b24;border-radius:99px;background:#18210f}
+body.client-mode #overviewHeading{font-size:clamp(24px,5vw,31px);line-height:1.12;letter-spacing:-.7px;margin:11px 0 8px}
+body.client-mode #overviewView>p.muted{max-width:650px;margin:0 0 15px}
+body.client-mode #clientWelcomeCard{border:1px solid #526b2d!important;background:radial-gradient(circle at 92% 5%,#49651b 0,transparent 38%),linear-gradient(135deg,#202d13 0%,#12190d 72%)!important}
+body.client-mode #clientDailyPriorities{border:1px solid #465b28!important;background:linear-gradient(145deg,#1a2412,#0e130b)!important}
+body.client-mode #clientDailyPriorityList>div{border-radius:12px!important;border-color:#34412a!important;background:#0d120a!important}
+body.client-mode #clientOverviewMetrics .tile{position:relative;overflow:hidden;min-height:104px;background:linear-gradient(145deg,#1a2312,#10150d);border-color:#34432a}
+body.client-mode #clientOverviewMetrics .tile:after{content:"";position:absolute;right:-19px;top:-23px;width:68px;height:68px;border-radius:50%;background:#c6ff000b}
+body.client-mode #clientOverviewMetrics .tile strong{font-size:clamp(23px,5vw,29px);line-height:1.05}
+body.client-mode #dashboardMacros .tile{min-height:105px}
+body.client-mode #clientGoalDashboard>.tile,body.client-mode #clientFourWeekReview{border-color:#35432a}
+body.client-mode #clientFourWeekReview>.grid .tile{min-height:96px;padding:12px}
+body.client-mode #clientFourWeekReview>.grid .tile strong{font-size:clamp(20px,4vw,25px)}
+body.client-mode #clientGoalDashboard .section-title,body.client-mode #clientFourWeekReview .section-title{display:flex;align-items:center;gap:9px}
+body.client-mode #clientGoalDashboard .section-title:before,body.client-mode #clientFourWeekReview .section-title:before{content:"";width:4px;height:17px;border-radius:5px;background:var(--lime)}
+body.client-mode #clientWeightTracker input,body.client-mode #clientWeightTracker button{max-width:100%}
+body.client-mode .nutrition-accordion,body.client-mode .meal-plan-block,body.client-mode .training-exercise{border-color:#303c27;box-shadow:0 5px 16px #0002}
+body.client-mode .nutrition-accordion>summary{padding:16px}
+body.client-mode .diary-meal-heading strong{letter-spacing:.1px}
+body.client-mode .status{padding-top:2px}
+@media(min-width:650px){
+ body.client-mode main{padding-top:22px}
+ body.client-mode #clientOverviewMetrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+ body.client-mode #clientWelcomeCard{padding:27px!important}
+}
+@media(max-width:480px){
+ body.client-mode main{padding-left:10px;padding-right:10px}
+ body.client-mode .card{padding:15px}
+ body.client-mode #overviewView{padding:13px}
+ body.client-mode #clientOverviewMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.client-mode #clientWelcomeCard .actions button{font-size:10px;padding:11px 7px}
+}
+@media(prefers-reduced-motion:reduce){body.client-mode *,body.client-mode *:before,body.client-mode *:after{scroll-behavior:auto!important;transition:none!important}}
+
 </style>
 </head>
 <body><main>
@@ -1093,6 +1149,8 @@ onAuthStateChanged(auth,async user=>{
   $("clientGuideContent").classList.toggle("hidden",currentRole==="coach");$("coachGuideContent").classList.toggle("hidden",currentRole!=="coach");
   if(currentRole!=="coach"){$("clientWelcomeCard").classList.remove("hidden");const firstName=(profile.displayName||user.displayName||"there").trim().split(/\s+/)[0];$("clientWelcomeHeading").textContent="Welcome"+(firstName&&firstName!=="there"?", "+firstName:"")+". Let’s get started.";}else{$("clientWelcomeCard").classList.add("hidden");}
    const coach=currentRole==="coach";
+  document.body.classList.toggle("client-mode",!coach);
+  document.body.classList.toggle("coach-mode",coach);
   $("clientOverviewMetrics").classList.toggle("hidden",coach);
   $("coachOverviewPanel").classList.toggle("hidden",!coach);
   $("overviewHeading").textContent=coach?"Coach overview":"Your daily overview";
