@@ -3002,7 +3002,24 @@ function refreshCoachPlanInputs(){
   host.querySelectorAll("[data-option-name]").forEach(el=>{const [m,o]=el.dataset.optionName.split(":").map(Number);coachMealPlan[coachPlanType][m].options[o].name=el.value;});
   host.querySelectorAll("[data-food-field]").forEach(el=>{const [m,o,f,k]=el.dataset.foodField.split(":");const v=k==="name"?el.value:(el.value===""?0:Number(el.value));coachMealPlan[coachPlanType][Number(m)].options[Number(o)].foods[Number(f)][k]=v;});
  };
- host.onchange=()=>{read();renderCoachMealPlan();};host.oninput=()=>{read();updateCoachMealPlanVisuals();};
+ host.onchange=()=>{read();renderCoachMealPlan();};host.oninput=()=>{
+  read();
+  host.querySelectorAll("[data-food-preview]").forEach(el=>{
+   const [m,o,fi]=el.dataset.foodPreview.split(":").map(Number);
+   const food=coachMealPlan[coachPlanType]?.[m]?.options?.[o]?.foods?.[fi];
+   if(!food)return;
+   const portion=foodMacros(food);
+   el.textContent="For "+(Number(food.grams)||0)+"g: "+Math.round(portion.calories)+" kcal · P "+fmtMeal(portion.proteinG)+"g · C "+fmtMeal(portion.carbsG)+"g · F "+fmtMeal(portion.fatsG)+"g";
+  });
+  host.querySelectorAll("[data-option-summary]").forEach(el=>{
+   const [m,o]=el.dataset.optionSummary.split(":").map(Number);
+   const option=coachMealPlan[coachPlanType]?.[m]?.options?.[o];
+   if(!option)return;
+   const macros=optionMacros(option);
+   el.textContent="OPTION TOTAL · P "+fmtMeal(macros.proteinG)+"g · C "+fmtMeal(macros.carbsG)+"g · F "+fmtMeal(macros.fatsG)+"g · "+Math.round(macros.calories)+" kcal";
+  });
+  updateCoachMealPlanVisuals();
+ };
  host.onclick=e=>{
   const b=e.target.closest("button");if(!b)return;read();
   if(b.dataset.addMeal)coachMealPlan[coachPlanType].push({name:"Meal "+(coachMealPlan[coachPlanType].length+1),options:[{name:"Option A",foods:[]}]});
