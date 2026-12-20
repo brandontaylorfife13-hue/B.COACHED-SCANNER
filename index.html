@@ -4496,15 +4496,52 @@ async function openExerciseDemonstration(exerciseName){
  try{
   if(!currentUser)throw new Error("Please sign in to view exercise demonstrations.");
   const token=await currentUser.getIdToken(),base=PHOTO_WORKER_URL.replace(/\/$/,""),headers={Authorization:"Bearer "+token};
-  const searchResponse=await fetch(base+"/exercise-search?q="+encodeURIComponent(exerciseName),{headers});
-  const searchData=await searchResponse.json().catch(()=>({}));
-  if(!searchResponse.ok)throw new Error(searchData.error||"Could not search the exercise library.");
-  const rows=searchData.data?.exercises||searchData.data?.items||searchData.data||[];
-  const list=Array.isArray(rows)?rows:[];
-  const normal=value=>String(value||"").toLowerCase().replace(/[^a-z0-9]/g,"");
-  const exact=list.find(item=>normal(item.name)===normal(exerciseName));
-  const chosen=exact||list.find(item=>normal(item.name).includes(normal(exerciseName))||normal(exerciseName).includes(normal(item.name)));
-  if(!chosen?.id)throw new Error("No matching 3D animation was found for this exercise.");
+  // Search CrossFitOS using the original exercise name plus bodybuilding
+  // terminology variants. Keep results from every query and rank them locally.
+  const normal=value=>String(value||"").toLowerCase().replace(/&/g," and ").replace(/[^a-z0-9]+/g," ").trim().replace(/\\s+/g," ");
+  const aliases={
+   db:["dumbbell"],dumbbells:["dumbbell"],dumbbell:["db"],
+   bb:["barbell"],barbells:["barbell"],ez:["ez bar","ez curl bar"],
+   smith:["smith machine","smith machine press"],"smith machine":["smith"],
+   oh:["overhead"],"side raise":["lateral raise"],"side raises":["lateral raise"],
+   "lat raise":["lateral raise"],"lat raises":["lateral raise"],
+   "tricep":["triceps"],"bicep":["biceps"],"pushdown":["triceps pushdown"],
+   "pressdown":["triceps pushdown"],"skull crusher":["lying triceps extension"],
+   "skull crushers":["lying triceps extension"],"rdl":["romanian deadlift"],
+   "stiff leg":["stiff legged"],"pulldown":["pull down"],"pullup":["pull up"],
+   "chinup":["chin up"],"facepull":["face pull"],"cable fly":["cable chest fly"],
+   "pec deck":["machine chest fly"],"leg press":["sled leg press"]
+  };
+  const original=normal(exerciseName),words=original.split(" ").filter(Boolean);
+  const expanded=words.flatMap(word=>[word,...(aliases[word]||[]).flatMap(alias=>normal(alias).split(" "))]);
+  const uniqueWords=[...new Set(expanded)];
+  const canonical=words.map(word=>aliases[word]?.[0]||word).join(" ");
+  const queries=[exerciseName,canonical,uniqueWords.join(" ")].filter((value,index,array)=>value&&array.findIndex(item=>normal(item)===normal(value))===index).slice(0,3);
+  const responses=await Promise.all(queries.map(async query=>{
+   const response=await fetch(base+"/exercise-search?q="+encodeURIComponent(query),{headers});
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(data.error||"Could not search the exercise library.");
+   const rows=data.data?.exercises||data.data?.items||data.data||[];
+   return Array.isArray(rows)?rows:[];
+  }));
+  const byId=new Map();
+  responses.flat().forEach(item=>{if(item?.id&&!byId.has(item.id))byId.set(item.id,item);});
+  const list=[...byId.values()];
+  const requestedTokens=new Set(words.filter(word=>word.length>1));
+  const equipmentTokens=new Set(["dumbbell","barbell","smith","cable","machine","kettlebell","band"]);
+  const requestedEquipment=[...requestedTokens].filter(word=>equipmentTokens.has(word));
+  const scored=list.map(item=>{
+   const name=normal(item.name),tokens=new Set(name.split(" "));
+   const overlap=[...requestedTokens].filter(word=>tokens.has(word)).length;
+   const coverage=overlap/Math.max(1,requestedTokens.size);
+   const equipmentMatch=requestedEquipment.length===0||requestedEquipment.some(word=>tokens.has(word));
+   const exact=name===original;
+   const score=(exact?100:0)+coverage*60+(equipmentMatch?12:-18)+([...tokens].filter(word=>uniqueWords.includes(word)).length*2);
+   return {item,score,coverage,equipmentMatch};
+  }).sort((a,b)=>b.score-a.score);
+  const best=scored[0];
+  const chosen=best&&(best.coverage>=0.5||best.score>=35)?best.item:null;
+  if(!chosen?.id)throw new Error("No close 3D match was found for this exercise. Try another exercise name or use a similar movement.");
   const detailResponse=await fetch(base+"/exercise/"+encodeURIComponent(chosen.id),{headers});
   const detail=await detailResponse.json().catch(()=>({}));
   if(!detailResponse.ok)throw new Error(detail.error||"Could not load the 3D demonstration.");
