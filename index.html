@@ -1004,9 +1004,6 @@ async function loadClientSetupChecklist(){
   $("clientSetupProgressBar").style.width=Math.round(complete/items.length*100)+"%";
   $("clientSetupProgressText").textContent=complete+" of "+items.length+" steps complete";
   host.replaceChildren();
-  const saveGroup=document.createElement("button");saveGroup.type="button";saveGroup.className="secondary";saveGroup.style.cssText="width:100%;margin:8px 0 2px;padding:9px;font-size:11px";saveGroup.textContent="★ SAVE "+mealName.toUpperCase()+" AS FAVOURITE";
-  saveGroup.addEventListener("click",async()=>{const name=prompt("Name this favourite meal:",mealName);if(name===null)return;const foods=items.map(item=>{const grams=Number(item.grams)||100;return {name:item.name,grams,calories100:(Number(item.calories)||0)*100/grams,protein100:(Number(item.proteinG)||0)*100/grams,carbs100:(Number(item.carbsG)||0)*100/grams,fats100:(Number(item.fatsG)||0)*100/grams};});saveGroup.disabled=true;saveGroup.textContent="SAVING…";try{await saveClientFavouriteMeal(name,foods);saveGroup.textContent="SAVED ✓";}catch(e){saveGroup.disabled=false;saveGroup.textContent="★ SAVE "+mealName.toUpperCase()+" AS FAVOURITE";alert("Could not save favourite: "+e.message);}});
-  heading.append(saveGroup);
   items.forEach(item=>{
    const row=document.createElement("div");
    row.style.cssText="display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #343b2c";
@@ -3189,7 +3186,8 @@ async function saveClientFavouriteMeal(name,foods){
  await addDoc(collection(db,"users",currentUser.uid,"favouriteMeals"),{name:String(name||"Favourite meal").trim()||"Favourite meal",foods:clean,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
 }
 async function renderClientFavouriteMeals(host,date){
- const section=document.createElement("section");section.className="meal-plan-block";section.style.cssText="margin:12px 0;border-color:#64734d";
+ host.querySelector("[data-favourite-section]")?.remove();
+ const section=document.createElement("section");section.dataset.favouriteSection="";section.className="meal-plan-block";section.style.cssText="margin:12px 0;border-color:#64734d";
  const heading=document.createElement("h3");heading.textContent="★ YOUR FAVOURITE MEALS";section.append(heading);
  const intro=document.createElement("div");intro.className="muted";intro.textContent="Save meals with exact portions and add them to any diary meal whenever you need them.";section.append(intro);
  const list=document.createElement("div");list.style.marginTop="10px";section.append(list);host.append(section);
@@ -3506,6 +3504,9 @@ function renderFoodDiary(){
   const mealCalories=items.reduce((sum,item)=>sum+(Number(item.calories)||0),0);
   const mealMeta=document.createElement("span");mealMeta.textContent=items.length+" item"+(items.length===1?"":"s")+" · "+Math.round(mealCalories)+" kcal";
   summary.append(mealTitle,mealMeta);heading.append(summary);mealHost.append(heading);host.append(mealHost);
+  const saveGroup=document.createElement("button");saveGroup.type="button";saveGroup.className="secondary";saveGroup.style.cssText="width:100%;margin:8px 0 2px;padding:9px;font-size:11px";saveGroup.textContent="★ SAVE "+mealName.toUpperCase()+" AS FAVOURITE";
+  saveGroup.addEventListener("click",async()=>{const name=prompt("Name this favourite meal:",mealName);if(name===null)return;const foods=items.map(item=>{const grams=Number(item.grams)||100;return {name:item.name,grams,calories100:(Number(item.calories)||0)*100/grams,protein100:(Number(item.proteinG)||0)*100/grams,carbs100:(Number(item.carbsG)||0)*100/grams,fats100:(Number(item.fatsG)||0)*100/grams};});saveGroup.disabled=true;saveGroup.textContent="SAVING…";try{await saveClientFavouriteMeal(name,foods);saveGroup.textContent="SAVED ✓";}catch(e){saveGroup.disabled=false;saveGroup.textContent="★ SAVE "+mealName.toUpperCase()+" AS FAVOURITE";alert("Could not save favourite: "+e.message);}});
+  heading.append(saveGroup);
   items.forEach(item=>{
   const row=document.createElement("div");row.className="tile diary-food-row";row.style.marginBottom="9px";
   const title=document.createElement("b");title.textContent=item.name;
