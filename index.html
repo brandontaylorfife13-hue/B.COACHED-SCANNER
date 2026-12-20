@@ -3773,7 +3773,7 @@ function renderCoachTrainingProgram(){
    const row=document.createElement("div");row.className="training-exercise";row.style.display="flex";row.style.flexWrap="wrap";row.style.alignItems="center";row.style.gap="8px";
    const details=document.createElement("div");details.style.flex="1 1 150px";
    const title=document.createElement("strong");title.textContent=e.name;
-   const meta=document.createElement("div");meta.className="muted";meta.textContent=e.muscleGroup+" · "+e.reps+" reps";details.append(title,meta);
+   const meta=document.createElement("div");meta.className="muted";meta.textContent=(e.muscleGroup||"")+" · "+(e.reps?e.reps+" reps":"Client chooses reps and working sets");details.append(title,meta);
    const controls=document.createElement("div");controls.style.display="flex";controls.style.flexWrap="wrap";controls.style.alignItems="center";controls.style.gap="6px";
    const setsWrap=document.createElement("label");setsWrap.style.cssText="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700";setsWrap.textContent="SETS";
    const setsInput=document.createElement("input");setsInput.type="number";setsInput.min="0";setsInput.max="20";setsInput.step="1";setsInput.value=String(Number.isInteger(Number(e.sets))?Number(e.sets):0);setsInput.inputMode="numeric";setsInput.setAttribute("aria-label","Working sets for "+e.name);setsInput.style.cssText="width:66px;min-height:40px;padding:7px;border:1px solid var(--line);border-radius:8px;background:#10140d;color:var(--white);font:inherit";
@@ -4325,7 +4325,7 @@ $("trainingWorkoutSelect").addEventListener("change",()=>{
  const w=clientTrainingProgram.workouts[Number(index)];if(!w)return;
  const selectedDate=$("trainingWorkoutDate").value;
  const saved=clientTrainingLogs.find(log=>log.id===selectedDate+"_"+index);
- activeClientWorkoutExercises=saved?.exercises?.length?saved.exercises.map(ex=>({name:ex.name,muscleGroup:ex.muscleGroup||"",notes:ex.notes||"",clientFeedback:ex.clientFeedback||"",coachReply:ex.coachReply||"",sets:(w.exercises||[]).find(e=>e.name===ex.name)?.sets||(ex.sets||[]).filter(z=>z.type!=="feeler").length||3,feelerSets:Number(ex.feelerSets)||((ex.sets||[]).filter(z=>z.type==="feeler").length),reps:(w.exercises||[]).find(e=>e.name===ex.name)?.reps||"8–12"})):(w.exercises||[]).map(e=>({...e,notes:e.notes||"",coachReply:""}));
+ activeClientWorkoutExercises=saved?.exercises?.length?saved.exercises.map(ex=>({name:ex.name,muscleGroup:ex.muscleGroup||"",notes:ex.notes||"",clientFeedback:ex.clientFeedback||"",coachReply:ex.coachReply||"",sets:(()=>{const planned=(w.exercises||[]).find(e=>e.name===ex.name)?.sets;return Number.isInteger(planned)?planned:((ex.sets||[]).filter(z=>z.type!=="feeler").length||3);})(),feelerSets:Number(ex.feelerSets)||((ex.sets||[]).filter(z=>z.type==="feeler").length),reps:(w.exercises||[]).find(e=>e.name===ex.name)?.reps||"8–12"})):(w.exercises||[]).map(e=>({...e,notes:e.notes||"",coachReply:""}));
  renderClientWorkoutLogger();
 });
 $("trainingWorkoutDate").addEventListener("change",()=>{
