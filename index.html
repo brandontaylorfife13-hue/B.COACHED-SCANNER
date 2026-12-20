@@ -3778,14 +3778,17 @@ function renderCoachTrainingProgram(){
  const host=$("coachTrainingEditor");host.replaceChildren();
  if(!coachTrainingProgram.workouts.length){host.textContent="No workout days added yet.";return;}
  coachTrainingProgram.workouts.forEach((w,wi)=>{
-  const card=document.createElement("div");card.className="meal-plan-block";
-  const label=document.createElement("div");label.className="eyebrow";label.textContent="WORKOUT "+(wi+1);
-  const name=document.createElement("input");name.value=w.name||"";name.dataset.trainingWorkoutName=wi;name.placeholder="Workout name";card.append(label,name);
+  const card=document.createElement("details");card.className="meal-plan-block";card.open=false;
+  const label=document.createElement("summary");label.className="eyebrow";label.style.cssText="cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none;padding:4px 0";
+  const summaryText=document.createElement("span");summaryText.textContent="WORKOUT "+(wi+1)+" · "+(w.name||"Untitled workout");
+  const summaryHint=document.createElement("span");summaryHint.className="muted";summaryHint.textContent=(w.exercises||[]).length+" exercises  ▾";summaryHint.style.cssText="font-size:11px;white-space:nowrap";label.append(summaryText,summaryHint);card.append(label);
+  const content=document.createElement("div");content.style.marginTop="12px";
+  const name=document.createElement("input");name.value=w.name||"";name.dataset.trainingWorkoutName=wi;name.placeholder="Workout name";name.addEventListener("input",()=>{summaryText.textContent="WORKOUT "+(wi+1)+" · "+(name.value.trim()||"Untitled workout");});content.append(name);
   const dayActions=document.createElement("div");dayActions.className="actions";dayActions.style.margin="8px 0";
   const duplicate=document.createElement("button");duplicate.type="button";duplicate.className="secondary";duplicate.textContent="DUPLICATE WORKOUT DAY";duplicate.onclick=()=>{syncCoachWorkoutNames();const copy=JSON.parse(JSON.stringify(coachTrainingProgram.workouts[wi]));copy.name=(copy.name||"Workout")+" (Copy)";coachTrainingProgram.workouts.splice(wi+1,0,copy);renderCoachTrainingProgram();$("coachTrainingStatus").textContent="Workout day duplicated. Rename it and save the programme.";};
   const moveDayUp=document.createElement("button");moveDayUp.type="button";moveDayUp.className="secondary";moveDayUp.textContent="MOVE DAY UP";moveDayUp.disabled=wi===0;moveDayUp.onclick=()=>{syncCoachWorkoutNames();[coachTrainingProgram.workouts[wi-1],coachTrainingProgram.workouts[wi]]=[coachTrainingProgram.workouts[wi],coachTrainingProgram.workouts[wi-1]];renderCoachTrainingProgram();};
   const moveDayDown=document.createElement("button");moveDayDown.type="button";moveDayDown.className="secondary";moveDayDown.textContent="MOVE DAY DOWN";moveDayDown.disabled=wi===coachTrainingProgram.workouts.length-1;moveDayDown.onclick=()=>{syncCoachWorkoutNames();[coachTrainingProgram.workouts[wi+1],coachTrainingProgram.workouts[wi]]=[coachTrainingProgram.workouts[wi],coachTrainingProgram.workouts[wi+1]];renderCoachTrainingProgram();};
-  dayActions.append(duplicate,moveDayUp,moveDayDown);card.append(dayActions);
+  dayActions.append(duplicate,moveDayUp,moveDayDown);content.append(dayActions);
   (w.exercises||[]).forEach((e,ei)=>{
    const row=document.createElement("div");row.className="training-exercise";row.style.display="flex";row.style.flexWrap="wrap";row.style.alignItems="center";row.style.gap="8px";
    const details=document.createElement("div");details.style.flex="1 1 150px";
@@ -3809,13 +3812,13 @@ function renderCoachTrainingProgram(){
    const destination=document.createElement("select");destination.className="training-select";destination.setAttribute("aria-label","Copy "+e.name+" to workout");coachTrainingProgram.workouts.forEach((target,ti)=>{if(ti===wi)return;const option=document.createElement("option");option.value=String(ti);option.textContent="Copy to "+(target.name||"Workout "+(ti+1));destination.append(option);});
    const copy=document.createElement("button");copy.type="button";copy.className="secondary";copy.textContent="COPY";copy.disabled=destination.options.length===0;copy.onclick=()=>{const target=coachTrainingProgram.workouts[Number(destination.value)];if(!target)return;target.exercises=target.exercises||[];target.exercises.push(JSON.parse(JSON.stringify(e)));renderCoachTrainingProgram();$("coachTrainingStatus").textContent=e.name+" copied to "+target.name+".";};
    const del=document.createElement("button");del.type="button";del.className="secondary";del.textContent="REMOVE";del.onclick=()=>{w.exercises.splice(ei,1);renderCoachTrainingProgram();};
-   controls.append(setsWrap,repsWrap,restWrap,up,down,destination,copy,del);row.append(details,controls);card.append(row);
+   controls.append(setsWrap,repsWrap,restWrap,up,down,destination,copy,del);row.append(details,controls);content.append(row);
    const instructionsLabel=document.createElement("label");instructionsLabel.textContent="COACHING INSTRUCTIONS / TECHNIQUE CUES";instructionsLabel.style.cssText="display:block;margin-top:12px;font-size:12px;font-weight:800";
    const instructionsInput=document.createElement("textarea");instructionsInput.value=String(e.instructions||"");instructionsInput.placeholder="e.g. Keep chest supported, control the eccentric for 2–3 seconds, pause briefly in the stretched position…";instructionsInput.rows=3;instructionsInput.setAttribute("aria-label","Coaching instructions for "+e.name);instructionsInput.style.cssText="display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border:1px solid var(--line);border-radius:9px;background:#10140d;color:var(--white);font:inherit;resize:vertical";
    instructionsInput.addEventListener("change",()=>{e.instructions=instructionsInput.value.trim();$("coachTrainingStatus").textContent=e.name+" coaching instructions updated. Save programme to apply them to the client.";});
-   instructionsLabel.append(instructionsInput);card.append(instructionsLabel);
+   instructionsLabel.append(instructionsInput);content.append(instructionsLabel);
   });
-  const delDay=document.createElement("button");delDay.type="button";delDay.className="secondary";delDay.textContent="REMOVE WORKOUT DAY";delDay.style.width="100%";delDay.onclick=()=>{coachTrainingProgram.workouts.splice(wi,1);renderCoachTrainingProgram();};card.append(delDay);host.append(card);
+  const delDay=document.createElement("button");delDay.type="button";delDay.className="secondary";delDay.textContent="REMOVE WORKOUT DAY";delDay.style.width="100%";delDay.onclick=()=>{coachTrainingProgram.workouts.splice(wi,1);renderCoachTrainingProgram();};content.append(delDay);card.append(content);host.append(card);
  });
 }
 let coachProgressPhotoRows=[];
