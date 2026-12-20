@@ -2458,6 +2458,23 @@ async function loadClients(){
    const pedText=document.createElement("span");pedText.textContent="Enable PED tracking (client can view)";
    pedToggle.addEventListener("change",async()=>{pedToggle.disabled=true;try{await setDoc(doc(db,"users",c.uid,"settings","pedTracking"),{enabled:pedToggle.checked,updatedAt:serverTimestamp(),updatedBy:currentUser.uid},{merge:true});c.pedTrackingEnabled=pedToggle.checked;if(currentRole==="coach")await loadCoachPedClientOptions();}catch(e){pedToggle.checked=!pedToggle.checked;alert("Could not update PED tracking. "+e.message);}finally{pedToggle.disabled=false;}});
    pedWrap.append(pedToggle,pedText);
+   const editName=document.createElement("button");editName.className="secondary";editName.textContent="EDIT CLIENT NAME";editName.style.width="100%";editName.style.marginTop="12px";
+   editName.addEventListener("click",async()=>{
+    const proposed=prompt("Edit client name:",c.displayName||"");
+    if(proposed===null)return;
+    const nextName=proposed.trim();
+    if(!nextName){alert("Client name cannot be blank.");return;}
+    if(nextName===String(c.displayName||"").trim())return;
+    editName.disabled=true;editName.textContent="SAVING…";
+    try{
+     await updateDoc(doc(db,"users",c.uid),{displayName:nextName,updatedAt:serverTimestamp()});
+     c.displayName=nextName;name.textContent=nextName;
+     editName.textContent="SAVED ✓";
+    }catch(error){
+     alert("Could not update client name. "+(error?.message||error));
+     editName.textContent="EDIT CLIENT NAME";
+    }finally{editName.disabled=false;}
+   });
    const open=document.createElement("button");open.className="secondary";open.textContent="OPEN CLIENT PROFILE";open.style.width="100%";open.style.marginTop="12px";open.addEventListener("click",()=>showClientProfile(c));
    card.append(name,email,state,pedWrap,open);list.append(card);
   });
@@ -4022,6 +4039,21 @@ async function refreshTrainingTemplateOptions(){
       {name:"Rest",exercises:[]}
      ].map(w=>({name:w.name,exercises:w.exercises.map(([name,muscleGroup])=>({name,muscleGroup,sets:0,reps:"",rest:""}))}));
      templates.push({id:"template_pplrulr_split",name:"PPLRULR Split",category:"Push / Pull / Legs",workouts,scheduleNote:"PPLRULR seven-day rotation",progressionNote:"Exercise names only. Client enters their own feeler and working sets.",createdAt:new Date().toISOString()});
+     await setDoc(ref,{templates,updatedAt:serverTimestamp()},{merge:true});
+    }
+   }
+   if(currentUser){
+    const ref=doc(db,"users",currentUser.uid,"coachSettings","trainingTemplates");
+    const snap=await getDoc(ref);
+    const templates=snap.exists()&&Array.isArray(snap.data().templates)?snap.data().templates:[];
+    if(!templates.some(t=>t.name==="Upper / Lower Split")){
+     const workouts=[
+      {name:"Upper 1",exercises:[["Flat Machine Press","Chest"],["Chest Supported Row","Upper back"],["Incline Dumbbell Press","Chest"],["Lat Pulldown","Lats"],["Lateral Raise","Shoulders"],["Cable Triceps Pushdown","Triceps"],["Dumbbell Curl","Biceps"]]},
+      {name:"Lower 1",exercises:[["Hack Squat","Quadriceps"],["Romanian Deadlift","Hamstrings / Glutes"],["Leg Extension","Quadriceps"],["Seated Leg Curl","Hamstrings"],["Standing Calf Raise","Calves"]]},
+      {name:"Upper 2",exercises:[["Incline Smith Press","Chest"],["Single Arm Cable Row","Back"],["Neutral Grip Pulldown","Lats"],["Seated Shoulder Press","Shoulders"],["Cable Fly","Chest"],["Overhead Triceps Extension","Triceps"],["Preacher Curl","Biceps"]]},
+      {name:"Lower 2",exercises:[["Leg Press","Quadriceps"],["Barbell RDL","Hamstrings / Glutes"],["Bulgarian Split Squat","Quadriceps / Glutes"],["Lying Leg Curl","Hamstrings"],["Seated Calf Raise","Calves"]}
+     ].map(w=>({name:w.name,exercises:w.exercises.map(([name,muscleGroup])=>({name,muscleGroup,sets:3,reps:"8–12",rest:""}))}));
+     templates.push({id:"template_upper_lower_split",name:"Upper / Lower Split",category:"Upper / Lower",workouts,createdAt:new Date().toISOString()});
      await setDoc(ref,{templates,updatedAt:serverTimestamp()},{merge:true});
     }
    }
