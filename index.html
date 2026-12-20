@@ -3241,7 +3241,7 @@ async function loadClientMealPlan(){
   clientMealConsumed=[];
   host.replaceChildren();
   await renderClientFavouriteMeals(host,date);
-  if(!plan.length){host.textContent="Your coach has not added a meal plan for this "+(type==="highDay"?"high":"low")+" day yet. You can still log your own food above.";if(clientMealPlanMode==="plan")clientMealPlanMode="manual";renderClientMealMode();renderFoodDiary();return;}
+  if(!plan.length){const note=document.createElement("div");note.className="muted";note.style.margin="12px 0";note.textContent="Your coach has not added a meal plan for this "+(type==="highDay"?"high":"low")+" day yet. You can still use your favourite meals below or log your own food above.";host.append(note);if(clientMealPlanMode==="plan")clientMealPlanMode="manual";renderClientMealMode();renderFoodDiary();return;}
   const label=document.createElement("div");label.className="pill";label.textContent=(type==="highDay"?"HIGH DAY":"LOW DAY")+" · "+dayName;host.append(label);
   const progressCard=document.createElement("div");progressCard.className="tile client-meal-progress";progressCard.style.cssText="margin:12px 0;padding:14px;min-height:0";
   const progressHeading=document.createElement("div");progressHeading.style.cssText="display:flex;justify-content:space-between;gap:10px;align-items:center";
