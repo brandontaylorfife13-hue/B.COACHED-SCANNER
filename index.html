@@ -3327,7 +3327,7 @@ async function loadClientMealPlan(){
     if(!foods.length){const empty=document.createElement("div");empty.className="muted";empty.textContent="No foods in this meal yet. Add the foods you actually ate below.";foodsHost.append(empty);}
     foods.forEach((food,fi)=>{
      const row=document.createElement("div");row.className="client-meal-food-row";row.style.cssText="display:grid;grid-template-columns:minmax(0,1fr) 78px 76px 38px;align-items:center;gap:8px";
-     const desc=document.createElement("span");desc.textContent=food.name||"Food item";desc.style.cssText="min-width:0;overflow-wrap:anywhere";
+     const desc=document.createElement("span");desc.textContent=food.name||"Food item";desc.style.cssText="min-width:0;overflow-wrap:anywhere;font-weight:700";
      const portion=document.createElement("label");portion.style.cssText="display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)";
      const gramsInput=document.createElement("input");gramsInput.type="number";gramsInput.min="0";gramsInput.step="1";gramsInput.inputMode="decimal";gramsInput.value=Number(food.grams)||0;gramsInput.setAttribute("aria-label","Grams of "+(food.name||"food"));gramsInput.style.cssText="width:62px;min-width:0;padding:7px 4px;text-align:center;margin:0";
      const unit=document.createElement("span");unit.textContent="g";portion.append(gramsInput,unit);
@@ -3335,6 +3335,23 @@ async function loadClientMealPlan(){
      const kcal=document.createElement("span");kcal.textContent=Math.round(foodMacros(food).calories).toLocaleString()+" kcal";kcal.style.cssText="font-size:12px;font-weight:700;text-align:right;white-space:nowrap;color:var(--lime)";kcal.setAttribute("aria-label",Math.round(foodMacros(food).calories)+" calories");
      const remove=document.createElement("button");remove.type="button";remove.className="secondary client-food-remove";remove.textContent="×";remove.setAttribute("aria-label","Remove "+(food.name||"food"));remove.onclick=()=>{foods.splice(fi,1);update();};
      row.append(desc,portion,kcal,remove);foodsHost.append(row);
+     const swap=document.createElement("details");swap.className="client-add-food";swap.style.marginTop="7px";
+     const swapSummary=document.createElement("summary");swapSummary.textContent="⇄ Swap "+(food.name||"this food");swap.append(swapSummary);
+     const swapFields=document.createElement("div");swapFields.className="client-add-food-fields";
+     const search=document.createElement("input");search.type="search";search.placeholder="Search replacement food…";search.setAttribute("list","foodSearchOptions");search.setAttribute("data-food-search","");search.autocomplete="off";search.style.gridColumn="1/-1";
+     const keep=document.createElement("button");keep.type="button";keep.className="secondary";keep.textContent="SWAP · KEEP GRAMS";
+     const match=document.createElement("button");match.type="button";match.textContent="SWAP · MATCH CALORIES";
+     const applySwap=(matchCalories)=>{
+      const item=foodLookupCache.get(search.value.trim().toLowerCase());
+      if(!item){search.focus();return;}
+      const old=foodMacros(food),newCalories=Number(item.calories)||0;
+      let grams=Number(food.grams)||0;
+      if(matchCalories&&newCalories>0&&old.calories>0)grams=old.calories/newCalories*100;
+      Object.assign(food,{name:item.name,grams:Math.round(grams*10)/10,calories100:newCalories,protein100:Number(item.protein)||0,carbs100:Number(item.carbs)||0,fats100:Number(item.fats)||0});
+      update();
+     };
+     keep.addEventListener("click",()=>applySwap(false));match.addEventListener("click",()=>applySwap(true));
+     swapFields.append(search,keep,match);swap.append(swapFields);foodsHost.append(swap);
     });
     const add=document.createElement("details");add.className="client-add-food";
     const summary=document.createElement("summary");summary.textContent="＋ Add food you actually ate";add.append(summary);
