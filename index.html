@@ -479,7 +479,7 @@ footer{text-align:center;color:#69705f;font-size:10px;letter-spacing:2px;margin-
    </select>
   </div>
   <div class="eyebrow" style="margin-top:20px">CLIENT PROFILE</div>
-  <div class="heading" id="profileName">Client</div>
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px"><div class="heading" id="profileName" style="margin:0">Client</div><button type="button" id="editProfileClientName" class="secondary" style="min-height:38px;padding:8px 12px;font-size:12px">EDIT CLIENT NAME</button></div>
   <div class="pill" id="profileStatus">Active</div>
   <div class="grid" style="margin-top:18px">
    <div class="tile">EMAIL<strong id="profileEmail" style="font-size:15px;overflow-wrap:anywhere">—</strong><span>Account email</span></div>
@@ -2535,6 +2535,28 @@ async function showClientProfile(client){
  ["clientsView","overviewView","nutritionView","trainingView","progressView","checkinsView"].forEach(id=>$(id).classList.add("hidden"));
  $("clientProfileView").classList.remove("hidden");
  $("profileName").textContent=client.displayName||"Unnamed client";
+ const editProfileNameButton=$("editProfileClientName");
+ if(editProfileNameButton){
+  editProfileNameButton.disabled=currentRole!=="coach";
+  editProfileNameButton.onclick=async()=>{
+   if(currentRole!=="coach"||!selectedClient?.uid)return;
+   const proposed=prompt("Edit client name:",selectedClient.displayName||"");
+   if(proposed===null)return;
+   const nextName=proposed.trim();
+   if(!nextName){alert("Client name cannot be blank.");return;}
+   if(nextName===String(selectedClient.displayName||"").trim())return;
+   editProfileNameButton.disabled=true;editProfileNameButton.textContent="SAVING…";
+   try{
+    await updateDoc(doc(db,"users",selectedClient.uid),{displayName:nextName,updatedAt:serverTimestamp()});
+    selectedClient.displayName=nextName;client.displayName=nextName;
+    $("profileName").textContent=nextName;
+    editProfileNameButton.textContent="SAVED ✓";
+   }catch(error){
+    alert("Could not update client name. "+(error?.message||error));
+    editProfileNameButton.textContent="EDIT CLIENT NAME";
+   }finally{editProfileNameButton.disabled=false;}
+  };
+ }
  $("profileEmail").textContent=client.email||"No email recorded";
  $("profileRole").textContent=client.role||"client";
  $("profileStatus").textContent=client.accountStatus||"Status unknown";
