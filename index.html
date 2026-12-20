@@ -54,6 +54,12 @@ footer{text-align:center;color:#69705f;font-size:10px;letter-spacing:2px;margin-
 .training-select{width:100%;min-height:48px;padding:12px 14px;border:1px solid #586344;border-radius:11px;background:#171b14;color:#f5f7f1;font:inherit;font-size:14px;font-weight:700;outline:none;appearance:none;-webkit-appearance:none}
 .training-select:focus{border-color:var(--lime);box-shadow:0 0 0 3px #c6ff0022}.training-select option{background:#171b14;color:#f5f7f1}
 .training-exercise{background:#10140d;border:1px solid var(--line);border-radius:13px;padding:13px;margin:12px 0}
+.exercise-help-button{display:inline-grid;place-items:center;width:23px;height:23px;min-width:23px;padding:0;margin-left:7px;border-radius:50%;background:#29351b;border:1px solid #829e22;color:var(--lime);font-size:13px;font-weight:900;vertical-align:middle}
+.exercise-demo-overlay{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:18px;background:rgba(0,0,0,.82)}
+.exercise-demo-panel{width:min(100%,520px);max-height:90vh;overflow:auto;padding:18px;background:#171b14;border:1px solid #586344;border-radius:18px;box-shadow:0 20px 70px #000b}
+.exercise-demo-panel video{display:block;width:100%;max-height:55vh;object-fit:contain;background:#090b08;border-radius:12px;margin:12px 0}
+.exercise-demo-close{float:right;padding:8px 12px}
+.exercise-demo-credit{font-size:10px;color:var(--muted);line-height:1.5;margin-top:10px}
 .training-set-row{display:grid;grid-template-columns:42px repeat(3,minmax(0,1fr));gap:7px;align-items:center;margin:8px 0}.training-set-row input{min-width:0;width:100%;padding:10px 7px;font-size:14px}
 .training-history-row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px;background:#10140d;border:1px solid var(--line);border-radius:11px;margin:8px 0}
 .training-chart{width:100%;height:auto;display:block}@media(max-width:480px){.training-set-row{grid-template-columns:34px repeat(3,minmax(0,1fr));gap:5px}.training-set-row input{padding:9px 5px;font-size:13px}.training-set-row input{padding:9px 6px}}.scan-video{width:100%;max-height:320px;background:#000;border-radius:12px;object-fit:cover}.meal-actions{display:flex;gap:8px;flex-wrap:wrap}.meal-actions button{flex:1;min-width:120px}@media(max-width:560px){.food-row{grid-template-columns:repeat(2,minmax(0,1fr))}.food-row input:first-child{grid-column:span 2}}
@@ -3957,7 +3963,7 @@ function renderCoachTrainingProgram(){
   (w.exercises||[]).forEach((e,ei)=>{
    const row=document.createElement("div");row.className="training-exercise";row.style.display="flex";row.style.flexWrap="wrap";row.style.alignItems="center";row.style.gap="8px";
    const details=document.createElement("div");details.style.flex="1 1 150px";
-   const title=document.createElement("strong");title.textContent=e.name;
+   const title=document.createElement("strong");title.textContent=e.name;addExerciseDemoButton(title,e.name);
    const meta=document.createElement("div");meta.className="muted";meta.textContent=(e.muscleGroup||"")+" · "+(e.reps?e.reps+" reps":"Client chooses reps and working sets");details.append(title,meta);
    const controls=document.createElement("div");controls.style.display="flex";controls.style.flexWrap="wrap";controls.style.alignItems="center";controls.style.gap="6px";
    const setsWrap=document.createElement("label");setsWrap.style.cssText="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700";setsWrap.textContent="SETS";
@@ -4394,7 +4400,7 @@ function renderTrainingCalendarDayDetail(key){
  const heading=document.createElement("strong");heading.textContent=new Date(key+"T12:00:00").toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"});host.append(heading);
  if(!sessions.length){const empty=document.createElement("p");empty.className="muted";empty.style.marginBottom="0";empty.textContent="No saved workout on this date.";host.append(empty);return;}
  sessions.forEach(session=>{const card=document.createElement("div");card.className="training-calendar-session";const title=document.createElement("h4");title.textContent=session.workoutName||"Workout";card.append(title);const meta=document.createElement("div");meta.className="muted";meta.textContent=(session.exercises||[]).length+" exercises · "+Math.round(trainingSessionVolume(session)).toLocaleString()+" kg total volume";card.append(meta);
-  (session.exercises||[]).forEach(exercise=>{const ex=document.createElement("div");ex.style.marginTop="10px";const name=document.createElement("strong");name.textContent=exercise.name||"Exercise";ex.append(name);const sets=exercise.sets||[];if(sets.length){sets.forEach((set,index)=>{const line=document.createElement("div");line.className="training-calendar-set";const bits=[];if(set.weight!==""&&set.weight!=null)bits.push(set.weight+" kg");if(set.reps!==""&&set.reps!=null)bits.push(set.reps+" reps");if(set.rir!==""&&set.rir!=null)bits.push("RIR "+set.rir);if(set.assistanceAmount)bits.push("Assist "+set.assistanceAmount);line.textContent="Set "+(index+1)+": "+(bits.join(" · ")||"No set details");ex.append(line);});}else{const line=document.createElement("div");line.className="muted";line.textContent="No sets recorded.";ex.append(line);}if(exercise.notes){const note=document.createElement("div");note.className="muted";note.style.marginTop="5px";note.textContent="Note: "+exercise.notes;ex.append(note);}card.append(ex);});
+  (session.exercises||[]).forEach(exercise=>{const ex=document.createElement("div");ex.style.marginTop="10px";const name=document.createElement("strong");name.textContent=exercise.name||"Exercise";addExerciseDemoButton(name,exercise.name);ex.append(name);const sets=exercise.sets||[];if(sets.length){sets.forEach((set,index)=>{const line=document.createElement("div");line.className="training-calendar-set";const bits=[];if(set.weight!==""&&set.weight!=null)bits.push(set.weight+" kg");if(set.reps!==""&&set.reps!=null)bits.push(set.reps+" reps");if(set.rir!==""&&set.rir!=null)bits.push("RIR "+set.rir);if(set.assistanceAmount)bits.push("Assist "+set.assistanceAmount);line.textContent="Set "+(index+1)+": "+(bits.join(" · ")||"No set details");ex.append(line);});}else{const line=document.createElement("div");line.className="muted";line.textContent="No sets recorded.";ex.append(line);}if(exercise.notes){const note=document.createElement("div");note.className="muted";note.style.marginTop="5px";note.textContent="Note: "+exercise.notes;ex.append(note);}card.append(ex);});
   if(session.coachFeedback){const feedback=document.createElement("p");feedback.className="muted";feedback.textContent="Coach feedback: "+session.coachFeedback;card.append(feedback);}host.append(card);
  });
 }
@@ -4470,6 +4476,46 @@ function queueTrainingAutosave(){
   }).catch(error=>{$("trainingLogStatus").textContent="Auto-save failed: "+error.message+" · Keep the app open and try again.";});
  },500);
 }
+
+function addExerciseDemoButton(container,exerciseName){
+ const name=String(exerciseName||"").trim();if(!name)return;
+ const button=document.createElement("button");button.type="button";button.className="exercise-help-button";button.textContent="?";button.title="View 3D exercise demonstration";button.setAttribute("aria-label","View 3D demonstration for "+name);
+ button.addEventListener("click",()=>openExerciseDemonstration(name));container.append(button);
+}
+async function openExerciseDemonstration(exerciseName){
+ const overlay=document.createElement("div");overlay.className="exercise-demo-overlay";overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-label",exerciseName+" demonstration");
+ const panel=document.createElement("div");panel.className="exercise-demo-panel";
+ const close=document.createElement("button");close.type="button";close.className="secondary exercise-demo-close";close.textContent="CLOSE";close.onclick=()=>overlay.remove();
+ const title=document.createElement("h3");title.textContent=exerciseName;title.style.cssText="margin:2px 0 12px;color:var(--lime)";
+ const status=document.createElement("p");status.className="muted";status.textContent="Finding 3D demonstration…";
+ panel.append(close,title,status);overlay.append(panel);overlay.addEventListener("click",event=>{if(event.target===overlay)overlay.remove();});
+ document.addEventListener("keydown",function escapeDemo(event){if(event.key==="Escape"&&overlay.isConnected){overlay.remove();document.removeEventListener("keydown",escapeDemo);}});
+ document.body.append(overlay);
+ try{
+  if(!currentUser)throw new Error("Please sign in to view exercise demonstrations.");
+  const token=await currentUser.getIdToken(),base=PHOTO_WORKER_URL.replace(/\/$/,""),headers={Authorization:"Bearer "+token};
+  const searchResponse=await fetch(base+"/exercise-search?q="+encodeURIComponent(exerciseName),{headers});
+  const searchData=await searchResponse.json().catch(()=>({}));
+  if(!searchResponse.ok)throw new Error(searchData.error||"Could not search the exercise library.");
+  const rows=searchData.data?.exercises||searchData.data?.items||searchData.data||[];
+  const list=Array.isArray(rows)?rows:[];
+  const normal=value=>String(value||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+  const exact=list.find(item=>normal(item.name)===normal(exerciseName));
+  const chosen=exact||list.find(item=>normal(item.name).includes(normal(exerciseName))||normal(exerciseName).includes(normal(item.name)));
+  if(!chosen?.id)throw new Error("No matching 3D animation was found for this exercise.");
+  const detailResponse=await fetch(base+"/exercise/"+encodeURIComponent(chosen.id),{headers});
+  const detail=await detailResponse.json().catch(()=>({}));
+  if(!detailResponse.ok)throw new Error(detail.error||"Could not load the 3D demonstration.");
+  const data=detail.data||detail;if(!data.clip?.url)throw new Error("This exercise does not have a looping animation available.");
+  status.remove();
+  const video=document.createElement("video");video.src=data.clip.url;video.autoplay=true;video.loop=true;video.muted=true;video.playsInline=true;video.controls=true;video.setAttribute("aria-label",exerciseName+" 3D exercise demonstration");
+  const actualName=document.createElement("div");actualName.className="muted";actualName.textContent=data.name||exerciseName;
+  const credit=document.createElement("div");credit.className="exercise-demo-credit";credit.textContent="3D exercise animation by CrossFitOS · CC BY-SA 4.0. 3D anatomy: Z-Anatomy · Body: MakeHuman.";
+  const link=document.createElement("a");link.href="https://crossfitos.com/exercises/"+encodeURIComponent(data.id||chosen.id);link.target="_blank";link.rel="noopener noreferrer";link.textContent="View exercise and licence";link.style.color="var(--lime)";
+  credit.append(document.createTextNode(" "),link);panel.append(actualName,video,credit);
+ }catch(error){status.textContent=error.message||"The demonstration could not be loaded.";status.style.color="var(--red)";}
+}
+
 function renderClientWorkoutLogger(){
  const host=$("clientWorkoutLogger");host.replaceChildren();
  const index=$("trainingWorkoutSelect").value;if(index==="")return;
@@ -4493,7 +4539,7 @@ function renderClientWorkoutLogger(){
  const progressionRefreshers=[];
  activeClientWorkoutExercises.forEach((e,ei)=>{
   const card=document.createElement("div");card.className="training-exercise";
-  const title=document.createElement("strong");title.textContent=e.name;
+  const title=document.createElement("strong");title.textContent=e.name;addExerciseDemoButton(title,e.name);
   const note=document.createElement("div");note.className="muted";note.textContent=(e.muscleGroup||"")+" · Log your own feeler and working sets";
   const remove=document.createElement("button");remove.type="button";remove.className="secondary";remove.style.marginTop="7px";remove.textContent="REMOVE FROM THIS SESSION";
   remove.onclick=()=>{activeClientWorkoutExercises.splice(ei,1);renderClientWorkoutLogger();queueTrainingAutosave();};
