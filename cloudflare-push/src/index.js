@@ -70,12 +70,18 @@ async function getGoogleAccessToken(serviceAccount) {
 }
 
 
-async function verifyBcoachedAccount(idToken) {
+async function verifyBcoachedAccount(idToken, env) {
+  // Verify the Firebase ID token first, then read the account profile with the
+  // Worker service account. Client ID tokens are not guaranteed to have direct
+  // Firestore REST access in every deployed rules/configuration.
   const uid = await verifyFirebaseUser(idToken);
-  const userResponse = await fetch(FIRESTORE_BASE + "/users/" + encodeURIComponent(uid), { headers: { authorization: "Bearer " + idToken } });
-  if (!userResponse.ok) throw new Error("Could not verify your B.COACHED account.");
-  const userData = await userResponse.json();
-  const role = userData.fields?.role?.stringValue || "";
+  const serviceAccount = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT_JSON || "{}");
+  if (serviceAccount.project_id !== PROJECT_ID || !serviceAccount.client_email || !serviceAccount.private_key) {
+    throw new Error("The Firebase service-account secret is missing or belongs to the wrong project.");
+  }
+  const accessToken = await getGoogleAccessToken(serviceAccount);
+  const userData = await getFirestoreDocument("/users/" + encodeURIComponent(uid), accessToken);
+  const role = userData?.fields?.role?.stringValue || "";
   if (!["coach", "client"].includes(role)) throw new Error("Your account is not permitted to view exercise demonstrations.");
   return uid;
 }
@@ -433,7 +439,7 @@ export default {
       try {
         const authorization = request.headers.get("Authorization") || "";
         if (!authorization.startsWith("Bearer ")) return response({ error: "Sign in is required." }, 401);
-        await verifyBcoachedAccount(authorization.slice(7));
+        await verifyBcoachedAccount(authorization.slice(7), env);
         if (url.pathname === "/exercise-search") {
           const query = (url.searchParams.get("q") || "").trim().slice(0, 100);
           if (!query) return response({ error: "Enter an exercise name to search." }, 400);
