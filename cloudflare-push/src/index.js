@@ -3,6 +3,10 @@ const FIREBASE_API_KEY = "AIzaSyDYm9hfARUWgQO3bpIlMkJnbDzV7O1OOAo";
 const ALLOWED_ORIGIN = "https://brandontaylorfife13-hue.github.io";
 let cachedAccessToken = null;
 let cachedAccessTokenExpiry = 0;
+// Exercise search can issue several Worker requests for one popup. Cache the
+// account-role check briefly so those requests do not each consume a Firestore read.
+const verifiedAccountCache = new Map();
+const ACCOUNT_CACHE_TTL_MS = 5 * 60 * 1000;
 
 function response(data, status = 200, origin = ALLOWED_ORIGIN) {
   return new Response(JSON.stringify(data), {
@@ -71,10 +75,12 @@ async function getGoogleAccessToken(serviceAccount) {
 
 
 async function verifyBcoachedAccount(idToken, env) {
-  // Verify the Firebase ID token first, then read the account profile with the
-  // Worker service account. Client ID tokens are not guaranteed to have direct
-  // Firestore REST access in every deployed rules/configuration.
+  // Always validate the caller's Firebase ID token. Cache only the separate
+  // Firestore role lookup, because one exercise popup may make several searches.
   const uid = await verifyFirebaseUser(idToken);
+  const cachedUntil = verifiedAccountCache.get(uid);
+  if (cachedUntil && cachedUntil > Date.now()) return uid;
+
   const serviceAccount = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT_JSON || "{}");
   if (serviceAccount.project_id !== PROJECT_ID || !serviceAccount.client_email || !serviceAccount.private_key) {
     throw new Error("The Firebase service-account secret is missing or belongs to the wrong project.");
@@ -83,6 +89,13 @@ async function verifyBcoachedAccount(idToken, env) {
   const userData = await getFirestoreDocument("/users/" + encodeURIComponent(uid), accessToken);
   const role = userData?.fields?.role?.stringValue || "";
   if (!["coach", "client"].includes(role)) throw new Error("Your account is not permitted to view exercise demonstrations.");
+
+  // Bound the isolate-local cache so it cannot grow indefinitely.
+  if (verifiedAccountCache.size >= 500) {
+    const oldestKey = verifiedAccountCache.keys().next().value;
+    if (oldestKey) verifiedAccountCache.delete(oldestKey);
+  }
+  verifiedAccountCache.set(uid, Date.now() + ACCOUNT_CACHE_TTL_MS);
   return uid;
 }
 async function crossfitExerciseRequest(path, env) {
