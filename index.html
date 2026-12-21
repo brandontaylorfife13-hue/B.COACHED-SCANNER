@@ -4404,8 +4404,6 @@ async function loadCoachTrainingProgram(){
   $("coachTrainingStatus").textContent=absAdded?"Lying Leg Raises and Weighted Ab Crunch added to the start of this client's leg/lower sessions and saved.":snap.exists()?"Training programme loaded.":"Build the client's first training programme below.";
  }catch(e){$("coachTrainingStatus").textContent="Could not load training programme: "+e.message;}
 }
- catch(e){$("coachTrainingStatus").textContent="Could not load training programme: "+e.message;}
-}
 $("addCoachWorkout").addEventListener("click",()=>{
  const name=$("coachWorkoutName").value.trim();if(!name){$("coachTrainingStatus").textContent="Enter a workout name first.";return;}
  coachTrainingProgram.workouts.push({name,exercises:[]});$("coachWorkoutName").value="";renderCoachTrainingProgram();$("coachTrainingStatus").textContent="Workout day added. Now add its exercises.";
