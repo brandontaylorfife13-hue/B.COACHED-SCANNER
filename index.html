@@ -2776,61 +2776,106 @@ async function loadPedRecords(uid,view){
  try{
   const setting=await getDoc(doc(db,"users",uid,"settings","pedTracking"));
   const enabled=setting.exists()&&setting.data().enabled===true;
-  if(!enabled){
-   host.textContent="PED tracking is not enabled for this client. Ask your coach to enable it in Clients.";
-   card.classList.add("hidden");
-   return;
-  }
+  if(!enabled){host.textContent="PED tracking is not enabled for this client. Ask your coach to enable it in Clients.";card.classList.add("hidden");return;}
   card.classList.remove("hidden");
-  host.textContent="Loading injection history…";
+  host.textContent="Loading records…";
   const snap=await getDocs(collection(db,"users",uid,"pedRecords"));
-  const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  const rows=snap.docs.map(d=>({id:d.id,...d.data()}));
   host.replaceChildren();
-  if(!rows.length){host.textContent="No injection records have been added yet.";return;}
-  rows.forEach(record=>{
-   const row=document.createElement("div");row.className="tile";row.style.cssText="margin:8px 0;padding:11px;min-height:0";
-   const title=document.createElement("strong");title.textContent=record.compound||"Compound not recorded";
-   const details=document.createElement("div");details.className="muted";details.style.marginTop="5px";
-   details.textContent=(record.date||"Date not recorded")+" · "+(record.site||"Site not recorded");
-   row.append(title,details);host.append(row);
-  });
+  if(!rows.length){host.textContent="No records have been added yet. Use the form above to create your first entry.";return;}
+  const toolbar=document.createElement("div");toolbar.style.cssText="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 14px";
+  const count=document.createElement("strong");count.className="muted";count.textContent=rows.length+" record"+(rows.length===1?"":"s");
+  const sort=document.createElement("select");sort.className="training-select";sort.style.cssText="flex:1;min-width:160px;width:auto;padding:9px 12px";
+  [["date-desc","Newest first"],["date-asc","Oldest first"],["compound-asc","Compound A–Z"],["site-asc","Site A–Z"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent="Sort: "+t;sort.append(o);});
+  const savedSort=localStorage.getItem("pedDiarySort")||"date-desc";sort.value=savedSort;
+  toolbar.append(count,sort);host.append(toolbar);
+  const list=document.createElement("div");host.append(list);
+  const render=()=>{
+   list.replaceChildren();
+   const ordered=rows.slice().sort((a,b)=>{
+    if(sort.value==="date-asc")return String(a.date||"").localeCompare(String(b.date||""));
+    if(sort.value==="compound-asc")return String(a.compound||"").localeCompare(String(b.compound||""));
+    if(sort.value==="site-asc")return String(a.site||"").localeCompare(String(b.site||""));
+    return String(b.date||"").localeCompare(String(a.date||""));
+   });
+   ordered.forEach(record=>{
+    const row=document.createElement("div");row.className="tile";row.style.cssText="margin:8px 0;padding:12px;min-height:0";
+    const head=document.createElement("div");head.style.cssText="display:flex;justify-content:space-between;align-items:flex-start;gap:10px";
+    const title=document.createElement("strong");title.textContent=record.compound||"Compound not recorded";
+    const date=document.createElement("span");date.className="pill";date.textContent=record.date||"No date";
+    head.append(title,date);row.append(head);
+    const details=document.createElement("div");details.className="muted";details.style.marginTop="7px";details.textContent="Site: "+(record.site||"Not recorded");row.append(details);
+    const extras=record.customFields&&typeof record.customFields==="object"?record.customFields:{};
+    Object.entries(extras).forEach(([key,value])=>{const line=document.createElement("div");line.className="muted";line.style.marginTop="4px";line.textContent=key+": "+String(value??"");row.append(line);});
+    if(record.notes){const notes=document.createElement("p");notes.className="muted";notes.style.cssText="margin:7px 0 0;white-space:pre-wrap";notes.textContent="Notes: "+record.notes;row.append(notes);}
+    const actions=document.createElement("div");actions.className="actions";actions.style.marginTop="10px";
+    const edit=document.createElement("button");edit.type="button";edit.className="secondary";edit.textContent="EDIT ENTRY";
+    const remove=document.createElement("button");remove.type="button";remove.className="secondary";remove.textContent="REMOVE";
+    actions.append(edit,remove);row.append(actions);
+    edit.addEventListener("click",()=>{
+     if(row.querySelector(".ped-edit-form"))return;
+     const form=document.createElement("div");form.className="ped-edit-form";form.style.cssText="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)";
+     const fields={date:"Date",compound:"Compound",site:"Site",notes:"Notes"};
+     const inputs={};
+     Object.entries(fields).forEach(([key,labelText])=>{
+      const label=document.createElement("label");label.textContent=labelText;
+      const input=key==="notes"?document.createElement("textarea"):document.createElement("input");
+      if(key==="date")input.type="date";
+      input.value=record[key]||"";input.style.cssText="width:100%;margin:5px 0 9px;padding:10px;border:1px solid #4b5540;border-radius:9px;background:#090c07;color:var(--white);font:inherit";
+      if(key==="notes")input.rows=3;
+      label.append(input);form.append(label);inputs[key]=input;
+     });
+     const customHeading=document.createElement("div");customHeading.className="eyebrow";customHeading.textContent="CUSTOM FIELDS";form.append(customHeading);
+     const customInputs={};
+     Object.entries(extras).forEach(([key,value])=>{
+      const wrap=document.createElement("div");wrap.style.cssText="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:end";
+      const label=document.createElement("label");label.textContent=key;
+      const input=document.createElement("input");input.value=String(value??"");input.style.marginTop="5px";label.append(input);
+      const del=document.createElement("button");del.type="button";del.className="secondary";del.textContent="×";del.style.cssText="padding:10px;margin-bottom:9px";
+      del.addEventListener("click",()=>{delete customInputs[key];wrap.remove();});
+      wrap.append(label,del);form.append(wrap);customInputs[key]=input;
+     });
+     const customActions=document.createElement("div");customActions.className="actions";
+     const addField=document.createElement("button");addField.type="button";addField.className="secondary";addField.textContent="+ ADD CUSTOM FIELD";
+     addField.addEventListener("click",()=>{
+      const key=window.prompt("Name this field (for example: product batch or reference):");
+      if(!key||!key.trim())return;
+      const clean=key.trim().slice(0,40);if(customInputs[clean])return;
+      const wrap=document.createElement("div");wrap.style.cssText="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:end";
+      const label=document.createElement("label");label.textContent=clean;
+      const input=document.createElement("input");input.style.marginTop="5px";label.append(input);
+      const del=document.createElement("button");del.type="button";del.className="secondary";del.textContent="×";del.style.cssText="padding:10px;margin-bottom:9px";del.addEventListener("click",()=>{delete customInputs[clean];wrap.remove();});
+      wrap.append(label,del);form.insertBefore(wrap,customActions);customInputs[clean]=input;
+     });
+     const save=document.createElement("button");save.type="button";save.textContent="SAVE CHANGES";
+     const cancel=document.createElement("button");cancel.type="button";cancel.className="secondary";cancel.textContent="CANCEL";
+     customActions.append(addField,save,cancel);form.append(customActions);row.append(form);
+     cancel.addEventListener("click",()=>form.remove());
+     save.addEventListener("click",async()=>{
+      const next={date:inputs.date.value,compound:inputs.compound.value.trim(),site:inputs.site.value.trim(),notes:inputs.notes.value.trim(),customFields:Object.fromEntries(Object.entries(customInputs).map(([k,v])=>[k,v.value.trim()]).filter(([,v])=>v!=="")),updatedAt:serverTimestamp(),updatedBy:currentUser.uid};
+      if(!next.date||!next.compound){alert("Please enter a date and compound.");return;}
+      save.disabled=true;save.textContent="SAVING…";
+      try{await updateDoc(doc(db,"users",uid,"pedRecords",record.id),next);Object.assign(record,{...next,updatedAt:new Date()});render();}
+      catch(error){alert("Could not update this record: "+error.message);save.disabled=false;save.textContent="SAVE CHANGES";}
+     });
+    });
+    remove.addEventListener("click",async()=>{
+     if(!confirm("Remove this PED diary entry? This cannot be undone."))return;
+     remove.disabled=true;remove.textContent="REMOVING…";
+     try{await deleteDoc(doc(db,"users",uid,"pedRecords",record.id));const index=rows.findIndex(x=>x.id===record.id);if(index>=0)rows.splice(index,1);render();}
+     catch(error){alert("Could not remove this record: "+error.message);remove.disabled=false;remove.textContent="REMOVE";}
+    });
+    list.append(row);
+   });
+  };
+  sort.addEventListener("change",()=>{localStorage.setItem("pedDiarySort",sort.value);render();});
+  render();
  }catch(error){
   console.error("PED record loading failed",view,uid,error);
   host.textContent="Could not load PED records: "+(error.message||error)+" · Check Firestore permissions and connection.";
   if(view==="client")card.classList.remove("hidden");
  }
 }
-$("clientPedCompound")?.addEventListener("change",()=> $("clientPedOtherWrap")?.classList.toggle("hidden",$("clientPedCompound").value!=="Other / not listed"));
-$("saveClientPedRecord")?.addEventListener("click",async()=>{
- if(currentRole==="coach"||!currentUser?.uid)return;
- const date=$("clientPedDate").value,compound=$("clientPedCompound").value,site=$("clientPedSite").value;
- const finalCompound=compound==="Other / not listed"?$("clientPedOther").value.trim():compound;
- if(!date||!finalCompound||!site){$("clientPedRecordStatus").textContent="Please complete the date, compound and injection site.";return;}
- const button=$("saveClientPedRecord");button.disabled=true;$("clientPedRecordStatus").textContent="Saving your record…";
- try{
-  await addDoc(collection(db,"users",currentUser.uid,"pedRecords"),{date,compound:finalCompound,site,createdAt:serverTimestamp(),recordedBy:currentUser.uid,recordedByRole:"client"});
-  $("clientPedDate").value="";$("clientPedCompound").value="";$("clientPedSite").value="";$("clientPedOther").value="";$("clientPedOtherWrap").classList.add("hidden");
-  $("clientPedRecordStatus").textContent="Your injection record has been saved.";
-  await loadPedRecords(currentUser.uid,"client");
- }catch(error){$("clientPedRecordStatus").textContent="Could not save your record: "+error.message;}
- finally{button.disabled=false;}
-});
-$("pedCompound")?.addEventListener("change",()=> $("pedOtherWrap")?.classList.toggle("hidden",$("pedCompound").value!=="Other / not listed"));
-$("savePedRecord")?.addEventListener("click",async()=>{
- if(currentRole!=="coach"||!$("pedClientSelect")?.value)return;
- const pedClientUid=$("pedClientSelect").value;
- const date=$("pedDate").value,compound=$("pedCompound").value,site=$("pedSite").value;
- const finalCompound=compound==="Other / not listed"?$("pedOther").value.trim():compound;
- if(!date||!finalCompound||!site){$("pedRecordStatus").textContent="Please complete the date, compound and injection site.";return;}
- const button=$("savePedRecord");button.disabled=true;$("pedRecordStatus").textContent="Saving record…";
- try{
-  await addDoc(collection(db,"users",pedClientUid,"pedRecords"),{date,compound:finalCompound,site,createdAt:serverTimestamp(),recordedBy:currentUser.uid});
-  $("pedDate").value="";$("pedCompound").value="";$("pedSite").value="";$("pedOther").value="";$("pedOtherWrap").classList.add("hidden");
-  $("pedRecordStatus").textContent="Record saved. It is now visible in the client's dashboard.";
-  await loadPedRecords(pedClientUid,"coach");
- }catch(error){$("pedRecordStatus").textContent="Could not save record: "+error.message;}
- finally{button.disabled=false;}
-});
 function fillMacroInputs(prefix,data){
  $(prefix+"Calories").value=data.calories??"";
  $(prefix+"Protein").value=data.proteinG??"";
