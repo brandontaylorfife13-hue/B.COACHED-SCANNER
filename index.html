@@ -4500,27 +4500,30 @@ async function openExerciseDemonstration(exerciseName){
  try{
   if(!currentUser)throw new Error("Please sign in to view exercise demonstrations.");
   const token=await currentUser.getIdToken(),base=PHOTO_WORKER_URL.replace(/\/$/,""),headers={Authorization:"Bearer "+token};
-  // Search CrossFitOS using the original exercise name plus bodybuilding
-  // terminology variants. Keep results from every query and rank them locally.
-  const normal=value=>String(value||"").toLowerCase().replace(/&/g," and ").replace(/[^a-z0-9]+/g," ").trim().replace(/\\s+/g," ");
-  const aliases={
-   db:["dumbbell"],dumbbells:["dumbbell"],dumbbell:["db"],
-   bb:["barbell"],barbells:["barbell"],ez:["ez bar","ez curl bar"],
-   smith:["smith machine","smith machine press"],"smith machine":["smith"],
-   oh:["overhead"],"side raise":["lateral raise"],"side raises":["lateral raise"],
-   "lat raise":["lateral raise"],"lat raises":["lateral raise"],
-   "tricep":["triceps"],"bicep":["biceps"],"pushdown":["triceps pushdown"],
-   "pressdown":["triceps pushdown"],"skull crusher":["lying triceps extension"],
-   "skull crushers":["lying triceps extension"],"rdl":["romanian deadlift"],
-   "stiff leg":["stiff legged"],"pulldown":["pull down"],"pullup":["pull up"],
-   "chinup":["chin up"],"facepull":["face pull"],"cable fly":["cable chest fly"],
-   "pec deck":["machine chest fly"],"leg press":["sled leg press"]
-  };
-  const original=normal(exerciseName),words=original.split(" ").filter(Boolean);
-  const expanded=words.flatMap(word=>[word,...(aliases[word]||[]).flatMap(alias=>normal(alias).split(" "))]);
-  const uniqueWords=[...new Set(expanded)];
-  const canonical=words.map(word=>aliases[word]?.[0]||word).join(" ");
-  const queries=[exerciseName,canonical,uniqueWords.join(" ")].filter((value,index,array)=>value&&array.findIndex(item=>normal(item)===normal(value))===index).slice(0,3);
+  const normal=value=>String(value||"").toLowerCase().replace(/&/g," and ").replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ");
+  // Phrase-level aliases cover common bodybuilding shorthand and names used by gym equipment manufacturers.
+  const phraseAliases=[
+   [/\b(db|dumbbells?)\b/g,"dumbbell"],[/\b(bb|barbells?)\b/g,"barbell"],[/\bez\s*(bar)?\b/g,"ez bar"],
+   [/\b(lat|cable)\s*raises?\b/g,"lateral raise"],[/\bside\s*raises?\b/g,"lateral raise"],[/\bshoulder\s*press\b/g,"overhead press"],
+   [/\bpec\s*deck\b/g,"machine chest fly"],[/\bchest\s*fly\b/g,"chest fly"],[/\bcable\s*fly\b/g,"cable chest fly"],
+   [/\bskull\s*crushers?\b/g,"lying triceps extension"],[/\b(pushdown|pressdown)s?\b/g,"triceps pushdown"],
+   [/\brdls?\b/g,"romanian deadlift"],[/\bstiff\s*leg(ged)?\s*deadlifts?\b/g,"stiff leg deadlift"],
+   [/\bpull\s*downs?\b/g,"pulldown"],[/\bpull\s*ups?\b/g,"pullup"],[/\bchin\s*ups?\b/g,"chinup"],
+   [/\bface\s*pulls?\b/g,"facepull"],[/\bhip\s*thrusts?\b/g,"hip thrust"],
+   [/\bseated\s*rows?\b/g,"seated cable row"],[/\bt\s*bar\s*rows?\b/g,"t bar row"],
+   [/\bhammer\s* curls?\b/g,"hammer curl"],[/\bpreacher\s* curls?\b/g,"preacher curl"],
+   [/\bleg\s*extensions?\b/g,"leg extension"],[/\bhamstring\s*curls?\b/g,"leg curl"],
+   [/\bcalf\s*raises?\b/g,"calf raise"],[/\bsmith\s*(machine)?\b/g,"smith machine"]
+  ];
+  const canonical=value=>phraseAliases.reduce((text,[pattern,sub])=>text.replace(pattern,sub),normal(value)).replace(/\s+/g," ").trim();
+  const original=normal(exerciseName),canonicalName=canonical(exerciseName);
+  const queryCandidates=[exerciseName,canonicalName];
+  // Search a few useful variants without sending a burst of duplicate requests.
+  const movement=canonicalName.replace(/\b(dumbbell|barbell|smith machine|cable|machine|ez bar)\b/g,"").replace(/\s+/g," ").trim();
+  if(movement&&movement!==canonicalName)queryCandidates.push(movement);
+  const equipmentFirst=canonicalName.match(/^(dumbbell|barbell|smith machine|cable|machine|ez bar)\s+(.+)$/);
+  if(equipmentFirst)queryCandidates.push(equipmentFirst[2]+" "+equipmentFirst[1]);
+  const queries=[...new Map(queryCandidates.map(q=>[normal(q),q])).values()].filter(Boolean).slice(0,4);
   const responses=await Promise.all(queries.map(async query=>{
    const response=await fetch(base+"/exercise-search?q="+encodeURIComponent(query),{headers});
    const data=await response.json().catch(()=>({}));
@@ -4528,31 +4531,34 @@ async function openExerciseDemonstration(exerciseName){
    const rows=data.data?.exercises||data.data?.items||data.data||[];
    return Array.isArray(rows)?rows:[];
   }));
-  const byId=new Map();
-  responses.flat().forEach(item=>{if(item?.id&&!byId.has(item.id))byId.set(item.id,item);});
+  const byId=new Map();responses.flat().forEach(item=>{if(item?.id&&!byId.has(item.id))byId.set(item.id,item);});
   const list=[...byId.values()];
-  const requestedTokens=new Set(words.filter(word=>word.length>1));
-  const equipmentTokens=new Set(["dumbbell","barbell","smith","cable","machine","kettlebell","band"]);
-  const requestedEquipment=[...requestedTokens].filter(word=>equipmentTokens.has(word));
+  const requestedTokens=canonicalName.split(" ").filter(word=>word.length>1);
+  const equipmentWords=["dumbbell","barbell","smith","cable","machine","kettlebell","band","bodyweight"];
+  const requestedEquipment=requestedTokens.filter(word=>equipmentWords.includes(word));
+  const stopWords=new Set(["the","and","with","from","over","under","single","arm","standing","seated","lying"]);
+  const meaningful=requestedTokens.filter(word=>!stopWords.has(word)&&!equipmentWords.includes(word));
   const scored=list.map(item=>{
-   const name=normal(item.name),tokens=new Set(name.split(" "));
-   const overlap=[...requestedTokens].filter(word=>tokens.has(word)).length;
-   const coverage=overlap/Math.max(1,requestedTokens.size);
-   const equipmentMatch=requestedEquipment.length===0||requestedEquipment.some(word=>tokens.has(word));
-   const exact=name===original;
-   const score=(exact?100:0)+coverage*60+(equipmentMatch?12:-18)+([...tokens].filter(word=>uniqueWords.includes(word)).length*2);
-   return {item,score,coverage,equipmentMatch};
+   const candidate=canonical(item.name),tokens=new Set(candidate.split(" "));
+   const overlap=meaningful.filter(word=>tokens.has(word)).length;
+   const coverage=overlap/Math.max(1,meaningful.length);
+   const equipmentMatch=requestedEquipment.length===0||requestedEquipment.some(word=>tokens.has(word)||candidate.includes(word));
+   const exact=candidate===canonicalName;
+   const phraseMatch=candidate.includes(canonicalName)||canonicalName.includes(candidate);
+   const score=(exact?120:0)+(phraseMatch?35:0)+coverage*70+(equipmentMatch?18:-35);
+   return {item,score,coverage,equipmentMatch,exact};
   }).sort((a,b)=>b.score-a.score);
   const best=scored[0];
-  const chosen=best&&(best.coverage>=0.5||best.score>=35)?best.item:null;
-  if(!chosen?.id)throw new Error("No close 3D match was found for this exercise. Try another exercise name or use a similar movement.");
+  // Be conservative: never silently show a clearly unrelated movement.
+  const chosen=best&&(best.exact||best.coverage>=0.6&&best.equipmentMatch||best.score>=65&&best.equipmentMatch)?best.item:null;
+  if(!chosen?.id)throw new Error("No reliable 3D match found for “"+exerciseName+"”. Try a more standard name, or choose a similar movement.");
   const detailResponse=await fetch(base+"/exercise/"+encodeURIComponent(chosen.id),{headers});
   const detail=await detailResponse.json().catch(()=>({}));
   if(!detailResponse.ok)throw new Error(detail.error||"Could not load the 3D demonstration.");
-  const data=detail.data||detail;if(!data.clip?.url)throw new Error("This exercise does not have a looping animation available.");
+  const data=detail.data||detail;if(!data.clip?.url)throw new Error("A matching exercise was found, but it has no looping animation available.");
   status.remove();
+  const actualName=document.createElement("div");actualName.className="muted";actualName.textContent="Matched demonstration: "+(data.name||chosen.name||exerciseName);
   const video=document.createElement("video");video.src=data.clip.url;video.autoplay=true;video.loop=true;video.muted=true;video.playsInline=true;video.controls=true;video.setAttribute("aria-label",exerciseName+" 3D exercise demonstration");
-  const actualName=document.createElement("div");actualName.className="muted";actualName.textContent=data.name||exerciseName;
   const credit=document.createElement("div");credit.className="exercise-demo-credit";credit.textContent="3D exercise animation by CrossFitOS · CC BY-SA 4.0. 3D anatomy: Z-Anatomy · Body: MakeHuman.";
   const link=document.createElement("a");link.href="https://crossfitos.com/exercises/"+encodeURIComponent(data.id||chosen.id);link.target="_blank";link.rel="noopener noreferrer";link.textContent="View exercise and licence";link.style.color="var(--lime)";
   credit.append(document.createTextNode(" "),link);panel.append(actualName,video,credit);
