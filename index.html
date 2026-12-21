@@ -4253,6 +4253,31 @@ async function refreshTrainingTemplateOptions(){
      if(changed)await setDoc(ref,{templates,updatedAt:serverTimestamp()},{merge:true});
     }
    }
+   // Add the same two abdominal movements to the start of every leg session
+   // in the saved PPL Glute Bias template. Preserve existing exercise settings
+   // and make the migration idempotent for templates already containing them.
+   if(currentUser){
+    const ref=doc(db,"users",currentUser.uid,"coachSettings","trainingTemplates");
+    const snap=await getDoc(ref);
+    const templates=snap.exists()&&Array.isArray(snap.data().templates)?snap.data().templates:[];
+    const gluteBias=templates.find(t=>/ppl.*glute.*bias|glute.*bias.*ppl/i.test(t.name||""));
+    if(gluteBias&&Array.isArray(gluteBias.workouts)){
+     let changed=false;
+     const absNames=["Lying Leg Raises","Weighted Ab Crunch"];
+     gluteBias.workouts.forEach(workout=>{
+      if(!Array.isArray(workout.exercises)||!/leg|lower|quad|hamstring|glute/i.test(workout.name||""))return;
+      const existing=absNames.map(name=>workout.exercises.find(item=>(item.name||"").trim().toLowerCase()===name.toLowerCase()));
+      const ordered=absNames.map((name,index)=>existing[index]||{name,muscleGroup:"Abdominals",sets:0,reps:"",rest:""});
+      const remaining=workout.exercises.filter(item=>!absNames.some(name=>(item.name||"").trim().toLowerCase()===name.toLowerCase()));
+      const alreadyFirst=absNames.every((name,index)=>(workout.exercises[index]?.name||"").trim().toLowerCase()===name.toLowerCase());
+      if(!alreadyFirst||existing.some(item=>!item)){
+       workout.exercises=[...ordered,...remaining];
+       changed=true;
+      }
+     });
+     if(changed)await setDoc(ref,{templates,updatedAt:serverTimestamp()},{merge:true});
+    }
+   }
    if(currentUser){
     const ref=doc(db,"users",currentUser.uid,"coachSettings","trainingTemplates");
     const snap=await getDoc(ref);
