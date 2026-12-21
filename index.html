@@ -4316,7 +4316,7 @@ async function refreshTrainingTemplateOptions(){
        const existing=absNames.map(name=>workout.exercises.find(item=>(item.name||"").trim().toLowerCase()===name.toLowerCase()));
        const ordered=absNames.map((name,index)=>existing[index]||{name,muscleGroup:"Abdominals",sets:0,reps:"",rest:""});
        const remaining=workout.exercises.filter(item=>!absNames.some(name=>(item.name||"").trim().toLowerCase()===name.toLowerCase()));
-       if(!absNames.every((name,index)=>(workout.exercises[index]?.name||"").trim().toLowerCase()===name.toLowerCase())||existing.some(item=>!)){
+       if(!absNames.every((name,index)=>(workout.exercises[index]?.name||"").trim().toLowerCase()===name.toLowerCase())||existing.some(item=>!item)){
         workout.exercises=[...ordered,...remaining];changed=true;
        }
       });
