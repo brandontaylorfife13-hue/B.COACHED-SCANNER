@@ -4429,13 +4429,50 @@ $("addCoachExercise").addEventListener("click",()=>{
  workout.exercises.push({name,muscleGroup,sets,reps});$("coachExerciseName").value="";$("coachExerciseMuscle").value="";$("coachExerciseReps").value="";refreshCoachExerciseOptions();renderCoachTrainingProgram();$("coachTrainingStatus").textContent="Exercise added to "+workout.name+".";
 });
 $("saveTrainingProgram").addEventListener("click",async()=>{
- if(!selectedClient?.uid||!coachTrainingProgram.workouts.length){$("coachTrainingStatus").textContent="Add at least one workout day before saving.";return;}
+ const saveButton=$("saveTrainingProgram"),statusEl=$("coachTrainingStatus");
+ if(!selectedClient?.uid||!coachTrainingProgram.workouts.length){statusEl.textContent="Add at least one workout day before saving.";return;}
  syncCoachWorkoutNames();
- $("saveTrainingProgram").disabled=true;$("coachTrainingStatus").textContent="Saving training programme…";
- try{const trainingRef=doc(db,"users",selectedClient.uid,"training","program");const previousTrainingSnap=await getDoc(trainingRef);const previousTraining=previousTrainingSnap.exists()?{workouts:previousTrainingSnap.data().workouts||[],scheduleNote:previousTrainingSnap.data().scheduleNote||"",progressionNote:previousTrainingSnap.data().progressionNote||""}:null;await setDoc(trainingRef,{workouts:coachTrainingProgram.workouts,scheduleNote:coachTrainingProgram.scheduleNote||"",progressionNote:coachTrainingProgram.progressionNote||"",updatedAt:serverTimestamp(),updatedBy:currentUser.uid});const check=await getDoc(trainingRef);if(!check.exists())throw new Error("Could not verify the saved programme.");coachTrainingProgram={workouts:check.data().workouts||[]};renderCoachTrainingProgram();const savedTraining={workouts:check.data().workouts||[],scheduleNote:check.data().scheduleNote||"",progressionNote:check.data().progressionNote||""};const workoutCount=savedTraining.workouts.length,exerciseCount=savedTraining.workouts.reduce((n,w)=>n+(w.exercises||[]).length,0);await recordClientPlanChange(selectedClient.uid,"training_program","Training programme updated",previousTraining,savedTraining,workoutCount+" workout days · "+exerciseCount+" prescribed exercises\n"+(savedTraining.scheduleNote||"No schedule note.")+"\nProgression: "+(savedTraining.progressionNote||"No progression note."));await loadClientPlanChangeHistory();await createClientNotification(selectedClient.uid,"training_program","Your training programme has been updated","Your coach has updated your training programme. Open Training to see your latest workouts and exercise targets.");$("coachTrainingStatus").textContent="Training programme saved and verified for "+(selectedClient.displayName||"this client")+".";
- }catch(e){$("coachTrainingStatus").textContent="Could not save training programme: "+e.message;}finally{$("saveTrainingProgram").disabled=false;}
-});
-const personalTorsoLimbProgram={
+ const clientUid=selectedClient.uid;
+ const clientLabel=selectedClient.displayName||"this client";
+ const programmeToSave=JSON.parse(JSON.stringify(coachTrainingProgram));
+ saveButton.disabled=true;
+ saveButton.textContent="SAVING…";
+ statusEl.textContent="Saving training programme to the client account…";
+ let previousTraining=null,savedTraining=null;
+ try{
+  const trainingRef=doc(db,"users",clientUid,"training","program");
+  const previousSnap=await getDoc(trainingRef);
+  previousTraining=previousSnap.exists()?{workouts:previousSnap.data().workouts||[],scheduleNote:previousSnap.data().scheduleNote||"",progressionNote:previousSnap.data().progressionNote||""}:null;
+  await setDoc(trainingRef,{workouts:programmeToSave.workouts,scheduleNote:programmeToSave.scheduleNote||"",progressionNote:programmeToSave.progressionNote||"",updatedAt:serverTimestamp(),updatedBy:currentUser.uid});
+  const verifySnap=await getDoc(trainingRef);
+  if(!verifySnap.exists())throw new Error("The save request completed, but the programme could not be verified. Please reopen the client before trying again.");
+  const verified=verifySnap.data();
+  savedTraining={workouts:Array.isArray(verified.workouts)?verified.workouts:[],scheduleNote:verified.scheduleNote||"",progressionNote:verified.progressionNote||""};
+  if(JSON.stringify(savedTraining.workouts)!==JSON.stringify(programmeToSave.workouts)||savedTraining.scheduleNote!==(programmeToSave.scheduleNote||"")||savedTraining.progressionNote!==(programmeToSave.progressionNote||"")){
+   throw new Error("The saved programme did not match the changes. Please reopen the client and check before retrying.");
+  }
+  coachTrainingProgram=savedTraining;
+  renderCoachTrainingProgram();
+  statusEl.textContent="✓ SAVED & VERIFIED — "+clientLabel+"'s training programme is safely saved.";
+  saveButton.textContent="SAVED ✓";
+  saveButton.disabled=false;
+  const workoutCount=savedTraining.workouts.length;
+  const exerciseCount=savedTraining.workouts.reduce((n,w)=>n+(w.exercises||[]).length,0);
+  // Audit history and push notification are secondary: never delay or obscure
+  // confirmation that the programme itself has been saved and read back.
+  Promise.allSettled([
+   recordClientPlanChange(clientUid,"training_program","Training programme updated",previousTraining,savedTraining,workoutCount+" workout days · "+exerciseCount+" prescribed exercises\n"+(savedTraining.scheduleNote||"No schedule note.")+"\nProgression: "+(savedTraining.progressionNote||"No progression note.")),
+   createClientNotification(clientUid,"training_program","Your training programme has been updated","Your coach has updated your training programme. Open Training to see your latest workouts and exercise targets.")
+  ]).then(results=>{
+   if(results.some(result=>result.status==="rejected"))console.warn("Training programme saved, but an optional history/notification task failed.",results);
+  });
+  loadClientPlanChangeHistory().catch(error=>console.warn("Could not refresh plan change history:",error));
+ }catch(e){
+  statusEl.textContent="Could not confirm training programme save: "+e.message;
+  saveButton.textContent="SAVE TRAINING PROGRAMME";
+  saveButton.disabled=false;
+ } 
+});{
  scheduleNote:"Four-session torso/limb rotation. Take one full rest day after each workout, then continue in order: Torso 1 → Limbs 1 → Torso 2 → Limbs 2 → repeat. This is a rolling rotation, not a fixed Monday-to-Sunday week.",
  progressionNote:"Use your preferred 8–12 rep range. The first 4 sets are feeler/warm-up sets at approximately 50–70% of your intended working-set weight; they prepare you for the working sets and are not taken as working sets. Complete your planned working sets to failure with good form. Follow your planned progression rule and record weight and reps for every working set.",
  workouts:[
