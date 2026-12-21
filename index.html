@@ -3989,8 +3989,9 @@ function renderCoachTrainingProgram(){
    const down=document.createElement("button");down.type="button";down.className="secondary";down.textContent="↓ DOWN";down.title="Move exercise down";down.setAttribute("aria-label","Move "+e.name+" down");down.style.cssText="min-height:42px;min-width:78px;padding:8px 10px;font-weight:700";down.disabled=ei===w.exercises.length-1;down.onclick=()=>{[w.exercises[ei+1],w.exercises[ei]]=[w.exercises[ei],w.exercises[ei+1]];renderCoachTrainingProgram();$("coachTrainingStatus").textContent=e.name+" moved down. Save the programme to apply the new order.";};
    const destination=document.createElement("select");destination.className="training-select";destination.setAttribute("aria-label","Copy "+e.name+" to workout");coachTrainingProgram.workouts.forEach((target,ti)=>{if(ti===wi)return;const option=document.createElement("option");option.value=String(ti);option.textContent="Copy to "+(target.name||"Workout "+(ti+1));destination.append(option);});
    const copy=document.createElement("button");copy.type="button";copy.className="secondary";copy.textContent="COPY";copy.disabled=destination.options.length===0;copy.onclick=()=>{const target=coachTrainingProgram.workouts[Number(destination.value)];if(!target)return;target.exercises=target.exercises||[];target.exercises.push(JSON.parse(JSON.stringify(e)));renderCoachTrainingProgram();$("coachTrainingStatus").textContent=e.name+" copied to "+target.name+".";};
+   const splitHip=document.createElement("button");splitHip.type="button";splitHip.className="secondary";splitHip.textContent="SPLIT INTO ADDUCTION + ABDUCTION";splitHip.style.cssText="min-height:42px;padding:8px 10px;font-weight:700";splitHip.hidden=!/adduction\\s*\\+\\s*abduction|adduction\\s*and\\s*abduction/i.test(e.name||"");splitHip.onclick=()=>{const base={...e};w.exercises.splice(ei,1,{...base,name:"Adduction",muscleGroup:"Adductors"},{...base,name:"Abduction",muscleGroup:"Abductors"});renderCoachTrainingProgram();$("coachTrainingStatus").textContent="Combined movement split into Adduction and Abduction, back to back. Save the programme to apply the changes to this client.";};
    const del=document.createElement("button");del.type="button";del.className="secondary";del.textContent="REMOVE";del.onclick=()=>{w.exercises.splice(ei,1);renderCoachTrainingProgram();};
-   controls.append(setsWrap,repsWrap,restWrap,up,down,destination,copy,del);row.append(details,controls);content.append(row);
+   controls.append(setsWrap,repsWrap,restWrap,up,down,destination,copy,splitHip,del);row.append(details,controls);content.append(row);
    const instructionsLabel=document.createElement("label");instructionsLabel.textContent="COACHING INSTRUCTIONS / TECHNIQUE CUES";instructionsLabel.style.cssText="display:block;margin-top:12px;font-size:12px;font-weight:800";
    const instructionsInput=document.createElement("textarea");instructionsInput.value=String(e.instructions||"");instructionsInput.placeholder="e.g. Keep chest supported, control the eccentric for 2–3 seconds, pause briefly in the stretched position…";instructionsInput.rows=3;instructionsInput.setAttribute("aria-label","Coaching instructions for "+e.name);instructionsInput.style.cssText="display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border:1px solid var(--line);border-radius:9px;background:#10140d;color:var(--white);font:inherit;resize:vertical";
    instructionsInput.addEventListener("change",()=>{e.instructions=instructionsInput.value.trim();$("coachTrainingStatus").textContent=e.name+" coaching instructions updated. Save programme to apply them to the client.";});
@@ -4216,7 +4217,7 @@ async function refreshTrainingTemplateOptions(){
       {name:"Quads, Calves + Triceps",exercises:[["Lying Leg Raises","Abdominals"],["Weighted Ab Crunch","Abdominals"],["Any Calf Raise Variation","Calves"],["Pushdowns","Triceps"],["Ez Skullies","Triceps"],["Overhead Tricep Movement","Triceps"],["Leg Extension","Quadriceps"],["Hack Squat","Quadriceps"],["Pendulum Squat or Leg press","Quadriceps"]]},
       {name:"Rest",exercises:[]},
       {name:"Upper",exercises:[["Underhand Latpulldown","Lats"],["Pec Deck + Reverse Pec Deck","Chest / Rear delts"],["Seated Row Variation","Back"],["Incline DB Press","Chest"],["Upper Back Row (Cable)","Upper back"],["Shoulder Press Plate Loaded","Shoulders"],["Y Raises","Shoulders"],["Shrugs","Upper back"]]},
-      {name:"Lower (Hamstrings + Glutes) + Biceps",exercises:[["Lying Leg Raises","Abdominals"],["Weighted Ab Crunch","Abdominals"],["DB Unilateral Curl","Biceps"],["Cable Curl","Biceps"],["Seated Hamstring Curl","Hamstrings"],["Lying Hamstring Curl","Hamstrings"],["Barbell RDL","Hamstrings / Glutes"],["Leg Press (High Feet)","Glutes"],["Adduction + Abduction","Adductors / Abductors"]]},
+      {name:"Lower (Hamstrings + Glutes) + Biceps",exercises:[["Lying Leg Raises","Abdominals"],["Weighted Ab Crunch","Abdominals"],["DB Unilateral Curl","Biceps"],["Cable Curl","Biceps"],["Seated Hamstring Curl","Hamstrings"],["Lying Hamstring Curl","Hamstrings"],["Barbell RDL","Hamstrings / Glutes"],["Leg Press (High Feet)","Glutes"],["Adduction","Adductors"],["Abduction","Abductors"]]},
       {name:"Rest",exercises:[]}
      ].map(w=>({name:w.name,exercises:w.exercises.map(([name,muscleGroup])=>({name,muscleGroup,sets:0,reps:"",rest:""}))}));
      templates.push({id:"template_pplrulr_split",name:"PPLRULR Split",category:"Push / Pull / Legs",workouts,scheduleNote:"PPLRULR seven-day rotation",progressionNote:"Exercise names only. Client enters their own feeler and working sets.",createdAt:new Date().toISOString()});
@@ -4232,6 +4233,16 @@ async function refreshTrainingTemplateOptions(){
     if(template&&Array.isArray(template.workouts)){
      let changed=false;
      const abdominalExercises=[{name:"Lying Leg Raises",muscleGroup:"Abdominals",sets:0,reps:"",rest:""},{name:"Weighted Ab Crunch",muscleGroup:"Abdominals",sets:0,reps:"",rest:""}];
+     // Convert the legacy combined hip movement into two consecutive exercises.
+     template.workouts.forEach(workout=>{
+      if(!Array.isArray(workout.exercises))return;
+      const combinedIndex=workout.exercises.findIndex(item=>/adduction\\s*\\+\\s*abduction|adduction\\s*and\\s*abduction/i.test(item.name||""));
+      if(combinedIndex>=0){
+       const original=workout.exercises[combinedIndex];
+       workout.exercises.splice(combinedIndex,1,{...original,name:"Adduction",muscleGroup:"Adductors"},{...original,name:"Abduction",muscleGroup:"Abductors"});
+       changed=true;
+      }
+     });
      const targetDays=template.workouts.filter(w=>/quads.*calves.*triceps|lower/i.test(w.name||""));
      targetDays.forEach(workout=>{
       if(!Array.isArray(workout.exercises))workout.exercises=[];
