@@ -4282,6 +4282,32 @@ async function refreshTrainingTemplateOptions(){
      if(changed)await setDoc(ref,{templates,updatedAt:serverTimestamp()},{merge:true});
     }
    }
+   // Add the two requested abdominal exercises to the saved Glutes and Legs template.
+   // This updates the reusable template only; existing client programmes remain unchanged
+   // until the coach loads the updated template and saves it to a client.
+   if(currentUser){
+    const ref=doc(db,"users",currentUser.uid,"coachSettings","trainingTemplates");
+    const snap=await getDoc(ref);
+    const templates=snap.exists()&&Array.isArray(snap.data().templates)?snap.data().templates:[];
+    const glutesAndLegs=templates.find(t=>/glutes?\\s*(and|&|\\+)\\s*legs/i.test(t.name||""));
+    if(glutesAndLegs&&Array.isArray(glutesAndLegs.workouts)){
+     let changed=false;
+     const absNames=["Lying Leg Raises","Weighted Ab Crunch"];
+     const legWorkouts=glutesAndLegs.workouts.filter(w=>Array.isArray(w.exercises)&&!/rest|recovery|off/i.test(w.name||"")&&/leg|lower|glute|quad|hamstring/i.test(w.name||""));
+     const targets=legWorkouts.length?legWorkouts:glutesAndLegs.workouts.filter(w=>Array.isArray(w.exercises)&&w.exercises.length&&!/rest|recovery|off/i.test(w.name||""));
+     targets.forEach(workout=>{
+      const existing=absNames.map(name=>workout.exercises.find(item=>(item.name||"").trim().toLowerCase()===name.toLowerCase()));
+      const ordered=absNames.map((name,index)=>existing[index]||{name,muscleGroup:"Abdominals",sets:0,reps:"",rest:""});
+      const remaining=workout.exercises.filter(item=>!absNames.some(name=>(item.name||"").trim().toLowerCase()===name.toLowerCase()));
+      const alreadyFirst=absNames.every((name,index)=>(workout.exercises[index]?.name||"").trim().toLowerCase()===name.toLowerCase());
+      if(!alreadyFirst||existing.some(item=>!item)){
+       workout.exercises=[...ordered,...remaining];
+       changed=true;
+      }
+     });
+     if(changed)await setDoc(ref,{templates,updatedAt:serverTimestamp()},{merge:true});
+    }
+   }
    if(currentUser){
     const ref=doc(db,"users",currentUser.uid,"coachSettings","trainingTemplates");
     const snap=await getDoc(ref);
