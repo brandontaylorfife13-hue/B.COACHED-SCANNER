@@ -3956,7 +3956,8 @@ function renderCoachTrainingProgram(){
   const summaryText=document.createElement("span");summaryText.textContent="WORKOUT "+(wi+1)+" · "+(w.name||"Untitled workout");
   const summaryHint=document.createElement("span");summaryHint.className="muted";summaryHint.textContent=(w.exercises||[]).length+" exercises  ▾";summaryHint.style.cssText="font-size:11px;white-space:nowrap";label.append(summaryText,summaryHint);card.append(label);
   const content=document.createElement("div");content.style.marginTop="12px";
-  const name=document.createElement("input");name.value=w.name||"";name.dataset.trainingWorkoutName=wi;name.placeholder="Workout name";name.addEventListener("input",()=>{summaryText.textContent="WORKOUT "+(wi+1)+" · "+(name.value.trim()||"Untitled workout");});content.append(name);
+  const nameLabel=document.createElement("label");nameLabel.textContent="WORKOUT DAY NAME — EDITABLE";nameLabel.style.cssText="display:block;margin:0 0 5px;font-size:11px;font-weight:900;letter-spacing:.06em;color:var(--lime)";
+  const name=document.createElement("input");name.value=w.name||"";name.dataset.trainingWorkoutName=wi;name.placeholder="e.g. Push, Pull, Legs";name.setAttribute("aria-label","Workout day name");name.addEventListener("input",()=>{summaryText.textContent="WORKOUT "+(wi+1)+" · "+(name.value.trim()||"Untitled workout");});content.append(nameLabel,name);
   const dayActions=document.createElement("div");dayActions.className="actions";dayActions.style.margin="8px 0";
   const duplicate=document.createElement("button");duplicate.type="button";duplicate.className="secondary";duplicate.textContent="DUPLICATE WORKOUT DAY";duplicate.onclick=()=>{syncCoachWorkoutNames();const copy=JSON.parse(JSON.stringify(coachTrainingProgram.workouts[wi]));copy.name=(copy.name||"Workout")+" (Copy)";coachTrainingProgram.workouts.splice(wi+1,0,copy);renderCoachTrainingProgram();$("coachTrainingStatus").textContent="Workout day duplicated. Rename it and save the programme.";};
   const moveDayUp=document.createElement("button");moveDayUp.type="button";moveDayUp.className="secondary";moveDayUp.textContent="MOVE DAY UP";moveDayUp.disabled=wi===0;moveDayUp.onclick=()=>{syncCoachWorkoutNames();[coachTrainingProgram.workouts[wi-1],coachTrainingProgram.workouts[wi]]=[coachTrainingProgram.workouts[wi],coachTrainingProgram.workouts[wi-1]];renderCoachTrainingProgram();};
@@ -4212,14 +4213,33 @@ async function refreshTrainingTemplateOptions(){
      const workouts=[
       {name:"Push Day",exercises:[["Incline Press Smith","Chest"],["Dumbbell Shoulder Press","Shoulders"],["Incline Fly","Chest"],["Lateral Raises Db","Shoulders"],["High Cable Fly","Chest"],["Tricep Pushdowns","Triceps"],["Overhead Tricep Extension","Triceps"]]},
       {name:"Pull Day",exercises:[["Cable Pullovers","Lats"],["Neutral Pulldowns","Lats"],["Single Arm Row","Back"],["Bent Over Rows (BB or DB)","Upper back"],["Slight Incline Seated DB Curls","Biceps"],["Machine Preacher Curls","Biceps"],["Cable Hammer Curls","Biceps"]]},
-      {name:"Quads, Calves + Triceps",exercises:[["Any Calf Raise Variation","Calves"],["Pushdowns","Triceps"],["Ez Skullies","Triceps"],["Overhead Tricep Movement","Triceps"],["Leg Extension","Quadriceps"],["Hack Squat","Quadriceps"],["Pendulum Squat or Leg press","Quadriceps"]]},
+      {name:"Quads, Calves + Triceps",exercises:[["Lying Leg Raises","Abdominals"],["Weighted Ab Crunch","Abdominals"],["Any Calf Raise Variation","Calves"],["Pushdowns","Triceps"],["Ez Skullies","Triceps"],["Overhead Tricep Movement","Triceps"],["Leg Extension","Quadriceps"],["Hack Squat","Quadriceps"],["Pendulum Squat or Leg press","Quadriceps"]]},
       {name:"Rest",exercises:[]},
       {name:"Upper",exercises:[["Underhand Latpulldown","Lats"],["Pec Deck + Reverse Pec Deck","Chest / Rear delts"],["Seated Row Variation","Back"],["Incline DB Press","Chest"],["Upper Back Row (Cable)","Upper back"],["Shoulder Press Plate Loaded","Shoulders"],["Y Raises","Shoulders"],["Shrugs","Upper back"]]},
-      {name:"Lower (Hamstrings + Glutes) + Biceps",exercises:[["DB Unilateral Curl","Biceps"],["Cable Curl","Biceps"],["Seated Hamstring Curl","Hamstrings"],["Lying Hamstring Curl","Hamstrings"],["Barbell RDL","Hamstrings / Glutes"],["Leg Press (High Feet)","Glutes"],["Adduction + Abduction","Adductors / Abductors"]]},
+      {name:"Lower (Hamstrings + Glutes) + Biceps",exercises:[["Lying Leg Raises","Abdominals"],["Weighted Ab Crunch","Abdominals"],["DB Unilateral Curl","Biceps"],["Cable Curl","Biceps"],["Seated Hamstring Curl","Hamstrings"],["Lying Hamstring Curl","Hamstrings"],["Barbell RDL","Hamstrings / Glutes"],["Leg Press (High Feet)","Glutes"],["Adduction + Abduction","Adductors / Abductors"]]},
       {name:"Rest",exercises:[]}
      ].map(w=>({name:w.name,exercises:w.exercises.map(([name,muscleGroup])=>({name,muscleGroup,sets:0,reps:"",rest:""}))}));
      templates.push({id:"template_pplrulr_split",name:"PPLRULR Split",category:"Push / Pull / Legs",workouts,scheduleNote:"PPLRULR seven-day rotation",progressionNote:"Exercise names only. Client enters their own feeler and working sets.",createdAt:new Date().toISOString()});
      await setDoc(ref,{templates,updatedAt:serverTimestamp()},{merge:true});
+    }
+   }
+   // Safely add the requested abdominal movements to existing saved PPLRULR templates.
+   if(currentUser){
+    const ref=doc(db,"users",currentUser.uid,"coachSettings","trainingTemplates");
+    const snap=await getDoc(ref);
+    const templates=snap.exists()&&Array.isArray(snap.data().templates)?snap.data().templates:[];
+    const template=templates.find(t=>t.id==="template_pplrulr_split"||t.name==="PPLRULR Split"||t.name==="PPLRUL Split");
+    if(template&&Array.isArray(template.workouts)){
+     let changed=false;
+     const abdominalExercises=[{name:"Lying Leg Raises",muscleGroup:"Abdominals",sets:0,reps:"",rest:""},{name:"Weighted Ab Crunch",muscleGroup:"Abdominals",sets:0,reps:"",rest:""}];
+     const targetDays=template.workouts.filter(w=>/quads.*calves.*triceps|lower/i.test(w.name||""));
+     targetDays.forEach(workout=>{
+      if(!Array.isArray(workout.exercises))workout.exercises=[];
+      abdominalExercises.slice().reverse().forEach(exercise=>{
+       if(!workout.exercises.some(item=>(item.name||"").trim().toLowerCase()===exercise.name.toLowerCase())){workout.exercises.unshift({...exercise});changed=true;}
+      });
+     });
+     if(changed)await setDoc(ref,{templates,updatedAt:serverTimestamp()},{merge:true});
     }
    }
    if(currentUser){
