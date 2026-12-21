@@ -3332,6 +3332,50 @@ async function loadClientMealPlan(){
   progressTrack.append(progressFill);
   const progressHint=document.createElement("div");progressHint.className="muted";progressHint.style.cssText="font-size:12px;margin-top:7px";progressHint.textContent="Tick each meal when you've had it. Your coach's plan won't be changed.";
   progressCard.append(progressHeading,progressTrack,progressHint);host.append(progressCard);
+  // Shopping list for the currently selected high/low day and meal options.
+  const shopping=document.createElement("details");
+  shopping.className="meal-plan-block client-shopping-list";
+  shopping.style.cssText="padding:0;overflow:hidden;border:1px solid #789c19;background:#151b10";
+  const shoppingSummary=document.createElement("summary");
+  shoppingSummary.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px;cursor:pointer;list-style:none";
+  shoppingSummary.innerHTML='<span style="display:flex;align-items:center;gap:10px"><span style="font-size:22px">🛒</span><span><strong style="display:block">SHOPPING LIST</strong><small class="muted">Everything needed for your selected meals</small></span></span><span style="color:var(--lime);font-size:20px">＋</span>';
+  shopping.append(shoppingSummary);
+  const shoppingBody=document.createElement("div");
+  shoppingBody.style.cssText="padding:0 14px 14px";
+  shopping.append(shoppingBody);
+  host.append(shopping);
+  const updateShoppingList=()=>{
+   const items=new Map();
+   host.querySelectorAll("[data-client-meal]").forEach(sel=>{
+    const mi=Number(sel.dataset.clientMeal),meal=plan[mi],oi=Number(sel.value);
+    const option=(meal?.options||[])[oi]||{foods:[]};
+    const key=String(mi);
+    const foods=editedFoods[key]?.optionIndex===oi?editedFoods[key].foods:(customFoods[key]?.optionIndex===oi?customFoods[key].foods:option.foods||[]);
+    foods.forEach(food=>{
+     const name=String(food.name||"Food item").trim();
+     const norm=name.toLocaleLowerCase();
+     const current=items.get(norm)||{name,grams:0,meals:[]};
+     current.grams+=Math.max(0,Number(food.grams)||0);
+     if(!current.meals.includes(meal?.name||"Meal "+(mi+1)))current.meals.push(meal?.name||"Meal "+(mi+1));
+     items.set(norm,current);
+    });
+   });
+   shoppingBody.replaceChildren();
+   const list=[...items.values()].sort((a,b)=>a.name.localeCompare(b.name));
+   if(!list.length){const empty=document.createElement("p");empty.className="muted";empty.textContent="Choose meal options containing foods to build your shopping list.";shoppingBody.append(empty);return;}
+   const intro=document.createElement("p");intro.className="muted";intro.style.cssText="font-size:12px;margin:0 0 10px";intro.textContent=list.length+" ingredients · quantities combined across your selected meals.";shoppingBody.append(intro);
+   list.forEach(item=>{
+    const row=document.createElement("label");
+    row.style.cssText="display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line);cursor:pointer";
+    const tick=document.createElement("input");tick.type="checkbox";tick.style.cssText="width:19px;height:19px;flex:0 0 19px;margin:0";
+    const name=document.createElement("span");name.style.cssText="flex:1;min-width:0;font-weight:700";name.textContent=item.name;
+    const qty=document.createElement("strong");qty.style.cssText="white-space:nowrap;color:var(--lime)";qty.textContent=(Math.round(item.grams*10)/10).toLocaleString()+" g";
+    row.append(tick,name,qty);shoppingBody.append(row);
+   });
+   const note=document.createElement("p");note.className="muted";note.style.cssText="font-size:11px;margin:10px 0 0";note.textContent="Tick items off as you shop. The list uses your currently selected option for each meal.";shoppingBody.append(note);
+  };
+  shoppingSummary.addEventListener("click",()=>{const mark=shoppingSummary.querySelector("span:last-child");if(mark)mark.textContent=shopping.open?"＋":"−";});
+  updateShoppingList();
   const updateMealChecklist=()=>{
    const done=host.querySelectorAll("[data-meal-completed]:checked").length,totalMeals=plan.length;
    progressCount.textContent=done+" / "+totalMeals+" complete";
@@ -3424,6 +3468,7 @@ async function loadClientMealPlan(){
    saveTimer=setTimeout(()=>{saveTimer=null;persistClientMealChoices();},800);
   };
   const update=()=>{
+   updateShoppingList();
    const map={},consumed=[];
    host.querySelectorAll("[data-client-meal]").forEach(x=>map[x.dataset.clientMeal]=Number(x.value));
    let daily={calories:0,proteinG:0,carbsG:0,fatsG:0},mealRows=[];
