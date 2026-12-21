@@ -3349,7 +3349,7 @@ async function loadClientMealPlan(){
   const weeklyShoppingDays=[];
   for(let dayOffset=0;dayOffset<7;dayOffset++){
    const dayDate=new Date(weekStart);dayDate.setDate(weekStart.getDate()+dayOffset);
-   const dayKey=localDateString(dayDate);
+   const dayKey=dayDate.getFullYear()+"-"+String(dayDate.getMonth()+1).padStart(2,"0")+"-"+String(dayDate.getDate()).padStart(2,"0");
    const weekday=dayDate.toLocaleDateString("en-US",{weekday:"long"});
    const dayType=highDays.includes(weekday)?"highDay":"lowDay";
    let daySaved=savedData;
