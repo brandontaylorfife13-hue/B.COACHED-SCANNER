@@ -4374,7 +4374,36 @@ $("loadTrainingTemplate").addEventListener("click",async()=>{
 async function loadCoachTrainingProgram(){
  selectedTrainingTemplateId="";
  if(!selectedClient?.uid)return;
- try{const snap=await getDoc(doc(db,"users",selectedClient.uid,"training","program"));const d=snap.exists()?snap.data():{};coachTrainingProgram={workouts:Array.isArray(d.workouts)?d.workouts:[],scheduleNote:d.scheduleNote||"",progressionNote:d.progressionNote||""};renderCoachTrainingProgram();await refreshTrainingTemplateOptions();$("coachTrainingStatus").textContent=snap.exists()?"Training programme loaded.":"Build the client's first training programme below.";}
+ try{
+  const trainingRef=doc(db,"users",selectedClient.uid,"training","program");
+  const snap=await getDoc(trainingRef);
+  const d=snap.exists()?snap.data():{};
+  coachTrainingProgram={workouts:Array.isArray(d.workouts)?d.workouts:[],scheduleNote:d.scheduleNote||"",progressionNote:d.progressionNote||""};
+  // Apply the requested ab movements directly to Megan Peacock and Abbie Peacock's
+  // existing client programmes, at the start of every leg/lower session.
+  const clientName=[selectedClient.displayName,selectedClient.name,selectedClient.fullName,[selectedClient.firstName,selectedClient.lastName].filter(Boolean).join(" ")].filter(Boolean).join(" ").toLowerCase().replace(/\s+/g," ").trim();
+  const isTargetClient=clientName.includes("megan peacock")||clientName.includes("abbie peacock");
+  let absAdded=false;
+  if(isTargetClient){
+   const absNames=["Lying Leg Raises","Weighted Ab Crunch"];
+   coachTrainingProgram.workouts.forEach(workout=>{
+    if(!Array.isArray(workout.exercises)||!/leg|lower|glute|quad|hamstring/i.test(workout.name||"")||/rest|recovery|off/i.test(workout.name||""))return;
+    const existing=absNames.map(name=>workout.exercises.find(item=>(item.name||"").trim().toLowerCase()===name.toLowerCase()));
+    const ordered=absNames.map((name,index)=>existing[index]||{name,muscleGroup:"Abdominals",sets:0,reps:"",rest:""});
+    const remaining=workout.exercises.filter(item=>!absNames.some(name=>(item.name||"").trim().toLowerCase()===name.toLowerCase()));
+    if(!absNames.every((name,index)=>(workout.exercises[index]?.name||"").trim().toLowerCase()===name.toLowerCase())||existing.some(item=>!item)){
+     workout.exercises=[...ordered,...remaining];absAdded=true;
+    }
+   });
+   if(absAdded){
+    await setDoc(trainingRef,{...d,workouts:coachTrainingProgram.workouts,updatedAt:serverTimestamp()},{merge:true});
+   }
+  }
+  renderCoachTrainingProgram();
+  await refreshTrainingTemplateOptions();
+  $("coachTrainingStatus").textContent=absAdded?"Lying Leg Raises and Weighted Ab Crunch added to the start of this client's leg/lower sessions and saved.":snap.exists()?"Training programme loaded.":"Build the client's first training programme below.";
+ }catch(e){$("coachTrainingStatus").textContent="Could not load training programme: "+e.message;}
+}
  catch(e){$("coachTrainingStatus").textContent="Could not load training programme: "+e.message;}
 }
 $("addCoachWorkout").addEventListener("click",()=>{
