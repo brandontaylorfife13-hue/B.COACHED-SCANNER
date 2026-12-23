@@ -975,6 +975,7 @@ const FCM_VAPID_KEY="BBLhBzIc5yjfVAyoGLZivWlyFq2cbVDkJc2TCu6FuCebSgjEb9r-U6_g5yy
 let messagingInstance=null,pushServiceWorker=null;
 const $=id=>document.getElementById(id);
 let mode="login", currentUser=null, currentRole=null;
+let authLoadGeneration=0;
 function status(message,kind=""){ $("authStatus").textContent=message; $("authStatus").className="status "+kind; }
 function setMode(next){mode=next;const register=mode==="register";$("authHeading").textContent=register?"Create your B.COACHED account":"Welcome to B.COACHED";$("authIntro").textContent=register?"Create your personal account using your own email address and password.":"Sign in to access your personal coaching dashboard, nutrition, training and progress.";$("nameWrap").classList.toggle("hidden",!register);$("primaryBtn").textContent=register?"CREATE ACCOUNT":"LOG IN";$("switchBtn").textContent=register?"BACK TO LOGIN":"CREATE ACCOUNT";$("resetBtn").classList.toggle("hidden",register);status("");}
 $("switchBtn").onclick=()=>setMode(mode==="login"?"register":"login");
@@ -1094,8 +1095,13 @@ async function loadClientSetupChecklist(){
  }
 }
 onAuthStateChanged(auth,async user=>{
+ const generation=++authLoadGeneration;
  currentUser=user;
- if(!user){currentRole=null;selectedClient=null;$("authCard").classList.remove("hidden");$("app").classList.add("hidden");return;}
+ if(!user){
+  currentRole=null;selectedClient=null;
+  $("authCard").classList.remove("hidden");$("app").classList.add("hidden");
+  return;
+ }
  try{
   if(!user.emailVerified){
    await signOut(auth);
@@ -1110,19 +1116,14 @@ onAuthStateChanged(auth,async user=>{
     throw new Error("No pending invitation found for this email. Check the invited email address with your coach.");
    }
    await setDoc(doc(db,"users",user.uid),{
-    uid:user.uid,
-    email:email,
+    uid:user.uid,email:email,
     displayName:invitation.data().displayName||user.displayName||"Client",
-    coachUid:invitation.data().createdBy||null,
-    role:"client",
-    createdAt:serverTimestamp(),
-    accountStatus:"active"
+    coachUid:invitation.data().createdBy||null,role:"client",
+    createdAt:serverTimestamp(),accountStatus:"active"
    });
    snap=await getDoc(doc(db,"users",user.uid));
   }
   const profile=snap.data();
-  // Mark an invitation accepted once its invited client has successfully created their account.
-  // This is retried on later logins if the Firestore rule update has not yet been published.
   if(profile.role==="client"){
    const accountEmail=(user.email||"").toLowerCase();
    if(accountEmail){
@@ -1134,31 +1135,24 @@ onAuthStateChanged(auth,async user=>{
       if(invitationData.status==="pending")await updateDoc(invitationRef,{status:"accepted",acceptedBy:user.uid,acceptedAt:serverTimestamp()});
       if(invitationData.createdBy&&!profile.coachUid)await updateDoc(doc(db,"users",user.uid),{coachUid:invitationData.createdBy});
      }
-    }catch(invitationError){
-     console.warn("Could not update invitation acceptance yet; it will be retried on a later login.",invitationError);
-    }
+    }catch(invitationError){console.warn("Could not update invitation acceptance yet; it will be retried on a later login.",invitationError);}
    }
   }
+  if(generation!==authLoadGeneration||auth.currentUser?.uid!==user.uid)return;
   currentRole=profile.role||"client";
-   $("pedTrackingNav").classList.toggle("hidden",currentRole!=="coach");
-   if(currentRole!=="coach"){
-    const pedSetting=await getDoc(doc(db,"users",user.uid,"settings","pedTracking"));
-    const pedEnabled=pedSetting.exists()&&pedSetting.data().enabled===true;
-    $("pedTrackingNav").classList.toggle("hidden",!pedEnabled);
-   }else{ $("coachPedWorkspace").classList.remove("hidden"); await loadCoachPedClientOptions(); }
-   if(currentRole!=="coach") await loadPedRecords(user.uid,"client");
-   const onboardingRequired=currentRole!=="coach"&&profile.onboardingComplete!==true;
-   $("clientOnboardingCard").classList.toggle("hidden",!onboardingRequired);
-   $("onboardName").value=profile.displayName||user.displayName||"";
-   $("onboardingStatus").textContent=onboardingRequired?"Complete your starting profile so your coach has the information needed to personalise your plan.":"";
-   $("onboardingStatus").className="status";
-   $("nav").classList.remove("hidden");
-
-   $("authCard").classList.add("hidden");$("app").classList.remove("hidden");
-   $("welcome").textContent="Welcome, "+(profile.displayName||"there");
-  $("clientGuideContent").classList.toggle("hidden",currentRole==="coach");$("coachGuideContent").classList.toggle("hidden",currentRole!=="coach");
-  if(currentRole!=="coach"){$("clientWelcomeCard").classList.remove("hidden");const firstName=(profile.displayName||user.displayName||"there").trim().split(/\s+/)[0];$("clientWelcomeHeading").textContent="Welcome"+(firstName&&firstName!=="there"?", "+firstName:"")+". Let’s get started.";}else{$("clientWelcomeCard").classList.add("hidden");}
-   const coach=currentRole==="coach";
+  const coach=currentRole==="coach";
+  $("clientOnboardingCard").classList.toggle("hidden",!(!coach&&profile.onboardingComplete!==true));
+  $("onboardName").value=profile.displayName||user.displayName||"";
+  $("onboardingStatus").textContent=!coach&&profile.onboardingComplete!==true
+   ?"Complete your starting profile so your coach has the information needed to personalise your plan.":"";
+  $("onboardingStatus").className="status";
+  $("clientGuideContent").classList.toggle("hidden",coach);
+  $("coachGuideContent").classList.toggle("hidden",!coach);
+  if(!coach){
+   $("clientWelcomeCard").classList.remove("hidden");
+   const firstName=(profile.displayName||user.displayName||"there").trim().split(/\s+/)[0];
+   $("clientWelcomeHeading").textContent="Welcome"+(firstName&&firstName!=="there"?", "+firstName:"")+". Let’s get started.";
+  }else $("clientWelcomeCard").classList.add("hidden");
   document.body.classList.toggle("client-mode",!coach);
   document.body.classList.toggle("coach-mode",coach);
   $("clientOverviewMetrics").classList.toggle("hidden",coach);
@@ -1168,32 +1162,48 @@ onAuthStateChanged(auth,async user=>{
   $("clientsView").classList.add("hidden");$("clientProfileView").classList.add("hidden");$("overviewView").classList.remove("hidden");
   $("roleLabel").textContent=coach?"COACH DASHBOARD":"CLIENT DASHBOARD";
   $("clientsNav").classList.toggle("hidden",!coach);$("templatesNav").classList.toggle("hidden",!coach);
-  // Coaches use Overview and Clients only; nutrition, food diary and tracking
-  // tabs are client-facing and remain available to client accounts.
   document.querySelectorAll("#nav button[data-view]").forEach(btn=>{
    const view=btn.dataset.view;
-   const hideForRole = view==="clients"||view==="analytics"||view==="templates" ? !coach : (coach && !["overview","training","templates","messages","updates","pedTracking"].includes(view));
+   const hideForRole=view==="clients"||view==="analytics"||view==="templates"?!coach:(coach&&!["overview","training","templates","messages","updates","pedTracking"].includes(view));
    btn.classList.toggle("hidden",hideForRole);
   });
   $("dashboardMacros").classList.toggle("hidden",coach);
   $("clientNotificationGuide").classList.toggle("hidden",coach);
   const overviewIntro=document.querySelector("#overviewView > p.muted");
-  if(overviewIntro) overviewIntro.textContent=coach
+  if(overviewIntro)overviewIntro.textContent=coach
    ?"Manage your clients, build their nutrition plans and review their progress from the Clients area."
    :"Your coaching hub: check your targets, follow your plans and keep your progress up to date.";
-  await loadNutritionTargets(false);
   $("dailyHabits").classList.toggle("hidden",coach);
   $("clientWeightTracker").classList.toggle("hidden",coach);
-  if(!coach){await loadNotificationPreferences();$("clientWeightDate").value=localDateString();await loadClientWeight();}
-  if(!coach){$("habitDate").value=localDateString();await loadDailyHabits();await loadClientCardioPrescription();}
+  $("pedTrackingNav").classList.toggle("hidden",!coach);
+  if(coach)$("coachPedWorkspace").classList.remove("hidden");
   $("trainingWorkoutDate").value=localDateString();
-  if(coach)await ensurePersonalTrainingProgram();
-  await loadClientTrainingDashboard();
-  if(!coach)await loadClientGoalDashboard();
-  if(!coach&&profile.onboardingComplete===true)await loadClientSetupChecklist();
-  if(!coach)await loadClientDailyPriorities();
-  if(coach)loadClients();
+  if(!coach){$("clientWeightDate").value=localDateString();$("habitDate").value=localDateString();}
+  $("welcome").textContent="Welcome, "+(profile.displayName||"there");
+  $("nav").classList.remove("hidden");
+  $("authCard").classList.add("hidden");$("app").classList.remove("hidden");
+  // The app shell is now visible. Load independent dashboard panels together so one slow
+  // Firestore read does not hold up the rest of the dashboard.
+  const tasks=[["Nutrition targets",()=>loadNutritionTargets(false)]];
+  if(coach){
+   tasks.push(["Coach client list",()=>loadClients()],["Personal training and dashboard",async()=>{await ensurePersonalTrainingProgram();await loadClientTrainingDashboard();}]);
+  }else{
+   tasks.push(["Training dashboard",()=>loadClientTrainingDashboard()]);
+   tasks.push(["PED records",()=>loadPedRecords(user.uid,"client")],["Notification preferences",()=>loadNotificationPreferences()],
+    ["Weight tracker",()=>loadClientWeight()],["Daily habits",()=>loadDailyHabits()],["Cardio plan",()=>loadClientCardioPrescription()],
+    ["Goal dashboard",()=>loadClientGoalDashboard()],["Daily priorities",()=>loadClientDailyPriorities()]);
+   if(profile.onboardingComplete===true)tasks.push(["Setup checklist",()=>loadClientSetupChecklist()]);
+  }
+  Promise.allSettled(tasks.map(async([label,run])=>{
+   if(generation!==authLoadGeneration||auth.currentUser?.uid!==user.uid)return;
+   try{await run();}catch(error){console.error("B.COACHED "+label+" failed to load:",error);}
+  })).then(results=>{
+   if(generation!==authLoadGeneration||auth.currentUser?.uid!==user.uid)return;
+   const failed=results.filter(x=>x.status==="rejected").length;
+   if(failed)console.warn("Some dashboard panels did not finish loading.",failed);
+  });
  }catch(e){
+  if(generation!==authLoadGeneration||auth.currentUser?.uid!==user.uid)return;
   status(friendly(e),"bad");
   await signOut(auth);
  }
@@ -2519,11 +2529,14 @@ async function loadClients(){
   await Promise.all(clients.map(async c=>{try{const setting=await getDoc(doc(db,"users",c.uid,"settings","pedTracking"));c.pedTrackingEnabled=setting.exists()&&setting.data().enabled===true;}catch(e){c.pedTrackingEnabled=false;}}));
   $("clientCount").textContent=String(clients.length);
   $("activeCount").textContent=String(clients.filter(c=>c.accountStatus==="active").length);
-  await loadCoachReviewDashboard(clients);
-  await loadClientEngagementPulse(clients);
-  await loadNutritionComplianceDashboard(clients);
-  await loadCoachIntelligenceCentre(clients);
-  await loadWeeklyClientScorecard(clients);
+  // Start independent coach analytics together, but don't hold the client list hostage.
+  const dashboardLoads=Promise.allSettled([
+   loadCoachReviewDashboard(clients),
+   loadClientEngagementPulse(clients),
+   loadNutritionComplianceDashboard(clients),
+   loadCoachIntelligenceCentre(clients),
+   loadWeeklyClientScorecard(clients)
+  ]);
   initialiseWeeklyCoachReport(clients);
   list.replaceChildren();
   if(!clients.length){list.textContent="No client accounts yet.";return;}
@@ -2557,8 +2570,8 @@ async function loadClients(){
    const open=document.createElement("button");open.className="secondary";open.textContent="OPEN CLIENT PROFILE";open.style.width="100%";open.style.marginTop="12px";open.addEventListener("click",()=>showClientProfile(c));
    card.append(name,email,state,pedWrap,open);list.append(card);
   });
-  await loadInvitations();
-  if(currentRole==="coach")await loadCoachPedClientOptions();
+  await Promise.allSettled([loadInvitations(),currentRole==="coach"?loadCoachPedClientOptions():Promise.resolve()]);
+  await dashboardLoads;
  }catch(e){
   console.error("B.COACHED coach overview failed to load clients:",e);
   const message=e?.message||String(e||"Unknown error");
