@@ -2528,11 +2528,14 @@ async function loadClients(){
   await Promise.all(clients.map(async c=>{try{const setting=await getDoc(doc(db,"users",c.uid,"settings","pedTracking"));c.pedTrackingEnabled=setting.exists()&&setting.data().enabled===true;}catch(e){c.pedTrackingEnabled=false;}}));
   $("clientCount").textContent=String(clients.length);
   $("activeCount").textContent=String(clients.filter(c=>c.accountStatus==="active").length);
-  await loadCoachReviewDashboard(clients);
-  await loadClientEngagementPulse(clients);
-  await loadNutritionComplianceDashboard(clients);
-  await loadCoachIntelligenceCentre(clients);
-  await loadWeeklyClientScorecard(clients);
+  // Start independent coach analytics together, but don't hold the client list hostage.
+  const dashboardLoads=Promise.allSettled([
+   loadCoachReviewDashboard(clients),
+   loadClientEngagementPulse(clients),
+   loadNutritionComplianceDashboard(clients),
+   loadCoachIntelligenceCentre(clients),
+   loadWeeklyClientScorecard(clients)
+  ]);
   initialiseWeeklyCoachReport(clients);
   list.replaceChildren();
   if(!clients.length){list.textContent="No client accounts yet.";return;}
@@ -2566,8 +2569,8 @@ async function loadClients(){
    const open=document.createElement("button");open.className="secondary";open.textContent="OPEN CLIENT PROFILE";open.style.width="100%";open.style.marginTop="12px";open.addEventListener("click",()=>showClientProfile(c));
    card.append(name,email,state,pedWrap,open);list.append(card);
   });
-  await loadInvitations();
-  if(currentRole==="coach")await loadCoachPedClientOptions();
+  await Promise.allSettled([loadInvitations(),currentRole==="coach"?loadCoachPedClientOptions():Promise.resolve()]);
+  await dashboardLoads;
  }catch(e){
   console.error("B.COACHED coach overview failed to load clients:",e);
   const message=e?.message||String(e||"Unknown error");
