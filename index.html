@@ -3105,6 +3105,34 @@ async function searchFoodDatabase(term){
    add(item,retailer.name+" · "+name+(brand?" — "+brand:""),isPrepared(name)?3:1,simpleScore(name));
   });
  };
+ // Branded sports nutrition: query Open Food Facts by brand as well as the supermarket catalogue.
+ // Values are taken from each product record per 100g; missing/incomplete nutrition is excluded.
+ const supplementBrands=[
+  {name:"Myprotein",tags:["myprotein"]},
+  {name:"Per4m",tags:["per4m","per4m-nutrition"]},
+  {name:"Trained By JP",tags:["trained-by-jp","tbjp"]}
+ ];
+ const fetchSupplementBrand=async brand=>{
+  const requests=brand.tags.map(async tag=>{
+   const url="https://world.openfoodfacts.org/cgi/search.pl?search_terms="+encodeURIComponent(q)+
+    "&search_simple=1&action=process&json=1&page_size=35&sort_by=unique_scans_n"+
+    "&fields=product_name,product_name_en,brands,nutriments,ingredients_text,categories_tags&brands_tags="+encodeURIComponent(tag);
+   const res=await fetch(url);if(!res.ok)throw new Error(brand.name+" product search unavailable");
+   const data=await res.json();
+   (data.products||[]).forEach(p=>{
+    const name=(p.product_name||p.product_name_en||"").trim(),productBrand=String(p.brands||brand.name);
+    const n=p.nutriments||{};
+    const kcal=n["energy-kcal_100g"]??(n["energy_100g"]?Math.round(n["energy_100g"]/4.184):null);
+    const protein=n.proteins_100g,carbs=n.carbohydrates_100g,fat=n.fat_100g;
+    if(!name||![kcal,protein,carbs,fat].every(v=>v!==undefined&&v!==null&&Number.isFinite(Number(v))))return;
+    const item={name,calories:Number(kcal),protein:Number(protein),carbs:Number(carbs),fats:Number(fat),brand:productBrand,source:brand.name};
+    add(item,brand.name+" · "+name+(productBrand?" — "+productBrand:""),1,simpleScore(name)+100);
+   });
+  });
+  await Promise.allSettled(requests);
+ };
+ const supplementResults=await Promise.allSettled(supplementBrands.map(fetchSupplementBrand));
+ supplementResults.forEach((r,i)=>{if(r.status==="rejected")console.warn(supplementBrands[i].name+" supplement search:",r.reason);});
  const retailerResults=await Promise.allSettled(supermarkets.map(fetchRetailer));
  retailerResults.forEach((r,i)=>{if(r.status==="rejected")console.warn(supermarkets[i].name+" food search:",r.reason);});
  if(requestId!==foodSearchRequestId)return;
