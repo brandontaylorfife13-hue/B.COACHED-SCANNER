@@ -1186,7 +1186,7 @@ onAuthStateChanged(auth,async user=>{
   // Firestore read does not hold up the rest of the dashboard.
   const tasks=[["Nutrition targets",()=>loadNutritionTargets(false)],["Training dashboard",()=>loadClientTrainingDashboard()]];
   if(coach){
-   tasks.push(["Coach client list",()=>loadClients()],["PED client options",()=>loadCoachPedClientOptions()],["Personal training programme",()=>ensurePersonalTrainingProgram()]);
+   tasks.push(["Coach client list",()=>loadClients()],["Personal training programme",()=>ensurePersonalTrainingProgram()]);
   }else{
    tasks.push(["PED records",()=>loadPedRecords(user.uid,"client")],["Notification preferences",()=>loadNotificationPreferences()],
     ["Weight tracker",()=>loadClientWeight()],["Daily habits",()=>loadDailyHabits()],["Cardio plan",()=>loadClientCardioPrescription()],
