@@ -964,7 +964,7 @@ import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, se
 import { getFirestore, doc, setDoc, updateDoc, deleteDoc, getDoc, addDoc, serverTimestamp, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 import { getMessaging, getToken, onMessage, isSupported } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-messaging.js";
-import { BrowserMultiFormatReader } from "https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/+esm";
+
 
 const firebaseConfig = {
  apiKey: "AIzaSyDYm9hfARUWgQO3bpIlMkJnbDzV7O1OOAo",
@@ -3798,6 +3798,7 @@ $("startBarcodeScan").addEventListener("click",async()=>{
  try{
   if(!navigator.mediaDevices?.getUserMedia)throw new Error("Camera access requires HTTPS and a supported browser.");
   $("barcodeScanner").classList.remove("hidden");$("barcodeStatus").textContent="Starting camera…";
+  const { BrowserMultiFormatReader } = await import("https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/+esm");
   barcodeReader=barcodeReader||new BrowserMultiFormatReader();
   barcodeControls=await barcodeReader.decodeFromVideoDevice(undefined,$("barcodeVideo"),(result,error,controls)=>{
    if(result){const code=result.getText();$("foodBarcode").value=code;$("barcodeStatus").textContent="Barcode scanned. Looking up product…";controls?.stop();$("barcodeScanner").classList.add("hidden");$("lookupBarcode").click();}
