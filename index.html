@@ -2522,7 +2522,37 @@ function printLatestWeeklyCoachReport(){
   return '<section><h2>'+escape(row.name)+'</h2>'+(row.error?'<p>Some records could not be loaded.</p>':'<table><tr><th>Check-ins</th><th>Weight change</th><th>Training</th><th>Nutrition days</th><th>Avg calories</th><th>Avg protein</th></tr><tr><td>'+row.checkCount+'</td><td>'+escape(weight)+'</td><td>'+row.sessionCount+'</td><td>'+row.diaryDays+'</td><td>'+(row.avgCalories===null?'—':Math.round(row.avgCalories)+' kcal')+'</td><td>'+(row.avgProtein===null?'—':Math.round(row.avgProtein)+' g')+'</td></tr></table>')+'<h3>Coach notes</h3><p class="notes">'+escape(row.coachNote||"No notes added.").replace(/\n/g,"<br>")+'</p></section>';
  }).join("");
  const popup=window.open("","_blank");if(!popup){$("weeklyCoachReportStatus").textContent="Your browser blocked the print window. Allow pop-ups for B.COACHED and try again.";return;}
- popup.document.write('<!doctype html><html><head><title>B.COACHED Weekly Coach Report</title><style>body{font:14px Arial,sans-serif;color:#172015;margin:28px}h1{font-size:24px}h2{font-size:18px;margin-bottom:8px}section{page-break-inside:avoid;border-bottom:1px solid #ccd2c4;padding:12px 0}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccd2c4;padding:8px;text-align:left}th{background:#edf0e8}.notes{white-space:normal;background:#f5f7f1;padding:10px;min-height:22px}@media print{button{display:none}}</style></head><body><h1>B.COACHED · Weekly Coach Report</h1><p>'+escape(start)+' to '+escape(end)+'</p>'+cards+'</body></html>');
+ popup.document.write('<!doctype html><html><head><title>B.COACHED Weekly Coach Report</title><style>body{font:14px Arial,sans-serif;color:#172015;margin:28px}h1{font-size:24px}h2{font-size:18px;margin-bottom:8px}section{page-break-inside:avoid;border-bottom:1px solid #ccd2c4;padding:12px 0}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccd2c4;padding:8px;text-align:left}th{background:#edf0e8}.notes{white-space:normal;background:#f5f7f1;padding:10px;min-height:22px}@media print{button{display:none}}
+/* B.COACHED premium interface polish — first pass */
+:root{--bc-lime:#b7ef00;--bc-lime-soft:rgba(183,239,0,.12);--bc-panel:#11160e;--bc-panel-raised:#171d13;--bc-border:#343d2c}
+body{background:radial-gradient(ellipse at 50% -18%,rgba(144,190,0,.09),transparent 42%),#080b07}
+main{max-width:1120px}
+#nav{position:sticky;top:0;z-index:80;display:flex;gap:7px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:9px;margin:0 0 15px;background:rgba(8,11,7,.91);border:1px solid rgba(130,150,99,.22);border-radius:16px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+#nav::-webkit-scrollbar{display:none}
+#nav button{flex:0 0 auto;min-height:40px;padding:9px 14px;border:1px solid transparent;border-radius:11px;background:transparent;color:#aeb5a5;font-size:12px;font-weight:750;letter-spacing:.15px;white-space:nowrap}
+#nav button.active{background:var(--bc-lime);border-color:var(--bc-lime);color:#101509;box-shadow:0 4px 18px rgba(183,239,0,.16)}
+.card{border-color:rgba(130,150,99,.28);background:linear-gradient(155deg,rgba(20,26,16,.98),rgba(11,15,9,.99));box-shadow:0 12px 34px rgba(0,0,0,.2)}
+.heading{letter-spacing:-.65px}
+.eyebrow{letter-spacing:1.5px}
+.section-title{display:flex;align-items:center;gap:9px;font-weight:850;letter-spacing:-.2px}
+.section-title:before{content:"";display:block;width:4px;height:17px;border-radius:8px;background:var(--bc-lime);box-shadow:0 0 12px rgba(183,239,0,.22)}
+.tile{border-color:var(--bc-border);background:linear-gradient(145deg,#171d13,#10140d);box-shadow:inset 0 1px 0 rgba(255,255,255,.025)}
+button:not(.secondary):not(.active){box-shadow:0 5px 16px rgba(183,239,0,.08)}
+button:disabled{opacity:.55;cursor:wait}
+input,select,textarea{border-color:#414b36}
+input:focus,select:focus,textarea:focus{border-color:var(--bc-lime)!important;box-shadow:0 0 0 3px rgba(183,239,0,.1)}
+#clientsView>.grid:first-of-type{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#clientsView>.grid:first-of-type .tile{position:relative;overflow:hidden;padding:16px;border-radius:15px;font-size:10px;font-weight:800;letter-spacing:.9px;color:#aeb8a1}
+#clientsView>.grid:first-of-type .tile strong{display:block;margin:8px 0 3px;color:#f7f9f2;font-size:30px;line-height:1;font-weight:850;letter-spacing:-1px}
+#clientsView>.grid:first-of-type .tile span{font-size:11px;letter-spacing:0;font-weight:500}
+#clientsView>.grid:first-of-type .tile:after{content:"";position:absolute;right:-20px;top:-24px;width:76px;height:76px;border:1px solid rgba(183,239,0,.12);border-radius:50%;box-shadow:0 0 0 12px rgba(183,239,0,.025),0 0 0 24px rgba(183,239,0,.018)}
+#clientsView>.section-title{margin-top:27px!important}
+#clientsView #coachActionList,#clientsView #coachReviewList,#clientsView #clientEngagementPulse{display:grid;gap:9px}
+#clientsView .tile strong{font-variant-numeric:tabular-nums}
+@media(min-width:720px){#nav{top:8px}#clientsView>.grid:first-of-type{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){main{padding:12px 12px 34px}#nav{margin-left:-2px;margin-right:-2px;padding:7px;gap:5px;border-radius:13px}#nav button{min-height:38px;padding:8px 11px;font-size:11px}#clientsView>.grid:first-of-type .tile{padding:14px}#clientsView>.grid:first-of-type .tile strong{font-size:27px}.card{box-shadow:0 8px 24px rgba(0,0,0,.16)}}
+
+</style></head><body><h1>B.COACHED · Weekly Coach Report</h1><p>'+escape(start)+' to '+escape(end)+'</p>'+cards+'</body></html>');
  popup.document.close();popup.focus();setTimeout(()=>popup.print(),400);
 }
 
