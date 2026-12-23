@@ -1184,10 +1184,11 @@ onAuthStateChanged(auth,async user=>{
   $("authCard").classList.add("hidden");$("app").classList.remove("hidden");
   // The app shell is now visible. Load independent dashboard panels together so one slow
   // Firestore read does not hold up the rest of the dashboard.
-  const tasks=[["Nutrition targets",()=>loadNutritionTargets(false)],["Training dashboard",()=>loadClientTrainingDashboard()]];
+  const tasks=[["Nutrition targets",()=>loadNutritionTargets(false)]];
   if(coach){
-   tasks.push(["Coach client list",()=>loadClients()],["Personal training programme",()=>ensurePersonalTrainingProgram()]);
+   tasks.push(["Coach client list",()=>loadClients()],["Personal training and dashboard",async()=>{await ensurePersonalTrainingProgram();await loadClientTrainingDashboard();}]);
   }else{
+   tasks.push(["Training dashboard",()=>loadClientTrainingDashboard()]);
    tasks.push(["PED records",()=>loadPedRecords(user.uid,"client")],["Notification preferences",()=>loadNotificationPreferences()],
     ["Weight tracker",()=>loadClientWeight()],["Daily habits",()=>loadDailyHabits()],["Cardio plan",()=>loadClientCardioPrescription()],
     ["Goal dashboard",()=>loadClientGoalDashboard()],["Daily priorities",()=>loadClientDailyPriorities()]);
