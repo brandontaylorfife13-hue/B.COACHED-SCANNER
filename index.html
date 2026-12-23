@@ -1011,6 +1011,7 @@ $("primaryBtn").onclick=async()=>{
  finally{$("primaryBtn").disabled=false;}
 };
 $("resetBtn").onclick=async()=>{const email=$("email").value.trim();if(!email){status("Enter your email address first.","bad");return;}try{await sendPasswordResetEmail(auth,email);status("Password reset email sent. Check your inbox.","good");}catch(e){status(friendly(e),"bad");}};
+window.__bcoachedAuthReady=true;
 $("logoutBtn").onclick=()=>signOut(auth);
 function friendly(e){const m=e?.message||"Something went wrong.";if(m.includes("auth/invalid-credential"))return"Email or password is incorrect.";if(m.includes("auth/email-already-in-use"))return"An account already exists with this email. Try logging in.";if(m.includes("auth/weak-password"))return"Choose a stronger password with at least 6 characters.";if(m.includes("auth/invalid-email"))return"Please enter a valid email address.";return m;}
 
@@ -5876,5 +5877,31 @@ document.querySelectorAll("#nav button").forEach(btn=>btn.addEventListener("clic
   if(btn.dataset.view==="messages"&&currentUser){if(currentRole==="coach"){$("clientMessagesPanel").classList.add("hidden");$("coachMessagesPanel").classList.remove("hidden");loadCoachMessagesInbox();}else{$("coachMessagesPanel").classList.add("hidden");$("clientMessagesPanel").classList.remove("hidden");renderMessageThread(currentUser.uid,"clientMessageHistory");}}
   if(btn.dataset.view==="updates"&&currentUser)loadUpdates();
 }));
+
+</script>
+<script>
+(function(){
+ const showFailure=function(message){
+  var status=document.getElementById("authStatus");
+  var button=document.getElementById("primaryBtn");
+  if(status){status.textContent=message;status.className="status bad";}
+  if(button){button.disabled=false;}
+ };
+ window.addEventListener("error",function(event){
+  if(!window.__bcoachedAuthReady){
+   showFailure("B.COACHED could not start its login service. Check your connection, then refresh the page. "+(event.message||""));
+  }
+ },true);
+ window.addEventListener("unhandledrejection",function(event){
+  if(!window.__bcoachedAuthReady){
+   showFailure("B.COACHED could not start its login service. Check your connection, then refresh the page.");
+  }
+ });
+ window.setTimeout(function(){
+  if(!window.__bcoachedAuthReady){
+   showFailure("The login service did not load. Please check your connection and refresh B.COACHED. If this continues, contact your coach.");
+  }
+ },4000);
+})();
 </script>
 </body></html>
