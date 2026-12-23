@@ -2970,12 +2970,12 @@ async function searchFoodDatabase(term){
  const isPrepared=name=>preparedPattern.test(String(name||""));
  const simpleScore=name=>{
   const n=String(name||"").toLowerCase();
-  const words=n.split(/\\s+/).filter(Boolean);
+  const words=n.split(/\s+/).filter(Boolean);
   let score=0;
   if(n===q)score+=1000;
   if(n.startsWith(q))score+=300;
   if(n.includes(q))score+=100;
-  if(words.every(w=>q.split(/\\s+/).some(t=>w.includes(t)||t.includes(w))))score+=60;
+  if(words.every(w=>q.split(/\s+/).some(t=>w.includes(t)||t.includes(w))))score+=60;
   if(isPrepared(n))score-=500;
   if(/plain|natural|raw|whole|fillet|breast|lean|rolled oats|basmati|jasmine/i.test(n))score+=20;
   return score;
@@ -2997,7 +2997,7 @@ async function searchFoodDatabase(term){
    "banana":["banana","bananas"],"egg":["egg","eggs"],"eggs":["eggs","egg"],
    "tuna":["tuna","tunny"],"prawns":["prawns","shrimp"],"shrimp":["shrimp","prawns"]
   };
-  const terms=q.split(/\\s+/).filter(Boolean),expanded=terms.map(t=>aliases[t]||[t]);
+  const terms=q.split(/\s+/).filter(Boolean),expanded=terms.map(t=>aliases[t]||[t]);
   foods.map(f=>{
    const name=String(f.name||"").toLowerCase();
    const hit=expanded.filter(group=>group.some(t=>name.includes(t))).length;
