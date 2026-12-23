@@ -131,16 +131,21 @@ footer{text-align:center;color:#69705f;font-size:10px;letter-spacing:2px;margin-
 .diary-food-row .actions button{padding:9px 10px;font-size:11px}
 #foodTargetSummary{padding:14px!important;min-height:0}
 #foodDate{margin-bottom:4px}
-.food-search-wrap{position:relative;width:100%;z-index:30}
-.food-search-wrap #foodName{width:100%;padding-right:42px}
-.food-search-results{position:absolute;left:0;right:0;top:calc(100% + 6px);max-height:min(48vh,360px);overflow-y:auto;overscroll-behavior:contain;background:#151a11;border:1px solid #68794d;border-radius:15px;box-shadow:0 16px 38px rgba(0,0,0,.6);z-index:1000;padding:6px}
+.food-search-wrap{position:relative;width:100%;z-index:30;isolation:isolate}
+.food-search-wrap #foodName{width:100%;padding-right:42px;-webkit-appearance:none;appearance:none}
+.food-search-wrap #foodName::-webkit-search-cancel-button{-webkit-appearance:none}
+.food-search-results{position:absolute;left:0;right:0;top:calc(100% + 6px);max-height:min(42vh,340px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#151a11;border:1px solid #829e22;border-radius:15px;box-shadow:0 16px 38px rgba(0,0,0,.72);z-index:10000;padding:7px}
 .food-search-results.hidden{display:none}
-.food-search-result{display:flex;flex-direction:column;align-items:flex-start;text-align:left;width:100%;border:0;border-bottom:1px solid #343b2c;border-radius:9px;background:transparent;color:var(--text);padding:12px 11px;min-height:0;gap:4px}
-.food-search-result:last-child{border-bottom:0}
+.food-search-result{display:flex;flex-direction:column;align-items:stretch;text-align:left;width:100%;border:0;border-bottom:1px solid #343b2c;border-radius:10px;background:#10140d;color:var(--white);padding:12px 11px;margin:0 0 5px;min-height:0;gap:6px;white-space:normal}
+.food-search-result:last-child{border-bottom:0;margin-bottom:0}
 .food-search-result:active{background:#27331a}
-.food-search-result-title{font-size:14px;font-weight:750;line-height:1.35;white-space:normal}
-.food-search-result small{font-size:11px;color:var(--muted);line-height:1.35}
-.food-search-result .food-search-result-macros{color:var(--lime);font-size:11px;font-weight:650}
+.food-search-result-title{font-size:14px;font-weight:800;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+.food-search-result-source{font-size:10px;color:var(--muted);line-height:1.35}
+.food-search-result-macros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%}
+.food-search-macro{display:flex;flex-direction:column;gap:3px;min-width:0;padding:7px 5px;border:1px solid #343b2c;border-radius:8px;background:#1b2115}
+.food-search-macro b{font-size:12px;line-height:1.2;color:var(--lime);white-space:nowrap}
+.food-search-macro small{font-size:8px;letter-spacing:.5px;color:var(--muted);line-height:1.2}
+@media(max-width:390px){.food-search-macro{padding:6px 3px}.food-search-macro b{font-size:11px}.food-search-macro small{font-size:7px}}
 
 #clientMealPlan .meal-plan-block{padding:13px;margin:10px 0}
 #clientMealPlan .meal-plan-block h3{margin:0 0 12px;font-size:18px}
@@ -802,7 +807,7 @@ body.client-mode .status{padding-top:2px}
     <section class="food-method-card food-search-card">
      <div class="food-method-title"><span class="food-method-icon">⌕</span><span><strong>Search food</strong><small>Find foods in your database</small></span></div>
      <label for="foodName">Find a food</label>
-     <div id="foodSearchWrap" class="food-search-wrap"><input id="foodName" autocomplete="off" autocapitalize="off" placeholder="Search chicken, oats, rice…"><div id="foodSearchResults" class="food-search-results hidden" role="listbox" aria-label="Food search results"></div><datalist id="foodSearchOptions" hidden></datalist></div>
+     <div id="foodSearchWrap" class="food-search-wrap"><input id="foodName" name="bcoached-food-search" type="search" inputmode="search" enterkeyhint="search" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" data-form-type="other" role="combobox" aria-autocomplete="list" aria-controls="foodSearchResults" aria-expanded="false" placeholder="Search chicken, oats, rice…"><div id="foodSearchResults" class="food-search-results hidden" role="listbox" aria-label="Food search results"></div><datalist id="foodSearchOptions" hidden></datalist></div>
      <p class="muted food-entry-help">Choose a result to fill the nutrition values. Nutrition is calculated for your portion size.</p>
     </section>
     <details class="food-method-card food-manual-card">
@@ -2948,17 +2953,20 @@ function addFoodOption(list,item,label){
  foodLookupCache.set(item.name.toLowerCase(),item);
 }
 let foodSearchRequestId=0;
-function hideFoodSearchResults(){const box=$("foodSearchResults");if(box)box.classList.add("hidden");}
+function hideFoodSearchResults(){const box=$("foodSearchResults"),input=$("foodName");if(box)box.classList.add("hidden");if(input)input.setAttribute("aria-expanded","false");}
 function showFoodSearchResults(){
  const list=$("foodSearchOptions"),box=$("foodSearchResults"),input=$("foodName");if(!list||!box||!input)return;
  box.replaceChildren();
  if(!list.options.length){hideFoodSearchResults();return;}
  Array.from(list.options).slice(0,60).forEach(opt=>{
   const item=foodLookupCache.get(opt.value.toLowerCase());if(!item)return;
-  const button=document.createElement("button");button.type="button";button.className="food-search-result";button.setAttribute("role","option");
+  const button=document.createElement("button");button.type="button";button.className="food-search-result";button.setAttribute("role","option");button.setAttribute("aria-label",item.name+"; "+Math.round(item.calories)+" kilocalories, protein "+Number(item.protein).toFixed(1)+" grams, carbs "+Number(item.carbs).toFixed(1)+" grams, fat "+Number(item.fats).toFixed(1)+" grams per 100 grams");
   const title=document.createElement("span");title.className="food-search-result-title";title.textContent=item.name;
-  const source=document.createElement("small");source.textContent=(item.source||"Food database")+" · per 100g";
-  const macros=document.createElement("small");macros.className="food-search-result-macros";macros.textContent=Math.round(item.calories)+" kcal · P "+Number(item.protein).toFixed(1)+"g · C "+Number(item.carbs).toFixed(1)+"g · F "+Number(item.fats).toFixed(1)+"g";
+  const source=document.createElement("small");source.className="food-search-result-source";source.textContent=(item.source||"Food database")+(item.brand?" · "+item.brand:"")+" · values per 100g";
+  const macros=document.createElement("span");macros.className="food-search-result-macros";
+  [["KCAL",Math.round(item.calories)],["PROTEIN",Number(item.protein).toFixed(1)+"g"],["CARBS",Number(item.carbs).toFixed(1)+"g"],["FAT",Number(item.fats).toFixed(1)+"g"]].forEach(([label,value])=>{
+   const cell=document.createElement("span");cell.className="food-search-macro";const strong=document.createElement("b");strong.textContent=value;const small=document.createElement("small");small.textContent=label;cell.append(strong,small);macros.append(cell);
+  });
   button.append(title,source,macros);
   button.addEventListener("mousedown",e=>e.preventDefault());
   button.addEventListener("click",()=>{
@@ -2967,7 +2975,7 @@ function showFoodSearchResults(){
   });
   box.append(button);
  });
- if(box.childElementCount)box.classList.remove("hidden");else hideFoodSearchResults();
+ if(box.childElementCount){box.classList.remove("hidden");input.setAttribute("aria-expanded","true");}else hideFoodSearchResults();
 }
 async function searchFoodDatabase(term){
  const list=$("foodSearchOptions");if(!list)return;
