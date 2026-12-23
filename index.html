@@ -374,19 +374,17 @@ body.client-mode .status{padding-top:2px}
    <div class="tile">BODY WEIGHT<strong id="overviewWeight">—</strong><span>Latest weigh-in</span></div>
   </div>
   <div id="coachOverviewPanel" class="hidden" style="margin-top:20px">
-   <section class="coach-command-hero"><div class="coach-command-kicker"><span class="coach-live-dot"></span> COACH COMMAND CENTRE</div><div class="coach-command-title">Your coaching, <span>under control.</span></div><p>Here’s what needs your attention today. Pick up where you left off and keep every client moving forward.</p><div class="coach-command-actions"><button type="button" id="commandAddClient">＋ ADD CLIENT</button><button type="button" class="secondary" id="commandOpenClients">CLIENT DIRECTORY <span>→</span></button><button type="button" class="secondary" id="commandOpenMessages">MESSAGES <span>→</span></button></div></section>
-   <div class="coach-command-section-head"><div><div class="eyebrow">LIVE OVERVIEW</div><div class="section-title">Your coaching at a glance</div></div><span class="coach-command-live-label">LIVE DATA</span></div>
-   <div class="coach-command-metrics">
-    <div class="tile coach-command-metric"><span>TOTAL CLIENTS</span><strong id="overviewClientCount">—</strong><small>Registered accounts</small></div>
-    <div class="tile coach-command-metric coach-metric-attention"><span>NEEDS ATTENTION</span><strong id="overviewActionCount">—</strong><small>Clients to follow up</small></div>
-    <div class="tile coach-command-metric"><span>CHECK-INS OVERDUE</span><strong id="overviewOverdueCount">—</strong><small>No check-in in 14 days</small></div>
-    <div class="tile coach-command-metric"><span>AWAITING REPLY</span><strong id="overviewMessageCount">—</strong><small>Client messages</small></div>
-    <div class="tile coach-command-metric"><span>CHECK-INS TO REVIEW</span><strong id="overviewCheckinReviewCount">—</strong><small>Submitted by clients</small></div>
+   <div class="section-title">Your coaching at a glance</div>
+   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(135px,1fr))">
+    <div class="tile">TOTAL CLIENTS<strong id="overviewClientCount">—</strong><span>Registered client accounts</span></div>
+    <div class="tile">NEEDS ATTENTION<strong id="overviewActionCount">—</strong><span>Clients with an action to take</span></div>
+    <div class="tile">CHECK-INS OVERDUE<strong id="overviewOverdueCount">—</strong><span>No check-in in 14 days</span></div>
+    <div class="tile">AWAITING REPLY<strong id="overviewMessageCount">—</strong><span>Latest message is from a client</span></div><div class="tile">CHECK-INS TO REVIEW<strong id="overviewCheckinReviewCount">—</strong><span>Submitted but not reviewed</span></div>
    </div>
-   <div class="coach-command-section-head coach-command-task-head"><div><div class="eyebrow">YOUR NEXT ACTIONS</div><div class="section-title">Priority action centre</div><p class="muted">The highest-priority client tasks are brought to the top. Open a task to jump straight into that client.</p></div><span class="coach-task-icon">↗</span></div>
+   <div class="section-title" style="margin-top:22px">Today's Coaching Tasks</div>
+   <p class="muted">A live, prioritised list of check-in reviews, client messages and overdue follow-ups. Open each task to take action.</p>
    <div id="overviewActionList" class="muted">Loading your client activity…</div>
    <div class="actions"><button id="overviewAllClients" class="secondary" type="button">VIEW ALL CLIENTS</button><button id="overviewAddClient" type="button">ADD A CLIENT</button></div>
-   <details class="coach-command-more"><summary>More coaching insights and reports <span>＋</span></summary><div class="coach-command-more-content">
    <div class="section-title" style="margin-top:24px">Nutrition compliance · last 7 days</div>
    <p class="muted">Based on food diary entries compared with each client's scheduled high- or low-day targets. Days without entries are shown as missing, not zero intake.</p>
    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px">
@@ -439,7 +437,6 @@ body.client-mode .status{padding-top:2px}
    <div class="actions"><button id="generateWeeklyCoachReport" type="button">GENERATE WEEKLY REPORT</button><button id="printWeeklyCoachReport" class="secondary" type="button">PRINT / SAVE AS PDF</button></div>
    <div id="weeklyCoachReportStatus" class="status" role="status"></div>
    <div id="weeklyCoachReport" style="margin-top:12px" class="muted">Choose a date range and generate your coach report.</div>
-    </div></details>
    <div class="section-title" style="margin-top:24px">Coaching workflow</div>
    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(135px,1fr))">
     <div class="tile"><strong style="font-size:16px;color:var(--white)">Review check-ins</strong><span>Open a client profile to review updates and leave feedback.</span></div>
@@ -531,7 +528,7 @@ body.client-mode .status{padding-top:2px}
  <div class="tile">NO RECENT LOGS<strong id="engagementQuiet">—</strong><span>No diary or workout activity</span></div>
 </div>
 <div id="clientEngagementPulse" class="muted" style="margin-top:12px">Loading recent client engagement…</div><div class="section-title" style="margin-top:20px">Invite a new client</div><p class="muted">Create an invitation for a client. They register with this exact email address and choose their own password.</p><label for="inviteName">Client name</label><input id="inviteName" placeholder="Client full name"><label for="inviteEmail">Client email</label><input id="inviteEmail" type="email" placeholder="client@example.com"><button id="inviteBtn" style="width:100%;margin-top:14px">CREATE CLIENT INVITATION</button><div id="inviteStatus" class="status" role="status"></div><div class="section-title" style="margin-top:20px">Registered clients</div><div id="clientList" class="muted" style="margin-top:14px">Loading clients…</div><div class="section-title" style="margin-top:20px">Pending invitations</div><div id="inviteList" class="muted">Loading invitations…</div></section>\n <section class="card hidden" id="clientProfileView">
-  <div class="client-profile-topbar"><button id="backToClients" class="secondary">← BACK TO CLIENTS</button><span class="client-profile-topbar-label">CLIENT WORKSPACE</span></div>
+  <button id="backToClients" class="secondary">← BACK TO CLIENTS</button>
   <div class="tile profile-quick-nav" style="margin-top:14px;min-height:0">
    <label for="profileQuickNav">JUMP TO CLIENT SECTION</label>
    <select id="profileQuickNav" class="training-select">
@@ -549,15 +546,14 @@ body.client-mode .status{padding-top:2px}
     <option value="profile-weekly-checkins">Weekly check-ins</option>
    </select>
   </div>
-  <section class="client-profile-hero">
-   <div class="client-profile-hero-kicker"><span class="coach-live-dot"></span> CLIENT PROFILE</div>
-   <div class="client-profile-name-row"><div class="heading" id="profileName" style="margin:0">Client</div><button type="button" id="editProfileClientName" class="secondary">EDIT NAME</button></div>
-   <div class="client-profile-status-row"><span class="pill" id="profileStatus">Active</span><span class="client-profile-email" id="profileEmail">—</span></div>
-   <div class="client-profile-meta">
-    <div><span>ACCOUNT TYPE</span><strong id="profileRole">Client</strong></div>
-    <div><span>CLIENT SINCE</span><strong id="profileJoined">—</strong></div>
-   </div>
-  </section>
+  <div class="eyebrow" style="margin-top:20px">CLIENT PROFILE</div>
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px"><div class="heading" id="profileName" style="margin:0">Client</div><button type="button" id="editProfileClientName" class="secondary" style="min-height:38px;padding:8px 12px;font-size:12px">EDIT CLIENT NAME</button></div>
+  <div class="pill" id="profileStatus">Active</div>
+  <div class="grid" style="margin-top:18px">
+   <div class="tile">EMAIL<strong id="profileEmail" style="font-size:15px;overflow-wrap:anywhere">—</strong><span>Account email</span></div>
+   <div class="tile">ACCOUNT<strong id="profileRole" style="font-size:15px">Client</strong><span>Account type</span></div>
+   <div class="tile">JOINED<strong id="profileJoined" style="font-size:15px">—</strong><span>Registration date</span></div>
+  </div>
   <section class="profile-snapshot card" id="profileSnapshot"><div class="profile-snapshot-head"><div><div class="eyebrow">COACH SNAPSHOT</div><div class="section-title" style="margin:5px 0">Client at a glance</div></div><span class="pill" id="snapshotUpdated">Loading…</span></div><div class="profile-snapshot-grid"><div class="snapshot-stat"><span>GOAL</span><strong id="snapshotGoal">—</strong><small id="snapshotGoalDate">No target date</small></div><div class="snapshot-stat"><span>LATEST WEIGHT</span><strong id="snapshotWeight">—</strong><small id="snapshotWeightDate">No weigh-ins</small></div><div class="snapshot-stat"><span>7-DAY TRAINING</span><strong id="snapshotTraining">—</strong><small>Sessions recorded</small></div><div class="snapshot-stat"><span>7-DAY FOOD LOGGING</span><strong id="snapshotNutrition">—</strong><small>Days with entries</small></div><div class="snapshot-stat"><span>LATEST CHECK-IN</span><strong id="snapshotCheckin">—</strong><small id="snapshotCheckinNote">No check-in yet</small></div><div class="snapshot-stat"><span>MILESTONES</span><strong id="snapshotMilestones">—</strong><small id="snapshotMilestoneNote">Not added yet</small></div></div><div class="snapshot-bottom"><div><span class="eyebrow">COACHING NOTES</span><p id="snapshotCoachNote" class="muted">No coaching note saved.</p></div><button type="button" class="secondary" id="snapshotOpenNotes">OPEN NOTES</button></div><div class="snapshot-actions"><button type="button" class="secondary" data-snapshot-jump="profile-progress-overview">PROGRESS</button><button type="button" class="secondary" data-snapshot-jump="profile-goal-tracking">GOALS</button><button type="button" class="secondary" data-snapshot-jump="profile-nutrition-targets">NUTRITION</button><button type="button" class="secondary" data-snapshot-jump="profile-training-program">TRAINING</button><button type="button" class="secondary" data-snapshot-jump="profile-weekly-checkins">CHECK-INS</button></div></section>
   <div class="section-title profile-anchor" id="profile-progress-overview" style="margin-top:24px">Progress overview</div><p class="muted">A live snapshot of this client's recorded weight, measurements, training and weekly check-ins.</p><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(135px,1fr))"><div class="tile">LATEST WEIGHT<strong id="coachProgressWeight">—</strong><span id="coachProgressWeightDate">No weigh-ins</span></div><div class="tile">CHANGE FROM START<strong id="coachProgressChange">—</strong><span>Based on recorded weights</span></div><div class="tile">TRAINING SESSIONS<strong id="coachProgressSessions">—</strong><span>Logged workouts</span></div><div class="tile">WEEKLY CHECK-INS<strong id="coachProgressCheckins">—</strong><span>Submitted check-ins</span></div></div><div class="tile" style="margin-top:12px;min-height:0"><strong>Latest measurements</strong><div id="coachProgressMeasurements" class="muted" style="margin-top:8px">Loading measurements…</div></div><div class="tile" style="margin-top:12px;min-height:0"><strong>Recent weigh-ins</strong><div id="coachProgressWeightHistory" class="muted" style="margin-top:8px">Loading weight history…</div></div><div class="section-title profile-anchor" id="profile-progress-trends" style="margin-top:20px">Progress trends</div><div class="tile" style="margin-top:10px;min-height:0"><strong>Weight trend</strong><div id="coachWeightTrendChart" style="margin-top:12px">Loading chart…</div></div><div class="tile" style="margin-top:12px;min-height:0"><strong>Body measurement trend</strong><label for="coachMeasurementMetric">Choose measurement</label><select id="coachMeasurementMetric" class="training-select"><option value="waist">Waist</option><option value="chest">Chest</option><option value="hips">Hips</option><option value="arm">Arm</option><option value="thigh">Thigh</option><option value="calf">Calf</option></select><div id="coachMeasurementTrendChart" style="margin-top:12px">Loading chart…</div></div><div class="section-title" style="margin-top:20px">Client progress timeline</div><p class="muted">A dated record of weigh-ins, measurements, check-ins and progress photos.</p><div id="coachProgressTimeline" class="muted">Building timeline…</div>
   <div class="tile" id="coachOnboardingSummary" style="margin-top:18px;min-height:0"><div class="eyebrow">CLIENT ONBOARDING</div><strong style="font-size:15px;color:var(--white);margin-top:8px">Getting started information</strong><div id="coachOnboardingSummaryText" class="muted" style="margin-top:8px">No onboarding profile submitted yet.</div></div>
@@ -968,7 +964,7 @@ import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, se
 import { getFirestore, doc, setDoc, updateDoc, deleteDoc, getDoc, addDoc, serverTimestamp, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 import { getMessaging, getToken, onMessage, isSupported } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-messaging.js";
-
+import { BrowserMultiFormatReader } from "https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/+esm";
 
 const firebaseConfig = {
  apiKey: "AIzaSyDYm9hfARUWgQO3bpIlMkJnbDzV7O1OOAo",
@@ -1011,7 +1007,6 @@ $("primaryBtn").onclick=async()=>{
  finally{$("primaryBtn").disabled=false;}
 };
 $("resetBtn").onclick=async()=>{const email=$("email").value.trim();if(!email){status("Enter your email address first.","bad");return;}try{await sendPasswordResetEmail(auth,email);status("Password reset email sent. Check your inbox.","good");}catch(e){status(friendly(e),"bad");}};
-window.__bcoachedAuthReady=true;
 $("logoutBtn").onclick=()=>signOut(auth);
 function friendly(e){const m=e?.message||"Something went wrong.";if(m.includes("auth/invalid-credential"))return"Email or password is incorrect.";if(m.includes("auth/email-already-in-use"))return"An account already exists with this email. Try logging in.";if(m.includes("auth/weak-password"))return"Choose a stronger password with at least 6 characters.";if(m.includes("auth/invalid-email"))return"Please enter a valid email address.";return m;}
 
@@ -1181,7 +1176,7 @@ onAuthStateChanged(auth,async user=>{
   $("clientNotificationGuide").classList.toggle("hidden",coach);
   const overviewIntro=document.querySelector("#overviewView > p.muted");
   if(overviewIntro)overviewIntro.textContent=coach
-   ?"Your coaching command centre: see what needs attention, review client activity and take your next action from one place."
+   ?"Manage your clients, build their nutrition plans and review their progress from the Clients area."
    :"Your coaching hub: check your targets, follow your plans and keep your progress up to date.";
   $("dailyHabits").classList.toggle("hidden",coach);
   $("clientWeightTracker").classList.toggle("hidden",coach);
@@ -2527,77 +2522,7 @@ function printLatestWeeklyCoachReport(){
   return '<section><h2>'+escape(row.name)+'</h2>'+(row.error?'<p>Some records could not be loaded.</p>':'<table><tr><th>Check-ins</th><th>Weight change</th><th>Training</th><th>Nutrition days</th><th>Avg calories</th><th>Avg protein</th></tr><tr><td>'+row.checkCount+'</td><td>'+escape(weight)+'</td><td>'+row.sessionCount+'</td><td>'+row.diaryDays+'</td><td>'+(row.avgCalories===null?'—':Math.round(row.avgCalories)+' kcal')+'</td><td>'+(row.avgProtein===null?'—':Math.round(row.avgProtein)+' g')+'</td></tr></table>')+'<h3>Coach notes</h3><p class="notes">'+escape(row.coachNote||"No notes added.").replace(/\n/g,"<br>")+'</p></section>';
  }).join("");
  const popup=window.open("","_blank");if(!popup){$("weeklyCoachReportStatus").textContent="Your browser blocked the print window. Allow pop-ups for B.COACHED and try again.";return;}
- popup.document.write('<!doctype html><html><head><title>B.COACHED Weekly Coach Report</title><style>body{font:14px Arial,sans-serif;color:#172015;margin:28px}h1{font-size:24px}h2{font-size:18px;margin-bottom:8px}section{page-break-inside:avoid;border-bottom:1px solid #ccd2c4;padding:12px 0}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccd2c4;padding:8px;text-align:left}th{background:#edf0e8}.notes{white-space:normal;background:#f5f7f1;padding:10px;min-height:22px}@media print{button{display:none}}
-/* B.COACHED premium interface polish — first pass */
-:root{--bc-lime:#b7ef00;--bc-lime-soft:rgba(183,239,0,.12);--bc-panel:#11160e;--bc-panel-raised:#171d13;--bc-border:#343d2c}
-body{background:radial-gradient(ellipse at 50% -18%,rgba(144,190,0,.09),transparent 42%),#080b07}
-main{max-width:1120px}
-#nav{position:sticky;top:0;z-index:80;display:flex;gap:7px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:9px;margin:0 0 15px;background:rgba(8,11,7,.91);border:1px solid rgba(130,150,99,.22);border-radius:16px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
-#nav::-webkit-scrollbar{display:none}
-#nav button{flex:0 0 auto;min-height:40px;padding:9px 14px;border:1px solid transparent;border-radius:11px;background:transparent;color:#aeb5a5;font-size:12px;font-weight:750;letter-spacing:.15px;white-space:nowrap}
-#nav button.active{background:var(--bc-lime);border-color:var(--bc-lime);color:#101509;box-shadow:0 4px 18px rgba(183,239,0,.16)}
-.card{border-color:rgba(130,150,99,.28);background:linear-gradient(155deg,rgba(20,26,16,.98),rgba(11,15,9,.99));box-shadow:0 12px 34px rgba(0,0,0,.2)}
-.heading{letter-spacing:-.65px}
-.eyebrow{letter-spacing:1.5px}
-.section-title{display:flex;align-items:center;gap:9px;font-weight:850;letter-spacing:-.2px}
-.section-title:before{content:"";display:block;width:4px;height:17px;border-radius:8px;background:var(--bc-lime);box-shadow:0 0 12px rgba(183,239,0,.22)}
-.tile{border-color:var(--bc-border);background:linear-gradient(145deg,#171d13,#10140d);box-shadow:inset 0 1px 0 rgba(255,255,255,.025)}
-button:not(.secondary):not(.active){box-shadow:0 5px 16px rgba(183,239,0,.08)}
-button:disabled{opacity:.55;cursor:wait}
-input,select,textarea{border-color:#414b36}
-input:focus,select:focus,textarea:focus{border-color:var(--bc-lime)!important;box-shadow:0 0 0 3px rgba(183,239,0,.1)}
-#clientsView>.grid:first-of-type{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-#clientsView>.grid:first-of-type .tile{position:relative;overflow:hidden;padding:16px;border-radius:15px;font-size:10px;font-weight:800;letter-spacing:.9px;color:#aeb8a1}
-#clientsView>.grid:first-of-type .tile strong{display:block;margin:8px 0 3px;color:#f7f9f2;font-size:30px;line-height:1;font-weight:850;letter-spacing:-1px}
-#clientsView>.grid:first-of-type .tile span{font-size:11px;letter-spacing:0;font-weight:500}
-#clientsView>.grid:first-of-type .tile:after{content:"";position:absolute;right:-20px;top:-24px;width:76px;height:76px;border:1px solid rgba(183,239,0,.12);border-radius:50%;box-shadow:0 0 0 12px rgba(183,239,0,.025),0 0 0 24px rgba(183,239,0,.018)}
-#clientsView>.section-title{margin-top:27px!important}
-#clientsView #coachActionList,#clientsView #coachReviewList,#clientsView #clientEngagementPulse{display:grid;gap:9px}
-#clientsView .tile strong{font-variant-numeric:tabular-nums}
-@media(min-width:720px){#nav{top:8px}#clientsView>.grid:first-of-type{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){main{padding:12px 12px 34px}#nav{margin-left:-2px;margin-right:-2px;padding:7px;gap:5px;border-radius:13px}#nav button{min-height:38px;padding:8px 11px;font-size:11px}#clientsView>.grid:first-of-type .tile{padding:14px}#clientsView>.grid:first-of-type .tile strong{font-size:27px}.card{box-shadow:0 8px 24px rgba(0,0,0,.16)}}
-
-
-.coach-command-hero{position:relative;overflow:hidden;padding:22px 19px;margin:0 0 22px;border:1px solid #465735;border-radius:19px;background:radial-gradient(ellipse at 100% 0%,rgba(183,239,0,.16),transparent 46%),linear-gradient(140deg,#1b2412,#10150d 72%);box-shadow:inset 0 1px 0 rgba(255,255,255,.035)}
-.coach-command-kicker{display:flex;align-items:center;gap:8px;color:#c4ed55;font-size:10px;font-weight:850;letter-spacing:1.5px}.coach-live-dot{width:7px;height:7px;border-radius:50%;background:var(--bc-lime);box-shadow:0 0 10px rgba(183,239,0,.8)}
-.coach-command-title{margin:13px 0 5px;font-size:clamp(25px,5vw,35px);font-weight:900;line-height:1.05;letter-spacing:-1.2px;color:#f6f8f1}.coach-command-title span{color:var(--bc-lime)}
-.coach-command-hero>p{max-width:540px;margin:9px 0 17px;color:#aeb8a3;font-size:13px;line-height:1.55}.coach-command-actions{display:flex;gap:8px;flex-wrap:wrap}.coach-command-actions button{min-height:40px;padding:10px 13px;font-size:10px;letter-spacing:.35px}.coach-command-actions button span{margin-left:8px;color:var(--bc-lime)}
-.coach-command-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 0 12px}.coach-command-section-head .section-title{margin:4px 0 0}.coach-command-live-label{padding:6px 9px;border:1px solid rgba(183,239,0,.28);border-radius:99px;color:#c7ee69;font-size:9px;font-weight:850;letter-spacing:.8px;white-space:nowrap}
-.coach-command-metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}.coach-command-metric{min-width:0;min-height:105px;padding:13px;border-radius:14px}.coach-command-metric>span{display:block;color:#aeb8a3;font-size:9px;font-weight:850;letter-spacing:.65px;line-height:1.35}.coach-command-metric>strong{display:block;margin:10px 0 5px;color:#f7f9f2;font-size:clamp(24px,3vw,31px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums}.coach-command-metric>small{display:block;color:#8e9a82;font-size:10px;line-height:1.3}
-.coach-metric-attention{border-color:rgba(183,239,0,.48);background:linear-gradient(145deg,#202b12,#11170d)}.coach-metric-attention>strong{color:var(--bc-lime)}
-.coach-command-task-head{align-items:flex-start;margin-top:26px}.coach-command-task-head p{margin:5px 0 0;font-size:12px;line-height:1.5}.coach-task-icon{display:grid;place-items:center;flex:0 0 34px;height:34px;border:1px solid #465735;border-radius:11px;color:var(--bc-lime);font-size:19px}
-#overviewActionList{display:grid;gap:9px}#overviewActionList>.tile{margin:0!important;padding:13px;border-radius:13px;background:linear-gradient(145deg,#171e13,#10140d)}#overviewActionList>.tile button{min-height:37px;font-size:10px}
-.coach-command-more{margin-top:23px;border:1px solid rgba(130,150,99,.25);border-radius:13px;background:rgba(12,16,10,.7)}.coach-command-more>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 15px;cursor:pointer;list-style:none;color:#d9dfd1;font-size:12px;font-weight:800}.coach-command-more>summary::-webkit-details-marker{display:none}.coach-command-more>summary span{color:var(--bc-lime);font-size:18px}.coach-command-more-content{padding:0 13px 15px}
-@media(max-width:760px){.coach-command-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.coach-command-metric:first-child{grid-column:span 2}.coach-command-metric{min-height:94px}}
-@media(max-width:390px){.coach-command-hero{padding:18px 15px}.coach-command-actions{display:grid;grid-template-columns:1fr 1fr}.coach-command-actions button:first-child{grid-column:span 2}.coach-command-metric{padding:11px}.coach-command-metric>span{font-size:8px}}
-
-
-/* Premium coach client workspace */
-#clientProfileView{padding:clamp(13px,2.6vw,25px)}
-.client-profile-topbar{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.client-profile-topbar button{min-height:39px;padding:9px 12px;font-size:10px}
-.client-profile-topbar-label{color:#8f9c80;font-size:9px;font-weight:850;letter-spacing:1.2px}
-#clientProfileView>.profile-quick-nav{position:sticky;top:7px;z-index:18;display:grid;grid-template-columns:minmax(110px,.65fr) minmax(0,1.35fr);align-items:center;gap:12px;margin-top:12px!important;padding:10px 13px;border:1px solid rgba(166,199,99,.3);border-radius:14px;background:rgba(15,20,11,.96);box-shadow:0 8px 24px rgba(0,0,0,.28);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-#clientProfileView>.profile-quick-nav label{margin:0;color:#b7c3a7;font-size:9px;font-weight:850;letter-spacing:.9px}
-#clientProfileView>.profile-quick-nav select{margin:0;min-width:0;min-height:39px}
-.client-profile-hero{position:relative;overflow:hidden;margin-top:15px;padding:20px;border:1px solid #435333;border-radius:18px;background:radial-gradient(ellipse at 100% 0%,rgba(183,239,0,.13),transparent 48%),linear-gradient(145deg,#1b2412,#10150d 72%);box-shadow:inset 0 1px 0 rgba(255,255,255,.035)}
-.client-profile-hero-kicker{display:flex;align-items:center;gap:8px;color:#c4ed55;font-size:9px;font-weight:850;letter-spacing:1.5px}
-.client-profile-name-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:13px}
-.client-profile-name-row .heading{min-width:0;overflow-wrap:anywhere;font-size:clamp(24px,5vw,34px);font-weight:900;letter-spacing:-.9px;line-height:1.08}
-.client-profile-name-row button{flex:0 0 auto;min-height:36px;padding:8px 11px;font-size:9px}
-.client-profile-status-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
-.client-profile-email{color:#aab59e;font-size:11px;overflow-wrap:anywhere}
-.client-profile-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:17px;padding-top:14px;border-top:1px solid rgba(155,177,122,.2)}
-.client-profile-meta>div{display:flex;flex-direction:column;gap:5px;min-width:0}
-.client-profile-meta span{color:#8f9b82;font-size:9px;font-weight:850;letter-spacing:.8px}
-.client-profile-meta strong{color:#f1f4eb;font-size:13px;overflow-wrap:anywhere}
-#clientProfileView .profile-snapshot{margin-top:15px;border-radius:17px}
-#clientProfileView .profile-anchor{scroll-margin-top:105px}
-#clientProfileView>.section-title.profile-anchor{display:flex;align-items:center;gap:9px;margin-top:28px!important}
-#clientProfileView>.section-title.profile-anchor:before{content:"";display:block;width:4px;height:17px;border-radius:8px;background:var(--lime);box-shadow:0 0 10px #b7ef0030}
-@media(max-width:560px){#clientProfileView>.profile-quick-nav{grid-template-columns:1fr;gap:5px;padding:9px 11px;top:4px}#clientProfileView>.profile-quick-nav label{font-size:8px}.client-profile-hero{padding:16px}.client-profile-name-row{align-items:flex-start}.client-profile-name-row .heading{font-size:25px}.client-profile-meta strong{font-size:12px}.client-profile-email{font-size:10px}}
-
-</style></head><body><h1>B.COACHED · Weekly Coach Report</h1><p>'+escape(start)+' to '+escape(end)+'</p>'+cards+'</body></html>');
+ popup.document.write('<!doctype html><html><head><title>B.COACHED Weekly Coach Report</title><style>body{font:14px Arial,sans-serif;color:#172015;margin:28px}h1{font-size:24px}h2{font-size:18px;margin-bottom:8px}section{page-break-inside:avoid;border-bottom:1px solid #ccd2c4;padding:12px 0}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccd2c4;padding:8px;text-align:left}th{background:#edf0e8}.notes{white-space:normal;background:#f5f7f1;padding:10px;min-height:22px}@media print{button{display:none}}</style></head><body><h1>B.COACHED · Weekly Coach Report</h1><p>'+escape(start)+' to '+escape(end)+'</p>'+cards+'</body></html>');
  popup.document.close();popup.focus();setTimeout(()=>popup.print(),400);
 }
 
@@ -2677,9 +2602,6 @@ async function loadInvitations(){
   });
  }catch(e){list.textContent="Unable to load invitations.";}
 }
-$("commandAddClient")?.addEventListener("click",()=>$("overviewAddClient")?.click());
-$("commandOpenClients")?.addEventListener("click",()=>$("overviewAllClients")?.click());
-$("commandOpenMessages")?.addEventListener("click",()=>document.querySelector("#nav button[data-view=messages]")?.click());
 $("overviewAllClients")?.addEventListener("click",()=>document.querySelector('#nav button[data-view="clients"]')?.click());
 $("overviewAddClient")?.addEventListener("click",()=>{document.querySelector('#nav button[data-view="clients"]')?.click();setTimeout(()=>$("inviteName")?.focus(),100);});
 $("inviteBtn").addEventListener("click",async()=>{
@@ -3133,34 +3055,6 @@ async function searchFoodDatabase(term){
    add(item,retailer.name+" · "+name+(brand?" — "+brand:""),isPrepared(name)?3:1,simpleScore(name));
   });
  };
- // Branded sports nutrition: query Open Food Facts by brand as well as the supermarket catalogue.
- // Values are taken from each product record per 100g; missing/incomplete nutrition is excluded.
- const supplementBrands=[
-  {name:"Myprotein",tags:["myprotein"]},
-  {name:"Per4m",tags:["per4m","per4m-nutrition"]},
-  {name:"Trained By JP",tags:["trained-by-jp","tbjp"]}
- ];
- const fetchSupplementBrand=async brand=>{
-  const requests=brand.tags.map(async tag=>{
-   const url="https://world.openfoodfacts.org/cgi/search.pl?search_terms="+encodeURIComponent(q)+
-    "&search_simple=1&action=process&json=1&page_size=35&sort_by=unique_scans_n"+
-    "&fields=product_name,product_name_en,brands,nutriments,ingredients_text,categories_tags&brands_tags="+encodeURIComponent(tag);
-   const res=await fetch(url);if(!res.ok)throw new Error(brand.name+" product search unavailable");
-   const data=await res.json();
-   (data.products||[]).forEach(p=>{
-    const name=(p.product_name||p.product_name_en||"").trim(),productBrand=String(p.brands||brand.name);
-    const n=p.nutriments||{};
-    const kcal=n["energy-kcal_100g"]??(n["energy_100g"]?Math.round(n["energy_100g"]/4.184):null);
-    const protein=n.proteins_100g,carbs=n.carbohydrates_100g,fat=n.fat_100g;
-    if(!name||![kcal,protein,carbs,fat].every(v=>v!==undefined&&v!==null&&Number.isFinite(Number(v))))return;
-    const item={name,calories:Number(kcal),protein:Number(protein),carbs:Number(carbs),fats:Number(fat),brand:productBrand,source:brand.name};
-    add(item,brand.name+" · "+name+(productBrand?" — "+productBrand:""),1,simpleScore(name)+100);
-   });
-  });
-  await Promise.allSettled(requests);
- };
- const supplementResults=await Promise.allSettled(supplementBrands.map(fetchSupplementBrand));
- supplementResults.forEach((r,i)=>{if(r.status==="rejected")console.warn(supplementBrands[i].name+" supplement search:",r.reason);});
  const retailerResults=await Promise.allSettled(supermarkets.map(fetchRetailer));
  retailerResults.forEach((r,i)=>{if(r.status==="rejected")console.warn(supermarkets[i].name+" food search:",r.reason);});
  if(requestId!==foodSearchRequestId)return;
@@ -3904,7 +3798,6 @@ $("startBarcodeScan").addEventListener("click",async()=>{
  try{
   if(!navigator.mediaDevices?.getUserMedia)throw new Error("Camera access requires HTTPS and a supported browser.");
   $("barcodeScanner").classList.remove("hidden");$("barcodeStatus").textContent="Starting camera…";
-  const { BrowserMultiFormatReader } = await import("https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/+esm");
   barcodeReader=barcodeReader||new BrowserMultiFormatReader();
   barcodeControls=await barcodeReader.decodeFromVideoDevice(undefined,$("barcodeVideo"),(result,error,controls)=>{
    if(result){const code=result.getText();$("foodBarcode").value=code;$("barcodeStatus").textContent="Barcode scanned. Looking up product…";controls?.stop();$("barcodeScanner").classList.add("hidden");$("lookupBarcode").click();}
@@ -5878,51 +5771,5 @@ document.querySelectorAll("#nav button").forEach(btn=>btn.addEventListener("clic
   if(btn.dataset.view==="messages"&&currentUser){if(currentRole==="coach"){$("clientMessagesPanel").classList.add("hidden");$("coachMessagesPanel").classList.remove("hidden");loadCoachMessagesInbox();}else{$("coachMessagesPanel").classList.add("hidden");$("clientMessagesPanel").classList.remove("hidden");renderMessageThread(currentUser.uid,"clientMessageHistory");}}
   if(btn.dataset.view==="updates"&&currentUser)loadUpdates();
 }));
-
-</script>
-<script>
-(function(){
- const showFailure=function(message){
-  var status=document.getElementById("authStatus");
-  var button=document.getElementById("primaryBtn");
-  if(status){status.textContent=message;status.className="status bad";}
-  if(button){button.disabled=false;}
- };
- window.addEventListener("error",function(event){
-  if(!window.__bcoachedAuthReady){
-   showFailure("B.COACHED could not start its login service. Check your connection, then refresh the page. "+(event.message||""));
-  }
- },true);
- window.addEventListener("unhandledrejection",function(event){
-  if(!window.__bcoachedAuthReady){
-   showFailure("B.COACHED could not start its login service. Check your connection, then refresh the page.");
-  }
- });
- 
- window.setTimeout(async function(){
-  if(window.__bcoachedAuthReady)return;
-  var status=document.getElementById("authStatus");
-  if(status)status.textContent="Login startup failed. Checking required services…";
-  var checks=[
-   ["Firebase App","https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js"],
-   ["Firebase Authentication","https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js"],
-   ["Firebase Firestore","https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js"],
-   ["Firebase Messaging","https://www.gstatic.com/firebasejs/10.12.5/firebase-messaging.js"]
-  ];
-  var results=await Promise.all(checks.map(async function(item){
-   try{await import(item[1]);return item[0]+": OK";}
-   catch(error){return item[0]+": "+(error&&error.message?error.message:String(error));}
-  }));
-  if(status&&!window.__bcoachedAuthReady){
-   status.textContent="Login could not start. "+results.join(" | ");
-   status.className="status bad";
-  }
- },6500);
-window.setTimeout(function(){
-  if(!window.__bcoachedAuthReady){
-   showFailure("The login service did not load. Please check your connection and refresh B.COACHED. If this continues, contact your coach.");
-  }
- },4000);
-})();
 </script>
 </body></html>
