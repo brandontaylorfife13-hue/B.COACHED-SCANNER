@@ -5898,7 +5898,27 @@ document.querySelectorAll("#nav button").forEach(btn=>btn.addEventListener("clic
    showFailure("B.COACHED could not start its login service. Check your connection, then refresh the page.");
   }
  });
- window.setTimeout(function(){
+ 
+ window.setTimeout(async function(){
+  if(window.__bcoachedAuthReady)return;
+  var status=document.getElementById("authStatus");
+  if(status)status.textContent="Login startup failed. Checking required services…";
+  var checks=[
+   ["Firebase App","https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js"],
+   ["Firebase Authentication","https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js"],
+   ["Firebase Firestore","https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js"],
+   ["Firebase Messaging","https://www.gstatic.com/firebasejs/10.12.5/firebase-messaging.js"]
+  ];
+  var results=await Promise.all(checks.map(async function(item){
+   try{await import(item[1]);return item[0]+": OK";}
+   catch(error){return item[0]+": "+(error&&error.message?error.message:String(error));}
+  }));
+  if(status&&!window.__bcoachedAuthReady){
+   status.textContent="Login could not start. "+results.join(" | ");
+   status.className="status bad";
+  }
+ },6500);
+window.setTimeout(function(){
   if(!window.__bcoachedAuthReady){
    showFailure("The login service did not load. Please check your connection and refresh B.COACHED. If this continues, contact your coach.");
   }
