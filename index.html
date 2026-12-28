@@ -5319,7 +5319,7 @@ async function saveClientWeight(){
  const date=$("clientWeightDate").value||localDateString();
  const raw=$("clientWeightValue").value.trim().replace(",",".");
  const value=Number(raw);
- if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)||!raw||!Number.isFinite(value)||value<=0||value>500){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!raw||!Number.isFinite(value)||value<=0||value>500){
   $("clientWeightStatus").textContent="Enter a valid date and weight in kg (for example, 82.4).";return;
  }
  $("saveClientWeight").disabled=true;$("clientWeightStatus").textContent="Saving weigh-in…";
