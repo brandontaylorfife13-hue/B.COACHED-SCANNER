@@ -5324,24 +5324,28 @@ async function saveClientWeight(){
  try{
   const weightRef=doc(db,"users",currentUser.uid,"weights",date);
   const existing=await getDoc(weightRef);
-  if(existing.exists()){
-   $("clientWeightStatus").textContent="A weigh-in is already saved for this date. Your existing entry has been kept safe. Choose another date if you need to add a new weigh-in.";
-   return;
-  }
+  const now=serverTimestamp();
+  // One weigh-in per date: update that date's value if it already exists,
+  // while preserving its original createdAt and any other stored fields.
   await setDoc(weightRef,{
-   date,weightKg:value,createdAt:serverTimestamp(),recordedBy:currentUser.uid
-  });
+   date,weightKg:value,updatedAt:now,recordedBy:currentUser.uid,
+   ...(existing.exists()?{}:{createdAt:now})
+  },{merge:true});
   await setDoc(doc(db,"users",currentUser.uid,"profile","details"),{
    currentWeightKg:value,updatedAt:serverTimestamp(),updatedBy:currentUser.uid
   },{merge:true});
   $("clientWeightValue").value="";
-  $("clientWeightStatus").textContent="Weight saved successfully.";
   await loadClientWeight();
+  $("clientWeightStatus").textContent=existing.exists()?"Weigh-in updated for this date.":"Weight saved successfully.";
  }catch(e){$("clientWeightStatus").textContent="Could not save weight: "+(e?.message||"Please try again.");}
  finally{$("saveClientWeight").disabled=false;}
 }
 $("saveClientWeight").addEventListener("click",saveClientWeight);
 $("clientWeightValue").addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();saveClientWeight();}});
+// Save when the client finishes entering a value, without interrupting typing.
+$("clientWeightValue").addEventListener("blur",()=>{
+ if($("clientWeightValue").value.trim())saveClientWeight();
+});
 
 async function setupPushNotifications(){
  const host=$("pushNotificationStatus"),button=$("enablePushNotifications");
