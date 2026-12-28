@@ -5313,6 +5313,8 @@ function renderClientWeight(entries){
  });
 }
 async function saveClientWeight(){
+ // Blur and click can both fire on mobile Safari. Allow only one save at a time.
+ if($("saveClientWeight").disabled)return;
  if(!currentUser){$("clientWeightStatus").textContent="Please log in again before saving your weigh-in.";return;}
  const date=$("clientWeightDate").value||localDateString();
  const raw=$("clientWeightValue").value.trim().replace(",",".");
