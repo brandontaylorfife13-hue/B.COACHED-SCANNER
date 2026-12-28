@@ -5343,7 +5343,8 @@ async function saveClientWeight(){
 $("saveClientWeight").addEventListener("click",saveClientWeight);
 $("clientWeightValue").addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();saveClientWeight();}});
 // Save when the client finishes entering a value, without interrupting typing.
-$("clientWeightValue").addEventListener("blur",()=>{
+$("clientWeightValue").addEventListener("blur",event=>{
+ if(event.relatedTarget?.id==="saveClientWeight")return;
  if($("clientWeightValue").value.trim())saveClientWeight();
 });
 
