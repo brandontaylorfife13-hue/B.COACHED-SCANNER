@@ -487,9 +487,9 @@ body.client-mode .status{padding-top:2px}
   <div id="clientWeightTracker" class="hidden" style="margin-top:26px">
    <div class="section-title">Your weight tracker</div>
    <p class="muted">Record your weigh-in here. Your coach can see your entries and follow your progress.</p>
-   <label for="clientWeightDate">Weigh-in date</label><input id="clientWeightDate" type="date">
-   <label for="clientWeightValue">Weight (kg)</label><input id="clientWeightValue" type="number" min="0.1" step="0.1" placeholder="e.g. 82.4">
-   <button id="saveClientWeight" style="width:100%;margin-top:14px">SAVE WEIGHT</button>
+   <label for="clientWeightDate">Weigh-in date</label><input id="clientWeightDate" type="date" required>
+   <label for="clientWeightValue">Weight (kg)</label><input id="clientWeightValue" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 82.4" aria-describedby="clientWeightStatus">
+   <button id="saveClientWeight" type="button" style="width:100%;margin-top:14px">SAVE WEIGHT</button>
    <div id="clientWeightStatus" class="status" role="status"></div>
    <div class="grid" style="margin-top:12px">
     <div class="tile">LATEST WEIGHT<strong id="clientLatestWeight">—</strong><span id="clientLatestWeightDate">No weigh-ins yet</span></div>
@@ -5285,51 +5285,64 @@ async function loadClientWeight(){
  $("clientWeightStatus").textContent="Loading weigh-ins…";
  try{
   const result=await getDocs(collection(db,"users",currentUser.uid,"weights"));
-  const entries=result.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.date.localeCompare(b.date));
+  const entries=result.docs.map(d=>({id:d.id,...d.data(),date:d.data().date||d.id,weightKg:Number(d.data().weightKg??d.data().weight)}))
+   .filter(x=>x.date&&Number.isFinite(x.weightKg)&&x.weightKg>0)
+   .sort((a,b)=>a.date.localeCompare(b.date));
   renderClientWeight(entries);
-  const loggedToday=entries.some(x=>(x.date||x.id)===localDateString());
+  const loggedToday=entries.some(x=>x.date===localDateString());
   $("clientWeightReminder").classList.toggle("hidden",loggedToday||window.clientReminderPreferences?.weight===false||currentRole==="coach");
   $("clientWeightStatus").textContent="";
+  if(!$("clientWeightDate").value)$("clientWeightDate").value=localDateString();
  }catch(e){$("clientWeightStatus").textContent="Could not load weight history: "+e.message;}
 }
 function renderClientWeight(entries){
  const latest=entries[entries.length-1];
- $("clientLatestWeight").textContent=latest?Number(latest.weightKg).toFixed(1)+" kg":"—";
+ $("clientLatestWeight").textContent=latest?latest.weightKg.toFixed(1)+" kg":"—";
  $("clientLatestWeightDate").textContent=latest?new Date(latest.date+"T12:00:00").toLocaleDateString():"No weigh-ins yet";
  const recent=entries.slice(-7);
- const average=recent.length?recent.reduce((sum,item)=>sum+Number(item.weightKg),0)/recent.length:null;
+ const average=recent.length?recent.reduce((sum,item)=>sum+item.weightKg,0)/recent.length:null;
  $("clientAverageWeight").textContent=average===null?"—":average.toFixed(2)+" kg";
- $("overviewWeight").textContent=latest?Number(latest.weightKg).toFixed(1)+" kg":"—";
+ $("overviewWeight").textContent=latest?latest.weightKg.toFixed(1)+" kg":"—";
  const host=$("clientWeightHistory");host.replaceChildren();
  if(!entries.length){host.textContent="No weigh-ins recorded yet.";return;}
  entries.slice().reverse().slice(0,14).forEach(entry=>{
   const row=document.createElement("div");row.className="tile";row.style.margin="8px 0";row.style.minHeight="0";row.style.display="flex";row.style.justifyContent="space-between";row.style.alignItems="center";
   const date=document.createElement("span");date.textContent=new Date(entry.date+"T12:00:00").toLocaleDateString();
-  const value=document.createElement("strong");value.style.fontSize="17px";value.textContent=Number(entry.weightKg).toFixed(1)+" kg";
+  const value=document.createElement("strong");value.style.fontSize="17px";value.textContent=entry.weightKg.toFixed(1)+" kg";
   row.append(date,value);host.append(row);
  });
 }
-$("saveClientWeight").addEventListener("click",async()=>{
- if(!currentUser)return;
- const date=$("clientWeightDate").value;
- const value=$("clientWeightValue").value.trim();
- if(!date||!value||!Number.isFinite(Number(value))||Number(value)<=0){
-  $("clientWeightStatus").textContent="Enter a valid date and weight greater than zero.";return;
+async function saveClientWeight(){
+ if(!currentUser){$("clientWeightStatus").textContent="Please log in again before saving your weigh-in.";return;}
+ const date=$("clientWeightDate").value||localDateString();
+ const raw=$("clientWeightValue").value.trim().replace(",",".");
+ const value=Number(raw);
+ if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)||!raw||!Number.isFinite(value)||value<=0||value>500){
+  $("clientWeightStatus").textContent="Enter a valid date and weight in kg (for example, 82.4).";return;
  }
  $("saveClientWeight").disabled=true;$("clientWeightStatus").textContent="Saving weigh-in…";
  try{
-  await setDoc(doc(db,"users",currentUser.uid,"weights",date),{
-   date,weightKg:Number(value),createdAt:serverTimestamp(),recordedBy:currentUser.uid
+  const weightRef=doc(db,"users",currentUser.uid,"weights",date);
+  const existing=await getDoc(weightRef);
+  if(existing.exists()){
+   $("clientWeightStatus").textContent="A weigh-in is already saved for this date. Your existing entry has been kept safe. Choose another date if you need to add a new weigh-in.";
+   return;
+  }
+  await setDoc(weightRef,{
+   date,weightKg:value,createdAt:serverTimestamp(),recordedBy:currentUser.uid
   });
   await setDoc(doc(db,"users",currentUser.uid,"profile","details"),{
-   currentWeightKg:Number(value),updatedAt:serverTimestamp(),updatedBy:currentUser.uid
+   currentWeightKg:value,updatedAt:serverTimestamp(),updatedBy:currentUser.uid
   },{merge:true});
   $("clientWeightValue").value="";
   $("clientWeightStatus").textContent="Weight saved successfully.";
   await loadClientWeight();
- }catch(e){$("clientWeightStatus").textContent="Could not save weight: "+e.message;}
+ }catch(e){$("clientWeightStatus").textContent="Could not save weight: "+(e?.message||"Please try again.");}
  finally{$("saveClientWeight").disabled=false;}
-});
+}
+$("saveClientWeight").addEventListener("click",saveClientWeight);
+$("clientWeightValue").addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();saveClientWeight();}});
+
 async function setupPushNotifications(){
  const host=$("pushNotificationStatus"),button=$("enablePushNotifications");
  if(!currentUser){host.textContent="Please log in first.";return;}
