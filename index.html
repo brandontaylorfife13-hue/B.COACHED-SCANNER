@@ -651,7 +651,7 @@ body.client-mode .status{padding-top:2px}
   <div class="section-title" style="margin-top:26px">Plan Change History</div><p class="muted">A dated audit trail of nutrition target, meal plan and training programme changes, including what changed and why.</p><div id="clientPlanChangeHistory" class="muted">Loading plan change history…</div>
   <div class="section-title" style="margin-top:24px">Workout reviews</div><p class="muted">Review completed sessions, check the client's logged sets and leave coaching feedback.</p><div id="coachWorkoutReviews" class="muted">Loading workout history…</div>
   <div class="section-title" style="margin-top:26px">Progress photo comparison</div><p class="muted">Review the client's private progress photos and compare two dates side by side.</p><div id="coachProgressPhotoStatus" class="muted">Loading progress photos…</div><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-top:12px"><div><label for="coachPhotoCompareA">Earlier photo</label><select id="coachPhotoCompareA" class="training-select"><option value="">Choose photo</option></select></div><div><label for="coachPhotoCompareB">Later photo</label><select id="coachPhotoCompareB" class="training-select"><option value="">Choose photo</option></select></div></div><button id="compareCoachPhotos" class="secondary" style="width:100%;margin-top:10px">COMPARE PHOTOS</button><div id="coachPhotoComparison" style="margin-top:12px"></div><div class="section-title" style="margin-top:18px">All progress photos</div><div id="coachProgressPhotoGallery" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))"></div>
-  <div class="section-title" style="margin-top:24px">Client meal choices</div><p class="muted">Review the options selected by this client for a chosen date.</p>
+  <div class="section-title" style="margin-top:22px">Lift videos · form checks</div><p class="muted">Private exercise videos uploaded by this client.</p><div id="coachLiftVideoStatus" class="muted">Loading lift videos…</div><div id="coachLiftVideoGallery" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:10px"></div><div class="section-title" style="margin-top:24px">Client meal choices</div><p class="muted">Review the options selected by this client for a chosen date.</p>
   <label for="coachPlanReviewDate">Review date</label><input id="coachPlanReviewDate" type="date">
   <div id="coachMealPlanReview" class="muted">Select a date to review client choices.</div>
   <div class="section-title profile-anchor" id="profile-weight-tracking" style="margin-top:26px">Daily weight tracking</div>
@@ -2682,7 +2682,7 @@ async function showClientProfile(client){
    $("detailDob").value=d.dateOfBirth||"";$("detailHeight").value=d.heightCm??"";$("detailStartWeight").value=d.startingWeightKg??"";$("detailCurrentWeight").value=d.currentWeightKg??"";$("detailGoalWeight").value=d.goalWeightKg??"";$("detailStepGoal").value=d.dailyStepGoal??"";$("detailGoal").value=d.primaryGoal||"";$("detailTrainingDays").value=d.trainingDaysPerWeek??"";$("detailTrainingExperience").value=d.trainingExperience||"";$("detailActivity").value=d.dailyActivity||"";$("detailFoodPreferences").value=d.foodPreferences||"";$("detailDietaryRequirements").value=d.dietaryRequirements||"";$("detailGoalDate").value=d.goalTargetDate||"";$("detailGoalStatus").value=d.goalStatus||"On track";$("detailMilestone").value=d.nextMilestone||"";$("detailMilestoneDate").value=d.milestoneTargetDate||"";$("detailNotes").value=d.coachingNotes||"";
   }
   $("clientDetailsStatus").textContent="";
-  const loaders=[loadWeightHistory,loadClientGoalMilestones,loadClientProfileSnapshot,()=>loadNutritionTargets(true),loadCoachClientNutritionAnalytics,loadCoachDailyLogs,loadCoachCardioPlan,()=>renderMessageThread(clientUid,"coachMessageHistory"),loadCoachCheckins,loadCoachProgressOverview,loadCoachMealPlan,loadCoachTrainingProgram,loadCoachWorkoutReviews,loadCoachClientTrainingAnalytics,loadClientPlanChangeHistory,loadCoachProgressPhotos,()=>loadPedRecords(clientUid,"coach")];
+  const loaders=[loadWeightHistory,loadClientGoalMilestones,loadClientProfileSnapshot,()=>loadNutritionTargets(true),loadCoachClientNutritionAnalytics,loadCoachDailyLogs,loadCoachCardioPlan,()=>renderMessageThread(clientUid,"coachMessageHistory"),loadCoachCheckins,loadCoachProgressOverview,loadCoachMealPlan,loadCoachTrainingProgram,loadCoachWorkoutReviews,loadCoachClientTrainingAnalytics,loadClientPlanChangeHistory,loadCoachProgressPhotos,loadCoachLiftVideos,()=>loadPedRecords(clientUid,"coach")];
   for(const load of loaders){
    if(profileToken!==clientProfileLoadToken||selectedClient?.uid!==clientUid)return;
    await load();
@@ -4149,6 +4149,18 @@ function renderCoachTrainingProgram(){
  });
 }
 let coachProgressPhotoRows=[];
+async function loadCoachLiftVideos(){
+ const host=$("coachLiftVideoGallery"),status=$("coachLiftVideoStatus");if(!selectedClient?.uid||!host||!status)return;host.replaceChildren();status.textContent="Loading lift videos…";
+ try{const snap=await getDocs(collection(db,"users",selectedClient.uid,"liftVideos"));const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+ if(!rows.length){status.textContent="This client has not uploaded any lift videos yet.";return;}
+ for(const row of rows){const card=document.createElement("div");card.className="tile";card.style.minHeight="0";card.style.padding="10px";const heading=document.createElement("strong");heading.textContent=row.exercise||"Lift video";const date=document.createElement("div");date.className="muted";date.style.margin="4px 0 8px";date.textContent=row.date||"Date unknown";card.append(heading,date);
+ if(row.note){const note=document.createElement("p");note.className="muted";note.textContent=row.note;card.append(note);}
+ try{const token=await currentUser.getIdToken();const response=await fetch(PHOTO_WORKER_URL+"/lift-video?key="+encodeURIComponent(row.storagePath),{headers:{Authorization:"Bearer "+token}});if(!response.ok){const data=await response.json().catch(()=>({}));throw new Error(data.error||"Video unavailable");}
+ const video=document.createElement("video");video.controls=true;video.playsInline=true;video.preload="metadata";video.style.cssText="width:100%;max-height:360px;border-radius:10px;background:#000";video.src=URL.createObjectURL(await response.blob());card.append(video);
+ }catch(error){const failed=document.createElement("div");failed.className="muted";failed.textContent="Video unavailable: "+error.message;card.append(failed);}host.append(card);}
+ status.textContent=rows.length+" lift video(s) available.";
+ }catch(e){status.textContent="Could not load lift videos: "+e.message;}
+}
 async function loadCoachProgressPhotos(){
  const host=$("coachProgressPhotoGallery"),statusEl=$("coachProgressPhotoStatus");
  if(!selectedClient?.uid)return;
@@ -4842,6 +4854,15 @@ async function openExerciseDemonstration(exerciseName){
  }catch(error){status.textContent=error.message||"The demonstration could not be loaded.";status.style.color="var(--red)";}
 }
 
+function exerciseKeywordTokens(name){
+ const stop=new Set(["with","using","machine","the","and","for","single","double","seated","standing"]);
+ return String(name||"").toLowerCase().replace(/\b(db|dumbbells?)\b/g,"dumbbell").replace(/\b(bb|barbells?)\b/g,"barbell").replace(/\b(cable)\b/g,"cable").replace(/[^a-z0-9]+/g," ").trim().split(/\s+/).filter(x=>x.length>2&&!stop.has(x));
+}
+function exerciseNamesMatch(a,b){
+ const A=new Set(exerciseKeywordTokens(a)),B=new Set(exerciseKeywordTokens(b));if(!A.size||!B.size)return false;
+ const common=[...A].filter(x=>B.has(x)).length;
+ return common>=1&&(common/Math.min(A.size,B.size)>=0.5);
+}
 function renderClientWorkoutLogger(){
  const host=$("clientWorkoutLogger");host.replaceChildren();
  const index=$("trainingWorkoutSelect").value;if(index==="")return;
@@ -4869,7 +4890,31 @@ function renderClientWorkoutLogger(){
   const note=document.createElement("div");note.className="muted";note.textContent=(e.muscleGroup||"")+" · Log your own feeler and working sets";
   const remove=document.createElement("button");remove.type="button";remove.className="secondary";remove.style.marginTop="7px";remove.textContent="REMOVE FROM THIS SESSION";
   remove.onclick=()=>{activeClientWorkoutExercises.splice(ei,1);renderClientWorkoutLogger();queueTrainingAutosave();};
-  card.append(title,note,remove);
+  card.append(title,note);
+  const liftToggle=document.createElement("button");liftToggle.type="button";liftToggle.className="secondary";liftToggle.textContent="＋ UPLOAD FORM VIDEO";liftToggle.style.cssText="margin:6px 0 8px;padding:7px 10px;font-size:11px";
+  const liftPanel=document.createElement("div");liftPanel.className="hidden";liftPanel.style.cssText="padding:10px;margin:4px 0 10px;border:1px solid var(--line);border-radius:9px;background:#0c1009";
+  const liftFile=document.createElement("input");liftFile.type="file";liftFile.accept="video/mp4,video/quicktime,video/webm";liftFile.setAttribute("aria-label","Choose exercise video");
+  const liftNote=document.createElement("textarea");liftNote.rows=2;liftNote.maxLength=500;liftNote.placeholder="Optional note for your coach";liftNote.style.marginTop="7px";
+  const liftDate=document.createElement("input");liftDate.type="date";liftDate.value=localDateString();liftDate.style.marginTop="7px";
+  const liftSend=document.createElement("button");liftSend.type="button";liftSend.className="secondary";liftSend.textContent="SEND VIDEO";liftSend.style.cssText="width:100%;margin-top:8px";
+  const liftStatus=document.createElement("div");liftStatus.className="muted";liftStatus.style.marginTop="6px";
+  liftPanel.append(liftFile,liftDate,liftNote,liftSend,liftStatus);
+  liftToggle.onclick=()=>{liftPanel.classList.toggle("hidden");liftToggle.textContent=liftPanel.classList.contains("hidden")?"＋ UPLOAD FORM VIDEO":"− CLOSE VIDEO UPLOAD";};
+  liftSend.onclick=async()=>{
+   const file=liftFile.files[0],date=liftDate.value||localDateString();
+   if(!file){liftStatus.textContent="Choose a video first.";return;}
+   if(!["video/mp4","video/quicktime","video/webm"].includes(file.type)){liftStatus.textContent="Use an MP4, MOV or WebM video.";return;}
+   if(file.size>100*1024*1024){liftStatus.textContent="Video must be 100 MB or smaller.";return;}
+   liftSend.disabled=true;liftStatus.textContent="Uploading…";
+   try{const token=await currentUser.getIdToken();const response=await fetch(PHOTO_WORKER_URL+"/lift-video-upload",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":file.type,"X-Lift-Date":date,"X-Lift-Exercise":e.name,"X-Lift-Name":file.name},body:file});
+    if(!response.ok){const data=await response.json().catch(()=>({}));throw new Error(data.error||("Upload failed ("+response.status+")"));}
+    const data=await response.json();if(!data.success||!data.key)throw new Error("Storage did not confirm the upload.");
+    await setDoc(doc(collection(db,"users",currentUser.uid,"liftVideos")),{date,exercise:e.name,exerciseKeywords:exerciseKeywordTokens(e.name),note:liftNote.value.trim(),storagePath:data.key,fileName:file.name,size:file.size,uploadedAt:serverTimestamp()});
+    liftFile.value="";liftNote.value="";liftStatus.textContent="Video sent to your coach.";
+    await loadClientTrainingDashboard();
+   }catch(error){liftStatus.textContent="Upload failed: "+error.message;}finally{liftSend.disabled=false;}
+  };
+  card.append(liftToggle,liftPanel,remove);
   if(e.instructions){const coaching=document.createElement("div");coaching.className="muted";coaching.style.cssText="margin:10px 0;padding:10px 12px;border-left:3px solid #c6ff00;border-radius:6px;background:rgba(198,255,0,.07);white-space:pre-wrap";const coachingTitle=document.createElement("strong");coachingTitle.textContent="COACHING CUES";coachingTitle.style.cssText="display:block;margin-bottom:5px;color:var(--white);font-size:12px";const coachingText=document.createElement("span");coachingText.textContent=e.instructions;coaching.append(coachingTitle,coachingText);card.append(coaching);}
   const selectedDate=$("trainingWorkoutDate").value;
   const previous=clientTrainingLogs.filter(log=>(!selectedDate||!log.date||log.date<selectedDate)).slice().reverse().flatMap(log=>(log.exercises||[]).filter(x=>x.name===e.name).map(x=>({date:log.date,sets:x.sets||[]})))[0];
