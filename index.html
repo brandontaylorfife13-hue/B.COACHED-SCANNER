@@ -881,15 +881,7 @@ body.client-mode .status{padding-top:2px}
 <label for="progressPhotoType">Photo position</label><select id="progressPhotoType" class="training-select"><option value="Front">Front</option><option value="Side">Side</option><option value="Back">Back</option><option value="Other">Other</option></select>
 <label for="progressPhotoFile">Choose photo (up to 50 MB)</label><input id="progressPhotoFile" type="file" accept="image/*">
 <button id="uploadProgressPhoto" style="width:100%;margin-top:14px">UPLOAD PROGRESS PHOTO</button><div id="progressPhotoStatus" class="status" role="status"></div>
-<div class="section-title" style="margin-top:22px">Compare your progress photos</div><p class="muted">Choose two photos to overlay them. Drag the handle directly across the photo to reveal your progress.</p><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px"><div><label for="clientPhotoCompareA">Earlier photo</label><select id="clientPhotoCompareA" class="training-select"><option value="">Choose photo</option></select></div><div><label for="clientPhotoCompareB">Later photo</label><select id="clientPhotoCompareB" class="training-select"><option value="">Choose photo</option></select></div></div><button id="compareClientPhotos" class="secondary" style="width:100%;margin-top:10px">COMPARE PHOTOS</button><div id="clientPhotoComparison" style="margin-top:12px"></div><details class="food-method-card" style="margin-top:18px">
- <summary style="cursor:pointer;color:var(--lime);font-weight:700">＋ Upload a lift video <span class="muted" style="font-weight:400"> · optional form check</span></summary>
- <div style="padding-top:12px"><p class="muted">Send your coach a short clip to review your technique. Videos are private to your coaching account.</p>
- <label for="liftVideoExercise">Exercise</label><input id="liftVideoExercise" type="text" maxlength="80" placeholder="e.g. Squat">
- <label for="liftVideoDate">Date recorded</label><input id="liftVideoDate" type="date">
- <label for="liftVideoNote">Note (optional)</label><textarea id="liftVideoNote" rows="2" maxlength="500" placeholder="What would you like feedback on?"></textarea>
- <label for="liftVideoFile">Choose or record video (MP4, MOV or WebM · up to 100 MB)</label><input id="liftVideoFile" type="file" accept="video/mp4,video/quicktime,video/webm">
- <button id="uploadLiftVideo" class="secondary" type="button" style="width:100%;margin-top:10px">UPLOAD LIFT VIDEO</button><div id="liftVideoStatus" class="status" role="status"></div><div id="clientLiftVideoHistory" class="muted" style="margin-top:10px"></div></div></details>
-<div class="section-title" style="margin-top:22px">Your photo history</div><div id="progressPhotoHistory" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(145px,1fr))"></div>
+<div class="section-title" style="margin-top:22px">Compare your progress photos</div><p class="muted">Choose two photos to overlay them. Drag the handle directly across the photo to reveal your progress.</p><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px"><div><label for="clientPhotoCompareA">Earlier photo</label><select id="clientPhotoCompareA" class="training-select"><option value="">Choose photo</option></select></div><div><label for="clientPhotoCompareB">Later photo</label><select id="clientPhotoCompareB" class="training-select"><option value="">Choose photo</option></select></div></div><button id="compareClientPhotos" class="secondary" style="width:100%;margin-top:10px">COMPARE PHOTOS</button><div id="clientPhotoComparison" style="margin-top:12px"></div><div class="section-title" style="margin-top:22px">Your photo history</div><div id="progressPhotoHistory" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(145px,1fr))"></div>
 </section>
  <section class="card hidden" id="checkinsView"><div class="eyebrow">COACHING</div><div class="heading">Sunday weekly check-in</div><p class="muted">Complete this every Sunday so your coach can review your progress and plan the week ahead.</p><label for="checkinWeek">Week ending (Sunday)</label><input id="checkinWeek" type="date"><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><div><label for="checkinAverageWeight">Average weight (kg)</label><input id="checkinAverageWeight" type="number" min="0" step="0.1" placeholder="Optional"></div><div><label for="checkinAdherence">Nutrition adherence</label><select id="checkinAdherence" class="training-select"><option value="">Choose…</option><option>0–25%</option><option>26–50%</option><option>51–75%</option><option>76–90%</option><option>91–100%</option></select></div><div><label for="checkinTraining">Training sessions completed</label><input id="checkinTraining" type="number" min="0" max="14" step="1" placeholder="e.g. 4"></div></div><label for="checkinWins">What went well this week?</label><textarea id="checkinWins" rows="3" style="width:100%;padding:12px;border:1px solid #4b5540;border-radius:11px;background:#090c07;color:var(--white);font:inherit"></textarea><label for="checkinChallenges">What did you struggle with?</label><textarea id="checkinChallenges" rows="3" style="width:100%;padding:12px;border:1px solid #4b5540;border-radius:11px;background:#090c07;color:var(--white);font:inherit"></textarea><label for="checkinSupport">What would you like help with?</label><textarea id="checkinSupport" rows="3" style="width:100%;padding:12px;border:1px solid #4b5540;border-radius:11px;background:#090c07;color:var(--white);font:inherit"></textarea><button id="saveWeeklyCheckin" style="width:100%;margin-top:14px">SUBMIT WEEKLY CHECK-IN</button><div id="checkinStatus" class="status" role="status"></div><div class="section-title" style="margin-top:24px">Previous check-ins</div><div id="clientCheckinHistory" class="muted">No check-ins submitted yet.</div></section>
  <section class="card hidden" id="messagesView"><div class="eyebrow">DIRECT COACHING</div><div class="heading">Messages</div><div id="clientMessagesPanel"><p class="muted">Send a message to your coach. Replies will appear in this conversation.</p><div id="clientMessageHistory" class="muted">Loading messages…</div><label for="clientMessageInput">Your message</label><textarea id="clientMessageInput" rows="3" style="width:100%;padding:12px;border:1px solid #4b5540;border-radius:11px;background:#090c07;color:var(--white);font:inherit" placeholder="Write a message…"></textarea><button id="sendClientMessage" style="width:100%;margin-top:10px">SEND MESSAGE</button><div id="clientMessageStatus" class="status" role="status"></div></div><div id="coachMessagesPanel" class="hidden"><p class="muted">Choose a client conversation below. You can read and reply without opening their full profile.</p><div id="coachMessagesInbox" class="muted">Loading client conversations…</div><div class="section-title" style="margin-top:20px" id="coachInboxSelectedName">Select a conversation</div><div id="coachInboxThread" class="muted">Choose a client to view messages.</div><label for="coachInboxReply">Reply to client</label><textarea id="coachInboxReply" rows="3" style="width:100%;padding:12px;border:1px solid #4b5540;border-radius:11px;background:#090c07;color:var(--white);font:inherit" placeholder="Write your reply…"></textarea><button id="sendCoachInboxReply" style="width:100%;margin-top:10px">SEND REPLY</button><div id="coachInboxStatus" class="status" role="status"></div></div></section>
@@ -4862,6 +4854,15 @@ async function openExerciseDemonstration(exerciseName){
  }catch(error){status.textContent=error.message||"The demonstration could not be loaded.";status.style.color="var(--red)";}
 }
 
+function exerciseKeywordTokens(name){
+ const stop=new Set(["with","using","machine","the","and","for","single","double","seated","standing"]);
+ return String(name||"").toLowerCase().replace(/\b(db|dumbbells?)\b/g,"dumbbell").replace(/\b(bb|barbells?)\b/g,"barbell").replace(/\b(cable)\b/g,"cable").replace(/[^a-z0-9]+/g," ").trim().split(/\s+/).filter(x=>x.length>2&&!stop.has(x));
+}
+function exerciseNamesMatch(a,b){
+ const A=new Set(exerciseKeywordTokens(a)),B=new Set(exerciseKeywordTokens(b));if(!A.size||!B.size)return false;
+ const common=[...A].filter(x=>B.has(x)).length;
+ return common>=1&&(common/Math.min(A.size,B.size)>=0.5);
+}
 function renderClientWorkoutLogger(){
  const host=$("clientWorkoutLogger");host.replaceChildren();
  const index=$("trainingWorkoutSelect").value;if(index==="")return;
@@ -4889,7 +4890,31 @@ function renderClientWorkoutLogger(){
   const note=document.createElement("div");note.className="muted";note.textContent=(e.muscleGroup||"")+" · Log your own feeler and working sets";
   const remove=document.createElement("button");remove.type="button";remove.className="secondary";remove.style.marginTop="7px";remove.textContent="REMOVE FROM THIS SESSION";
   remove.onclick=()=>{activeClientWorkoutExercises.splice(ei,1);renderClientWorkoutLogger();queueTrainingAutosave();};
-  card.append(title,note,remove);
+  card.append(title,note);
+  const liftToggle=document.createElement("button");liftToggle.type="button";liftToggle.className="secondary";liftToggle.textContent="＋ UPLOAD FORM VIDEO";liftToggle.style.cssText="margin:6px 0 8px;padding:7px 10px;font-size:11px";
+  const liftPanel=document.createElement("div");liftPanel.className="hidden";liftPanel.style.cssText="padding:10px;margin:4px 0 10px;border:1px solid var(--line);border-radius:9px;background:#0c1009";
+  const liftFile=document.createElement("input");liftFile.type="file";liftFile.accept="video/mp4,video/quicktime,video/webm";liftFile.setAttribute("aria-label","Choose exercise video");
+  const liftNote=document.createElement("textarea");liftNote.rows=2;liftNote.maxLength=500;liftNote.placeholder="Optional note for your coach";liftNote.style.marginTop="7px";
+  const liftDate=document.createElement("input");liftDate.type="date";liftDate.value=localDateString();liftDate.style.marginTop="7px";
+  const liftSend=document.createElement("button");liftSend.type="button";liftSend.className="secondary";liftSend.textContent="SEND VIDEO";liftSend.style.cssText="width:100%;margin-top:8px";
+  const liftStatus=document.createElement("div");liftStatus.className="muted";liftStatus.style.marginTop="6px";
+  liftPanel.append(liftFile,liftDate,liftNote,liftSend,liftStatus);
+  liftToggle.onclick=()=>{liftPanel.classList.toggle("hidden");liftToggle.textContent=liftPanel.classList.contains("hidden")?"＋ UPLOAD FORM VIDEO":"− CLOSE VIDEO UPLOAD";};
+  liftSend.onclick=async()=>{
+   const file=liftFile.files[0],date=liftDate.value||localDateString();
+   if(!file){liftStatus.textContent="Choose a video first.";return;}
+   if(!["video/mp4","video/quicktime","video/webm"].includes(file.type)){liftStatus.textContent="Use an MP4, MOV or WebM video.";return;}
+   if(file.size>100*1024*1024){liftStatus.textContent="Video must be 100 MB or smaller.";return;}
+   liftSend.disabled=true;liftStatus.textContent="Uploading…";
+   try{const token=await currentUser.getIdToken();const response=await fetch(PHOTO_WORKER_URL+"/lift-video-upload",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":file.type,"X-Lift-Date":date,"X-Lift-Exercise":e.name,"X-Lift-Name":file.name},body:file});
+    if(!response.ok){const data=await response.json().catch(()=>({}));throw new Error(data.error||("Upload failed ("+response.status+")"));}
+    const data=await response.json();if(!data.success||!data.key)throw new Error("Storage did not confirm the upload.");
+    await setDoc(doc(collection(db,"users",currentUser.uid,"liftVideos")),{date,exercise:e.name,exerciseKeywords:exerciseKeywordTokens(e.name),note:liftNote.value.trim(),storagePath:data.key,fileName:file.name,size:file.size,uploadedAt:serverTimestamp()});
+    liftFile.value="";liftNote.value="";liftStatus.textContent="Video sent to your coach.";
+    await loadClientTrainingDashboard();
+   }catch(error){liftStatus.textContent="Upload failed: "+error.message;}finally{liftSend.disabled=false;}
+  };
+  card.append(liftToggle,liftPanel,remove);
   if(e.instructions){const coaching=document.createElement("div");coaching.className="muted";coaching.style.cssText="margin:10px 0;padding:10px 12px;border-left:3px solid #c6ff00;border-radius:6px;background:rgba(198,255,0,.07);white-space:pre-wrap";const coachingTitle=document.createElement("strong");coachingTitle.textContent="COACHING CUES";coachingTitle.style.cssText="display:block;margin-bottom:5px;color:var(--white);font-size:12px";const coachingText=document.createElement("span");coachingText.textContent=e.instructions;coaching.append(coachingTitle,coachingText);card.append(coaching);}
   const selectedDate=$("trainingWorkoutDate").value;
   const previous=clientTrainingLogs.filter(log=>(!selectedDate||!log.date||log.date<selectedDate)).slice().reverse().flatMap(log=>(log.exercises||[]).filter(x=>x.name===e.name).map(x=>({date:log.date,sets:x.sets||[]})))[0];
@@ -5572,26 +5597,6 @@ async function loadProgressPhotos(){
   }
  }catch(e){host.textContent="Could not load progress photos: "+e.message;}
 }
-async function loadClientLiftVideos(){
- if(!currentUser||currentRole==="coach")return;const host=$("clientLiftVideoHistory");if(!host)return;host.replaceChildren();
- try{const snap=await getDocs(collection(db,"users",currentUser.uid,"liftVideos"));const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
- if(!rows.length){host.textContent="No lift videos uploaded yet.";return;}rows.slice(0,5).forEach(row=>{const line=document.createElement("div");line.className="muted";line.style.padding="6px 0";line.textContent=(row.exercise||"Lift")+" · "+(row.date||"Date unknown")+" · Uploaded";host.append(line);});
- }catch(e){host.textContent="Could not load lift video history: "+e.message;}
-}
-$("liftVideoDate").value=localDateString();
-$("uploadLiftVideo").addEventListener("click",async()=>{
- if(!currentUser||currentRole==="coach")return;const file=$("liftVideoFile").files[0],exercise=$("liftVideoExercise").value.trim(),date=$("liftVideoDate").value||localDateString(),note=$("liftVideoNote").value.trim(),status=$("liftVideoStatus"),button=$("uploadLiftVideo");
- if(!file||!exercise||!date){status.textContent="Add the exercise, date and a video first.";return;}
- if(!["video/mp4","video/quicktime","video/webm"].includes(file.type)){status.textContent="Please choose an MP4, MOV or WebM video.";return;}
- if(file.size>100*1024*1024){status.textContent="Please choose a video 100 MB or smaller.";return;}
- button.disabled=true;status.textContent="Uploading video…";
- try{const token=await currentUser.getIdToken();const response=await fetch(PHOTO_WORKER_URL+"/lift-video-upload",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":file.type,"X-Lift-Date":date,"X-Lift-Exercise":exercise,"X-Lift-Name":file.name},body:file});
- if(!response.ok){const data=await response.json().catch(()=>({}));throw new Error(data.error||("Upload failed ("+response.status+")"));}
- const data=await response.json();if(!data.success||!data.key)throw new Error("Video storage did not confirm the upload.");
- await setDoc(doc(collection(db,"users",currentUser.uid,"liftVideos")),{date,exercise,note,storagePath:data.key,fileName:file.name,size:file.size,uploadedAt:serverTimestamp()});
- $("liftVideoFile").value="";$("liftVideoNote").value="";status.textContent="Lift video uploaded. Your coach can now review it.";await loadClientLiftVideos();
- }catch(e){console.error("Lift video upload failed",e);status.textContent="Upload failed: "+(e.message||"Please try again.");}finally{button.disabled=false;}
-});
 $("compareClientPhotos").addEventListener("click",()=>{
  const a=clientProgressPhotoRows.find(x=>x.id===$("clientPhotoCompareA").value),b=clientProgressPhotoRows.find(x=>x.id===$("clientPhotoCompareB").value),host=$("clientPhotoComparison");host.replaceChildren();
  if(!a||!b){host.textContent="Choose two photos to compare.";return;}
@@ -5827,7 +5832,7 @@ document.querySelectorAll("#nav button").forEach(btn=>btn.addEventListener("clic
  if(btn.dataset.view==="foodDiary"&&currentUser){$("foodDate").value=$("foodDate").value||localDateString();loadFoodDiary();}
  if(btn.dataset.view==="overview"&&currentUser&&currentRole!=="coach")loadClientFourWeekReview();
  if(btn.dataset.view==="training"&&currentUser&&currentRole!=="coach")loadClientTrainingDashboard();
-  if(btn.dataset.view==="progress"&&currentUser&&currentRole!=="coach"){$("measurementDate").value=$("measurementDate").value||localDateString();$("progressPhotoDate").value=$("progressPhotoDate").value||localDateString();loadClientProgressDashboard();loadBodyMeasurements();loadProgressPhotos();loadClientLiftVideos();}
+  if(btn.dataset.view==="progress"&&currentUser&&currentRole!=="coach"){$("measurementDate").value=$("measurementDate").value||localDateString();$("progressPhotoDate").value=$("progressPhotoDate").value||localDateString();loadClientProgressDashboard();loadBodyMeasurements();loadProgressPhotos();}
   if(btn.dataset.view==="checkins"&&currentUser&&currentRole!=="coach"){$("checkinWeek").value=localSundayString();loadClientCheckins();}
   if(btn.dataset.view==="messages"&&currentUser){if(currentRole==="coach"){$("clientMessagesPanel").classList.add("hidden");$("coachMessagesPanel").classList.remove("hidden");loadCoachMessagesInbox();}else{$("coachMessagesPanel").classList.add("hidden");$("clientMessagesPanel").classList.remove("hidden");renderMessageThread(currentUser.uid,"clientMessageHistory");}}
   if(btn.dataset.view==="updates"&&currentUser)loadUpdates();
