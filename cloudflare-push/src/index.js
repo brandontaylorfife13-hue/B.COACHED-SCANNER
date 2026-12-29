@@ -15,7 +15,7 @@ function response(data, status = 200, origin = ALLOWED_ORIGIN) {
       "content-type": "application/json; charset=utf-8",
       "access-control-allow-origin": origin,
       "access-control-allow-methods": "GET, POST, OPTIONS",
-      "access-control-allow-headers": "authorization, content-type, x-photo-date, x-photo-position, x-photo-name, x-lift-date, x-lift-exercise, x-lift-name",
+      "access-control-allow-headers": "authorization, content-type, x-photo-date, x-photo-position, x-photo-name, x-lift-date, x-lift-exercise, x-lift-name, x-lift-date, x-lift-exercise, x-lift-name",
       "vary": "Origin",
       "cache-control": "no-store"
     }
@@ -439,7 +439,7 @@ export default {
         headers: {
           "access-control-allow-origin": ALLOWED_ORIGIN,
           "access-control-allow-methods": "GET, POST, OPTIONS",
-          "access-control-allow-headers": "authorization, content-type, x-photo-date, x-photo-position, x-photo-name",
+          "access-control-allow-headers": "authorization, content-type, x-photo-date, x-photo-position, x-photo-name, x-lift-date, x-lift-exercise, x-lift-name",
           "access-control-max-age": "86400",
           "vary": "Origin"
         }
