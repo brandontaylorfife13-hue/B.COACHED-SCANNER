@@ -5827,7 +5827,7 @@ document.querySelectorAll("#nav button").forEach(btn=>btn.addEventListener("clic
  if(btn.dataset.view==="foodDiary"&&currentUser){$("foodDate").value=$("foodDate").value||localDateString();loadFoodDiary();}
  if(btn.dataset.view==="overview"&&currentUser&&currentRole!=="coach")loadClientFourWeekReview();
  if(btn.dataset.view==="training"&&currentUser&&currentRole!=="coach")loadClientTrainingDashboard();
-  if(btn.dataset.view==="progress"&&currentUser&&currentRole!=="coach"){$("measurementDate").value=$("measurementDate").value||localDateString();$("progressPhotoDate").value=$("progressPhotoDate").value||localDateString();loadClientProgressDashboard();loadBodyMeasurements();loadProgressPhotos();}
+  if(btn.dataset.view==="progress"&&currentUser&&currentRole!=="coach"){$("measurementDate").value=$("measurementDate").value||localDateString();$("progressPhotoDate").value=$("progressPhotoDate").value||localDateString();loadClientProgressDashboard();loadBodyMeasurements();loadProgressPhotos();loadClientLiftVideos();}
   if(btn.dataset.view==="checkins"&&currentUser&&currentRole!=="coach"){$("checkinWeek").value=localSundayString();loadClientCheckins();}
   if(btn.dataset.view==="messages"&&currentUser){if(currentRole==="coach"){$("clientMessagesPanel").classList.add("hidden");$("coachMessagesPanel").classList.remove("hidden");loadCoachMessagesInbox();}else{$("coachMessagesPanel").classList.add("hidden");$("clientMessagesPanel").classList.remove("hidden");renderMessageThread(currentUser.uid,"clientMessageHistory");}}
   if(btn.dataset.view==="updates"&&currentUser)loadUpdates();
