@@ -497,6 +497,29 @@ export default {
       }
     }
 
+    if (url.pathname === "/lift-video-upload" && request.method === "POST") {
+      try {
+        if (!env.PHOTO_BUCKET) return response({ error: "Private media storage is not connected." }, 503);
+        const authorization = request.headers.get("Authorization") || "";
+        if (!authorization.startsWith("Bearer ")) return response({ error: "Sign in is required." }, 401);
+        const idToken = authorization.slice(7), uid = await verifyFirebaseUser(idToken);
+        const userResponse = await fetch(FIRESTORE_BASE + "/users/" + encodeURIComponent(uid), { headers: { authorization: "Bearer " + idToken } });
+        if (!userResponse.ok) return response({ error: "Could not verify your B.COACHED account." }, 403);
+        const userData = await userResponse.json();
+        if (userData.fields?.role?.stringValue !== "client") return response({ error: "Only client accounts can upload lift videos." }, 403);
+        const contentType = request.headers.get("Content-Type") || "", size = Number(request.headers.get("Content-Length") || 0);
+        if (!["video/mp4", "video/quicktime", "video/webm"].includes(contentType)) return response({ error: "Please upload an MP4, MOV or WebM video." }, 415);
+        if (size > 100 * 1024 * 1024) return response({ error: "Video must be 100 MB or smaller." }, 413);
+        const date = (request.headers.get("X-Lift-Date") || "").replace(/[^0-9-]/g, "").slice(0, 10);
+        const exercise = (request.headers.get("X-Lift-Exercise") || "").replace(/[<>]/g, "").trim().slice(0, 80);
+        const name = (request.headers.get("X-Lift-Name") || "lift-video").replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 100);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !exercise) return response({ error: "Add a valid date and exercise name." }, 400);
+        const key = "users/" + uid + "/liftVideos/" + date + "_" + Date.now() + "_" + name;
+        await env.PHOTO_BUCKET.put(key, request.body, { httpMetadata: { contentType } });
+        return response({ success: true, key, size }, 200);
+      } catch (error) { console.error("Lift video upload failed:", error); return response({ error: error.message || "Lift video upload failed." }, 500); }
+    }
+
     if (url.pathname === "/photo" && request.method === "GET") {
       try {
         if (!env.PHOTO_BUCKET) return response({ error: "Photo storage is not connected." }, 503);
@@ -525,6 +548,25 @@ export default {
         console.error("Progress photo retrieval failed:", error);
         return response({ error: error.message || "Could not retrieve photo." }, 500);
       }
+    }
+
+    if (url.pathname === "/lift-video" && request.method === "GET") {
+      try {
+        if (!env.PHOTO_BUCKET) return response({ error: "Private media storage is not connected." }, 503);
+        const authorization = request.headers.get("Authorization") || "";
+        if (!authorization.startsWith("Bearer ")) return response({ error: "Sign in is required." }, 401);
+        const idToken = authorization.slice(7), uid = await verifyFirebaseUser(idToken), key = url.searchParams.get("key") || "";
+        if (!key.startsWith("users/") || !key.includes("/liftVideos/") || key.includes("..")) return response({ error: "Invalid lift video reference." }, 400);
+        const ownerUid = key.split("/")[1];
+        if (ownerUid !== uid) {
+          const userResponse = await fetch(FIRESTORE_BASE + "/users/" + encodeURIComponent(uid), { headers: { authorization: "Bearer " + idToken } });
+          if (!userResponse.ok) return response({ error: "Could not verify your account." }, 403);
+          const userData = await userResponse.json();
+          if (userData.fields?.role?.stringValue !== "coach") return response({ error: "You are not allowed to view this lift video." }, 403);
+        }
+        const object = await env.PHOTO_BUCKET.get(key);if (!object) return response({ error: "Lift video not found." }, 404);
+        return new Response(object.body, { status: 200, headers: { "access-control-allow-origin": ALLOWED_ORIGIN, "vary": "Origin", "content-type": object.httpMetadata?.contentType || "application/octet-stream", "cache-control": "private, no-store" } });
+      } catch (error) { console.error("Lift video retrieval failed:", error); return response({ error: error.message || "Could not retrieve lift video." }, 500); }
     }
 
     if (request.method === "POST" && url.pathname === "/send-user-notification") {
