@@ -3057,7 +3057,7 @@ async function searchFoodDatabase(term){
    if(!name||![kcal,protein,carbs,fat].every(v=>v!==undefined&&v!==null&&Number.isFinite(Number(v))))return;
    const fibre=n.fiber_100g??n.fibre_100g??null,sugars=n.sugars_100g??null;
     const item={name,calories:Number(kcal),protein:Number(protein),carbs:Number(carbs),fats:Number(fat),fibre:fibre==null?null:Number(fibre),sugars:sugars==null?null:Number(sugars),brand,source:retailer.name};
-   add(item,retailer.name+" · "+name+(brand?" — "+brand:""),isPrepared(name)?3:1,simpleScore(name));
+   add(item,retailer.name+" · "+name+(brand?" — "+brand:""),isPrepared(name)?3:(retailer.name==="Aldi"?1:2),simpleScore(name));
   });
  };
  const retailerResults=await Promise.allSettled(supermarkets.map(fetchRetailer));
