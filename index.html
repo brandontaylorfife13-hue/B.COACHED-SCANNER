@@ -785,6 +785,8 @@ body.client-mode .status{padding-top:2px}
    <div class="tile">PROTEIN<strong id="foodTotalProtein">0g</strong><span>grams</span></div>
    <div class="tile">CARBS<strong id="foodTotalCarbs">0g</strong><span>grams</span></div>
    <div class="tile">FATS<strong id="foodTotalFats">0g</strong><span>grams</span></div>
+    <div class="tile">FIBRE<strong id="foodTotalFibre">0g</strong><span>grams · known values</span></div>
+    <div class="tile">SUGARS<strong id="foodTotalSugars">0g</strong><span>grams · known values</span></div>
   </div>
 
   <details class="nutrition-accordion" id="clientMealPlanSection" style="margin:14px 0">
@@ -824,6 +826,8 @@ body.client-mode .status{padding-top:2px}
      <div><label for="foodProtein">Protein (g)</label><input id="foodProtein" type="number" min="0" step="0.1" placeholder="0"></div>
      <div><label for="foodCarbs">Carbs (g)</label><input id="foodCarbs" type="number" min="0" step="0.1" placeholder="0"></div>
      <div><label for="foodFats">Fats (g)</label><input id="foodFats" type="number" min="0" step="0.1" placeholder="0"></div>
+      <div><label for="foodFibre">Fibre (g)</label><input id="foodFibre" type="number" min="0" step="0.1" placeholder="Not supplied"></div>
+      <div><label for="foodSugars">Sugars (g)</label><input id="foodSugars" type="number" min="0" step="0.1" placeholder="Not supplied"></div>
     </div>
    </section>
    <section class="food-entry-panel food-add-panel">
@@ -3051,7 +3055,8 @@ async function searchFoodDatabase(term){
    const kcal=n["energy-kcal_100g"]??(n["energy_100g"]?Math.round(n["energy_100g"]/4.184):null);
    const protein=n.proteins_100g,carbs=n.carbohydrates_100g,fat=n.fat_100g;
    if(!name||![kcal,protein,carbs,fat].every(v=>v!==undefined&&v!==null&&Number.isFinite(Number(v))))return;
-   const item={name,calories:Number(kcal),protein:Number(protein),carbs:Number(carbs),fats:Number(fat),brand,source:retailer.name};
+   const fibre=n.fiber_100g??n.fibre_100g??null,sugars=n.sugars_100g??null;
+    const item={name,calories:Number(kcal),protein:Number(protein),carbs:Number(carbs),fats:Number(fat),fibre:fibre==null?null:Number(fibre),sugars:sugars==null?null:Number(sugars),brand,source:retailer.name};
    add(item,retailer.name+" · "+name+(brand?" — "+brand:""),isPrepared(name)?3:1,simpleScore(name));
   });
  };
@@ -3080,12 +3085,14 @@ function applyFoodLookup(input){
   $("foodProtein").value=(item.protein*scale).toFixed(1);
   $("foodCarbs").value=(item.carbs*scale).toFixed(1);
   $("foodFats").value=(item.fats*scale).toFixed(1);
+   $("foodFibre").value=item.fibre==null?"":(item.fibre*scale).toFixed(1);
+   $("foodSugars").value=item.sugars==null?"":(item.sugars*scale).toFixed(1);
   $("barcodeStatus").textContent="Nutrition filled from "+item.source+" per 100g. Portion values calculated for "+grams+"g.";
   return true;
  }
  const row=input.closest(".food-row");if(!row)return false;
  const fields=row.querySelectorAll("[data-food-field]");
- const values={name:item.name,calories100:item.calories,protein100:item.protein,carbs100:item.carbs,fats100:item.fats};
+ const values={name:item.name,calories100:item.calories,protein100:item.protein,carbs100:item.carbs,fats100:item.fats,fibre100:item.fibre,sugars100:item.sugars};
  fields.forEach(el=>{const key=el.dataset.foodField.split(":")[3];if(key in values){el.value=values[key];el.dispatchEvent(new Event("input",{bubbles:true}));}});
  return true;
 }
@@ -3114,6 +3121,8 @@ $("foodGrams")?.addEventListener("input",()=>{
  $("foodProtein").value=(item.protein*scale).toFixed(1);
  $("foodCarbs").value=(item.carbs*scale).toFixed(1);
  $("foodFats").value=(item.fats*scale).toFixed(1);
+   $("foodFibre").value=item.fibre==null?"":(item.fibre*scale).toFixed(1);
+   $("foodSugars").value=item.sugars==null?"":(item.sugars*scale).toFixed(1);
 });
 function updateCoachMealPlanVisuals(){
  const editor=$("coachMealPlanEditor");if(editor){
@@ -3694,6 +3703,8 @@ function renderFoodDiary(){
  $("foodTotalProtein").textContent=totals.protein.toFixed(1)+"g";
  $("foodTotalCarbs").textContent=totals.carbs.toFixed(1)+"g";
  $("foodTotalFats").textContent=totals.fats.toFixed(1)+"g";
+  $("foodTotalFibre").textContent=totals.fibre.toFixed(1)+"g";
+  $("foodTotalSugars").textContent=totals.sugars.toFixed(1)+"g";
  const targetHost=$("foodTargetSummary");
  const selectedDate=$("foodDate").value||localDateString();
  const targetData=nutritionTargets||{};
@@ -3826,7 +3837,9 @@ $("lookupBarcode").addEventListener("click",async()=>{
    protein:Number(n.proteins_100g)||0,
    carbs:Number(n.carbohydrates_100g)||0,
    fats:Number(n.fat_100g)||0,
-   source:"Open Food Facts"
+    fibre:n.fiber_100g??n.fibre_100g??null,
+    sugars:n.sugars_100g??null,
+    source:"Open Food Facts"
   };
   // Keep barcode nutrition in the same per-100g lookup cache used by food search.
   // The portion-size input listener then recalculates the actual logged values.
@@ -3846,7 +3859,7 @@ $("addFoodBtn").addEventListener("click",async()=>{
  try{
   const date=$("foodDate").value||localDateString();
   await setDoc(doc(collection(db,"users",currentUser.uid,"foodLogs",date,"entries")) ,{
-   name,meal:$("foodMeal").value.trim(),grams:Number($("foodGrams").value)||100,calories:Number($("foodCalories").value),proteinG:Number($("foodProtein").value),carbsG:Number($("foodCarbs").value),fatsG:Number($("foodFats").value),createdAt:serverTimestamp()
+   name,meal:$("foodMeal").value.trim(),grams:Number($("foodGrams").value)||100,calories:Number($("foodCalories").value),proteinG:Number($("foodProtein").value),carbsG:Number($("foodCarbs").value),fatsG:Number($("foodFats").value),fibreG:$("foodFibre").value===""?null:Number($("foodFibre").value),sugarsG:$("foodSugars").value===""?null:Number($("foodSugars").value),createdAt:serverTimestamp()
   });
   $("foodStatus").textContent="Added to your food diary.";
   ["foodName","foodCalories","foodProtein","foodCarbs","foodFats","foodFibre","foodSugars","foodMeal","foodBarcode"].forEach(id=>$(id).value="");$("foodGrams").value="100";
