@@ -2930,9 +2930,9 @@ $("mealModeManual")?.addEventListener("click",async()=>{
  catch(e){$("foodStatus").textContent="Could not save tracking preference: "+e.message;}
 });
 const escMeal=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const foodMacros=f=>{const g=Number(f.grams)||0,scale=g/100;return {calories:(Number(f.calories100)||0)*scale,proteinG:(Number(f.protein100)||0)*scale,carbsG:(Number(f.carbs100)||0)*scale,fatsG:(Number(f.fats100)||0)*scale};};
-const optionMacros=o=>(o.foods||[]).reduce((a,f)=>{const m=foodMacros(f);Object.keys(a).forEach(k=>a[k]+=m[k]);return a;},{calories:0,proteinG:0,carbsG:0,fatsG:0});
-const planTotals=(plan,choices={})=>plan.reduce((a,meal,mi)=>{const oi=Number(choices[mi]??0),o=(meal.options||[])[oi]||(meal.options||[])[0];if(o){const m=optionMacros(o);Object.keys(a).forEach(k=>a[k]+=m[k]);}return a;},{calories:0,proteinG:0,carbsG:0,fatsG:0});
+const foodMacros=f=>{const g=Number(f.grams)||0,scale=g/100;return {calories:(Number(f.calories100)||0)*scale,proteinG:(Number(f.protein100)||0)*scale,carbsG:(Number(f.carbs100)||0)*scale,fatsG:(Number(f.fats100)||0)*scale,fibreG:(f.fibre100==null?0:Number(f.fibre100))*scale,sugarsG:(f.sugars100==null?0:Number(f.sugars100))*scale};};
+const optionMacros=o=>(o.foods||[]).reduce((a,f)=>{const m=foodMacros(f);Object.keys(a).forEach(k=>a[k]+=m[k]);return a;},{calories:0,proteinG:0,carbsG:0,fatsG:0,fibreG:0,sugarsG:0});
+const planTotals=(plan,choices={})=>plan.reduce((a,meal,mi)=>{const oi=Number(choices[mi]??0),o=(meal.options||[])[oi]||(meal.options||[])[0];if(o){const m=optionMacros(o);Object.keys(a).forEach(k=>a[k]+=m[k]);}return a;},{calories:0,proteinG:0,carbsG:0,fatsG:0,fibreG:0,sugarsG:0});
 const fmtMeal=n=>Number(n||0).toFixed(1).replace(/\.0$/,"");
 function nutritionPlanVisual(total,mealRows,heading="PLAN OVERVIEW",progressPercent=null,progressCaption="DAILY CALORIE PROGRESS"){
  const p=Math.max(0,Number(total.proteinG)||0)*4,c=Math.max(0,Number(total.carbsG)||0)*4,f=Math.max(0,Number(total.fatsG)||0)*9;
@@ -3034,7 +3034,7 @@ async function searchFoodDatabase(term){
   }).slice(0,25).forEach(({f,score})=>{
    const p=f.per100||{};
    if(![p.calories,p.protein,p.carbs,p.fat].every(v=>v!==null&&v!==undefined&&Number.isFinite(Number(v))))return;
-   const item={name:f.name,calories:Number(p.calories),protein:Number(p.protein),carbs:Number(p.carbs),fats:Number(p.fat),source:"CoFID 2021",foodCode:f.code};
+   const item={name:f.name,calories:Number(p.calories),protein:Number(p.protein),carbs:Number(p.carbs),fats:Number(p.fat),fibre:p.fibre==null?null:Number(p.fibre),sugars:p.sugars==null?null:Number(p.sugars),source:"CoFID 2021",foodCode:f.code};
    add(item,"CoFID · "+f.name,isPrepared(f.name)?3:0,score);
   });
  }catch(e){console.warn("CoFID search:",e);}
@@ -3153,7 +3153,7 @@ function renderCoachMealPlan(){
    const foods=op.querySelector('[data-foods="'+mi+':'+oi+'"]');
    (o.foods||[]).forEach((f,fi)=>{
     const row=document.createElement("div");row.className="food-row";
-    [["name","Food name"],["grams","Portion g"],["calories100","kcal/100g"],["protein100","P/100g"],["carbs100","C/100g"],["fats100","F/100g"]].forEach(([key,ph])=>{const input=document.createElement("input");input.placeholder=ph;input.value=f[key]??"";input.dataset.foodField=mi+":"+oi+":"+fi+":"+key;input.setAttribute("aria-label",ph);if(key==="name"){input.setAttribute("list","foodSearchOptions");input.dataset.foodSearch="1";}row.append(input);});
+    [["name","Food name"],["grams","Portion g"],["calories100","kcal/100g"],["protein100","P/100g"],["carbs100","C/100g"],["fats100","F/100g"],["fibre100","Fibre/100g"],["sugars100","Sugars/100g"]].forEach(([key,ph])=>{const input=document.createElement("input");input.placeholder=ph;input.value=f[key]??"";input.dataset.foodField=mi+":"+oi+":"+fi+":"+key;input.setAttribute("aria-label",ph);if(key==="name"){input.setAttribute("list","foodSearchOptions");input.dataset.foodSearch="1";}row.append(input);});
     const preview=document.createElement("div");preview.className="muted";preview.dataset.foodPreview=mi+":"+oi+":"+fi;preview.style.cssText="grid-column:1/-1;font-size:11px;color:#c6ff00";const portion=foodMacros(f);preview.textContent="For "+(Number(f.grams)||0)+"g: "+Math.round(portion.calories)+" kcal · P "+fmtMeal(portion.proteinG)+"g · C "+fmtMeal(portion.carbsG)+"g · F "+fmtMeal(portion.fatsG)+"g";row.append(preview);const remove=document.createElement("button");remove.type="button";remove.className="secondary";remove.textContent="Remove food";remove.dataset.removeFood=mi+":"+oi+":"+fi;row.append(remove);foods.append(row);
    });options.append(op);
   });host.append(block);
@@ -3347,7 +3347,7 @@ async function loadCoachMealPlanReview(){
 }
 async function saveClientFavouriteMeal(name,foods){
  if(!currentUser||currentRole==="coach")throw new Error("Sign in as a client to save favourite meals.");
- const clean=(foods||[]).map(f=>({name:String(f.name||"Food item"),grams:Number(f.grams)||0,calories100:Number(f.calories100)||0,protein100:Number(f.protein100)||0,carbs100:Number(f.carbs100)||0,fats100:Number(f.fats100)||0})).filter(f=>f.name&&f.grams>0);
+ const clean=(foods||[]).map(f=>({name:String(f.name||"Food item"),grams:Number(f.grams)||0,calories100:Number(f.calories100)||0,protein100:Number(f.protein100)||0,carbs100:Number(f.carbs100)||0,fats100:Number(f.fats100)||0,fibre100:f.fibre100==null?null:Number(f.fibre100),sugars100:f.sugars100==null?null:Number(f.sugars100)})).filter(f=>f.name&&f.grams>0);
  if(!clean.length)throw new Error("Add at least one food with a portion before saving.");
  await addDoc(collection(db,"users",currentUser.uid,"favouriteMeals"),{name:String(name||"Favourite meal").trim()||"Favourite meal",foods:clean,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
 }
@@ -3364,13 +3364,13 @@ async function renderClientFavouriteMeals(host,date){
    const card=document.createElement("div");card.className="meal-option";card.style.margin="9px 0";
    const title=document.createElement("strong");title.textContent=item.name||"Favourite meal";card.append(title);
    const foods=Array.isArray(item.foods)?item.foods:[];
-   const totals=foods.reduce((sum,f)=>{const m=foodMacros(f);sum.calories+=m.calories;sum.protein+=m.proteinG;sum.carbs+=m.carbsG;sum.fats+=m.fatsG;return sum;},{calories:0,protein:0,carbs:0,fats:0});
-   const details=document.createElement("div");details.className="muted";details.style.margin="5px 0 10px";details.textContent=foods.map(f=>(f.name||"Food")+" · "+(Number(f.grams)||0)+"g").join(" · ")+" | "+Math.round(totals.calories)+" kcal · P "+fmtMeal(totals.protein)+"g · C "+fmtMeal(totals.carbs)+"g · F "+fmtMeal(totals.fats)+"g";card.append(details);
+   const totals=foods.reduce((sum,f)=>{const m=foodMacros(f);sum.calories+=m.calories;sum.protein+=m.proteinG;sum.carbs+=m.carbsG;sum.fats+=m.fatsG;sum.fibre+=m.fibreG;sum.sugars+=m.sugarsG;return sum;},{calories:0,protein:0,carbs:0,fats:0,fibre:0,sugars:0});
+   const details=document.createElement("div");details.className="muted";details.style.margin="5px 0 10px";details.textContent=foods.map(f=>(f.name||"Food")+" · "+(Number(f.grams)||0)+"g").join(" · ")+" | "+Math.round(totals.calories)+" kcal · P "+fmtMeal(totals.protein)+"g · C "+fmtMeal(totals.carbs)+"g · F "+fmtMeal(totals.fats)+"g · Fibre "+fmtMeal(totals.fibre)+"g · Sugars "+fmtMeal(totals.sugars)+"g";card.append(details);
    const controls=document.createElement("div");controls.className="meal-actions";
    const destination=document.createElement("select");destination.className="training-select";destination.style.flex="1";destination.style.minWidth="120px";
    for(let n=1;n<=8;n++){const op=document.createElement("option");op.value="Meal "+n;op.textContent="Meal "+n;destination.append(op);}
    const add=document.createElement("button");add.type="button";add.textContent="ADD TO DIARY";
-   add.addEventListener("click",async()=>{add.disabled=true;add.textContent="ADDING…";try{for(const food of foods){const m=foodMacros(food);await addDoc(collection(db,"users",currentUser.uid,"foodLogs",date,"entries"),{name:food.name||"Food item",meal:destination.value,grams:Number(food.grams)||0,calories:m.calories,proteinG:m.proteinG,carbsG:m.carbsG,fatsG:m.fatsG,source:"favouriteMeal",plannedMeal:item.name,createdAt:serverTimestamp()});}await loadFoodDiary();const status=$("foodStatus");if(status)status.textContent=item.name+" added to "+destination.value+".";}catch(e){const status=$("foodStatus");if(status)status.textContent="Could not add favourite meal: "+e.message;}finally{add.disabled=false;add.textContent="ADD TO DIARY";}});
+   add.addEventListener("click",async()=>{add.disabled=true;add.textContent="ADDING…";try{for(const food of foods){const m=foodMacros(food);await addDoc(collection(db,"users",currentUser.uid,"foodLogs",date,"entries"),{name:food.name||"Food item",meal:destination.value,grams:Number(food.grams)||0,calories:m.calories,proteinG:m.proteinG,carbsG:m.carbsG,fatsG:m.fatsG,fibreG:m.fibreG,sugarsG:m.sugarsG,source:"favouriteMeal",plannedMeal:item.name,createdAt:serverTimestamp()});}await loadFoodDiary();const status=$("foodStatus");if(status)status.textContent=item.name+" added to "+destination.value+".";}catch(e){const status=$("foodStatus");if(status)status.textContent="Could not add favourite meal: "+e.message;}finally{add.disabled=false;add.textContent="ADD TO DIARY";}});
    const remove=document.createElement("button");remove.type="button";remove.className="secondary";remove.textContent="DELETE";
    remove.addEventListener("click",async()=>{if(!confirm("Delete "+(item.name||"this favourite meal")+"?"))return;remove.disabled=true;try{await deleteDoc(doc(db,"users",currentUser.uid,"favouriteMeals",item.id));card.remove();if(!list.children.length){const empty=document.createElement("div");empty.className="muted";empty.textContent="No favourites saved yet.";list.append(empty);}}catch(e){remove.disabled=false;alert("Could not delete favourite: "+e.message);}});
    controls.append(destination,add,remove);card.append(controls);list.append(card);
