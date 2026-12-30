@@ -2968,7 +2968,7 @@ function showFoodSearchResults(){
   const title=document.createElement("span");title.className="food-search-result-title";title.textContent=item.name;
   const source=document.createElement("small");source.className="food-search-result-source";source.textContent=(item.source||"Food database")+(item.brand?" · "+item.brand:"")+" · values per 100g";
   const macros=document.createElement("span");macros.className="food-search-result-macros";
-  [["KCAL",Math.round(item.calories)],["PROTEIN",Number(item.protein).toFixed(1)+"g"],["CARBS",Number(item.carbs).toFixed(1)+"g"],["FAT",Number(item.fats).toFixed(1)+"g"]].forEach(([label,value])=>{
+  [["KCAL",Math.round(item.calories)],["PROTEIN",Number(item.protein).toFixed(1)+"g"],["CARBS",Number(item.carbs).toFixed(1)+"g"],["FAT",Number(item.fats).toFixed(1)+"g"],["FIBRE",item.fibre==null?"—":Number(item.fibre).toFixed(1)+"g"],["SUGARS",item.sugars==null?"—":Number(item.sugars).toFixed(1)+"g"]].forEach(([label,value])=>{
    const cell=document.createElement("span");cell.className="food-search-macro";const strong=document.createElement("b");strong.textContent=value;const small=document.createElement("small");small.textContent=label;cell.append(strong,small);macros.append(cell);
   });
   button.append(title,source,macros);
