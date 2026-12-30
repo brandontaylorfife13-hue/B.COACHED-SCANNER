@@ -3617,7 +3617,7 @@ async function loadClientMealPlan(){
       const old=foodMacros(food),newCalories=Number(item.calories)||0;
       let grams=Number(food.grams)||0;
       if(matchCalories&&newCalories>0&&old.calories>0)grams=old.calories/newCalories*100;
-      Object.assign(food,{name:item.name,grams:Math.round(grams*10)/10,calories100:newCalories,protein100:Number(item.protein)||0,carbs100:Number(item.carbs)||0,fats100:Number(item.fats)||0,fibre100:item.fibreG==null?null:Number(item.fibreG)*100/grams,sugars100:item.sugarsG==null?null:Number(item.sugarsG)*100/grams});
+      Object.assign(food,{name:item.name,grams:Math.round(grams*10)/10,calories100:newCalories,protein100:Number(item.protein)||0,carbs100:Number(item.carbs)||0,fats100:Number(item.fats)||0,fibre100:item.fibre==null?null:Number(item.fibre),sugars100:item.sugars==null?null:Number(item.sugars)});
       update();
      };
      keep.addEventListener("click",()=>applySwap(false));match.addEventListener("click",()=>applySwap(true));
