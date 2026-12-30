@@ -3689,7 +3689,7 @@ let clientMealConsumed=[];
 let selectedNutritionDayType=null;
 function renderFoodDiary(){
  const combinedEntries=foodEntries.concat(clientMealConsumed);
- const totals=combinedEntries.reduce((a,x)=>({calories:a.calories+(Number(x.calories)||0),protein:a.protein+(Number(x.proteinG)||0),carbs:a.carbs+(Number(x.carbsG)||0),fats:a.fats+(Number(x.fatsG)||0)}),{calories:0,protein:0,carbs:0,fats:0});
+ const totals=combinedEntries.reduce((a,x)=>({calories:a.calories+(Number(x.calories)||0),protein:a.protein+(Number(x.proteinG)||0),carbs:a.carbs+(Number(x.carbsG)||0),fats:a.fats+(Number(x.fatsG)||0),fibre:a.fibre+(Number(x.fibreG)||0),sugars:a.sugars+(Number(x.sugarsG)||0)}),{calories:0,protein:0,carbs:0,fats:0,fibre:0,sugars:0});
  $("foodTotalCalories").textContent=Math.round(totals.calories).toLocaleString();
  $("foodTotalProtein").textContent=totals.protein.toFixed(1)+"g";
  $("foodTotalCarbs").textContent=totals.carbs.toFixed(1)+"g";
@@ -3738,7 +3738,7 @@ function renderFoodDiary(){
   const title=document.createElement("b");title.textContent=item.name;
   const grams=Number(item.grams)||100;
   const detail=document.createElement("div");detail.className="muted";
-  detail.textContent=grams+"g · "+Math.round(Number(item.calories)||0)+" kcal · P "+(Number(item.proteinG)||0)+"g · C "+(Number(item.carbsG)||0)+"g · F "+(Number(item.fatsG)||0)+"g";
+  detail.textContent=grams+"g · "+Math.round(Number(item.calories)||0)+" kcal · P "+(Number(item.proteinG)||0)+"g · C "+(Number(item.carbsG)||0)+"g · F "+(Number(item.fatsG)||0)+"g · Fibre "+(item.fibreG==null?"—":Number(item.fibreG).toFixed(1)+"g")+" · Sugars "+(item.sugarsG==null?"—":Number(item.sugarsG).toFixed(1)+"g");
   row.append(title,detail);
   if(item.plannedMeal){const origin=document.createElement("div");origin.className="muted";origin.style.cssText="font-size:11px;margin-top:5px;color:var(--lime)";origin.textContent="Originally planned: "+item.plannedMeal+(item.plannedOption?" · "+item.plannedOption:"");row.append(origin);}
   const actions=document.createElement("div");actions.className="actions";actions.style.marginTop="10px";
@@ -3752,7 +3752,7 @@ function renderFoodDiary(){
    const editor=document.createElement("div");editor.className="food-entry-editor";editor.style.cssText="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px";
    const field=(label,value,type="number",step="0.1")=>{const wrap=document.createElement("label");wrap.style.cssText="margin:0;font-size:11px";wrap.textContent=label;const input=document.createElement("input");input.type=type;input.value=value??"";if(type==="number"){input.min="0";input.step=step;}input.style.cssText="margin-top:5px;padding:10px;font-size:14px";wrap.append(input);editor.append(wrap);return input;};
    const name=field("FOOD NAME",item.name||"","text"),meal=field("MEAL",item.meal||"","text"),portion=field("GRAMS",grams,"number","1");
-   const kcal=field("CALORIES (KCAL)",Number(item.calories)||0),protein=field("PROTEIN (G)",Number(item.proteinG)||0),carbs=field("CARBS (G)",Number(item.carbsG)||0),fats=field("FATS (G)",Number(item.fatsG)||0);
+   const kcal=field("CALORIES (KCAL)",Number(item.calories)||0),protein=field("PROTEIN (G)",Number(item.proteinG)||0),carbs=field("CARBS (G)",Number(item.carbsG)||0),fats=field("FATS (G)",Number(item.fatsG)||0),fibre=field("FIBRE (G)",item.fibreG??""),sugars=field("SUGARS (G)",item.sugarsG??"");
    const note=document.createElement("div");note.className="muted";note.style.cssText="grid-column:1/-1;font-size:11px";note.textContent="Changing grams scales the current macros automatically. You can also edit each macro directly.";editor.append(note);
    const oldGrams=grams,base={calories:Number(item.calories)||0,protein:Number(item.proteinG)||0,carbs:Number(item.carbsG)||0,fats:Number(item.fatsG)||0};
    portion.addEventListener("input",()=>{const ratio=Math.max(0,Number(portion.value)||0)/oldGrams;kcal.value=(base.calories*ratio).toFixed(1);protein.value=(base.protein*ratio).toFixed(1);carbs.value=(base.carbs*ratio).toFixed(1);fats.value=(base.fats*ratio).toFixed(1);});
@@ -3762,12 +3762,12 @@ function renderFoodDiary(){
    cancel.onclick=()=>editor.remove();
    save.onclick=async()=>{
     if(!name.value.trim()||Number(portion.value)<=0){note.textContent="Enter a food name and a portion greater than 0g.";return;}
-    const values=[kcal,protein,carbs,fats].map(x=>Number(x.value));
+    const values=[kcal,protein,carbs,fats].map(x=>Number(x.value)),extra=[fibre,sugars].map(x=>x.value===""?null:Number(x.value));
     if(values.some(x=>!Number.isFinite(x)||x<0)){note.textContent="Please enter valid non-negative nutrition values.";return;}
     save.disabled=true;save.textContent="SAVING…";
     try{
      const date=$("foodDate").value||localDateString();
-     await updateDoc(doc(db,"users",currentUser.uid,"foodLogs",date,"entries",item.id),{name:name.value.trim(),meal:meal.value.trim(),grams:Number(portion.value),calories:values[0],proteinG:values[1],carbsG:values[2],fatsG:values[3],updatedAt:serverTimestamp()});
+     await updateDoc(doc(db,"users",currentUser.uid,"foodLogs",date,"entries",item.id),{name:name.value.trim(),meal:meal.value.trim(),grams:Number(portion.value),calories:values[0],proteinG:values[1],carbsG:values[2],fatsG:values[3],fibreG:extra[0],sugarsG:extra[1],updatedAt:serverTimestamp()});
      await loadFoodDiary();
     }catch(e){note.textContent="Could not save changes: "+e.message;save.disabled=false;save.textContent="SAVE CHANGES";}
    };
@@ -3849,7 +3849,7 @@ $("addFoodBtn").addEventListener("click",async()=>{
    name,meal:$("foodMeal").value.trim(),grams:Number($("foodGrams").value)||100,calories:Number($("foodCalories").value),proteinG:Number($("foodProtein").value),carbsG:Number($("foodCarbs").value),fatsG:Number($("foodFats").value),createdAt:serverTimestamp()
   });
   $("foodStatus").textContent="Added to your food diary.";
-  ["foodName","foodCalories","foodProtein","foodCarbs","foodFats","foodMeal","foodBarcode"].forEach(id=>$(id).value="");$("foodGrams").value="100";
+  ["foodName","foodCalories","foodProtein","foodCarbs","foodFats","foodFibre","foodSugars","foodMeal","foodBarcode"].forEach(id=>$(id).value="");$("foodGrams").value="100";
   await loadFoodDiary();
  }catch(e){$("foodStatus").textContent="Could not save food: "+e.message;}
  finally{$("addFoodBtn").disabled=false;}
