@@ -3126,8 +3126,8 @@ $("foodGrams")?.addEventListener("input",()=>{
 });
 function updateCoachMealPlanVisuals(){
  const editor=$("coachMealPlanEditor");if(editor){
-  editor.querySelectorAll("[data-food-preview]").forEach(el=>{const [mi,oi,fi]=el.dataset.foodPreview.split(":").map(Number);const f=coachMealPlan[coachPlanType]?.[mi]?.options?.[oi]?.foods?.[fi];if(f){const m=foodMacros(f);el.textContent="For "+(Number(f.grams)||0)+"g: "+Math.round(m.calories)+" kcal · P "+fmtMeal(m.proteinG)+"g · C "+fmtMeal(m.carbsG)+"g · F "+fmtMeal(m.fatsG)+"g";}});
-  editor.querySelectorAll("[data-option-summary]").forEach(el=>{const [mi,oi]=el.dataset.optionSummary.split(":").map(Number),option=coachMealPlan[coachPlanType]?.[mi]?.options?.[oi];if(option){const m=optionMacros(option);el.textContent="OPTION TOTAL · P "+fmtMeal(m.proteinG)+"g · C "+fmtMeal(m.carbsG)+"g · F "+fmtMeal(m.fatsG)+"g · "+Math.round(m.calories)+" kcal";}});
+  editor.querySelectorAll("[data-food-preview]").forEach(el=>{const [mi,oi,fi]=el.dataset.foodPreview.split(":").map(Number);const f=coachMealPlan[coachPlanType]?.[mi]?.options?.[oi]?.foods?.[fi];if(f){const m=foodMacros(f);el.textContent="For "+(Number(f.grams)||0)+"g: "+Math.round(m.calories)+" kcal · P "+fmtMeal(m.proteinG)+"g · C "+fmtMeal(m.carbsG)+"g · F "+fmtMeal(m.fatsG)+"g · Fibre "+fmtMeal(m.fibreG)+"g · Sugars "+fmtMeal(m.sugarsG)+"g";}});
+  editor.querySelectorAll("[data-option-summary]").forEach(el=>{const [mi,oi]=el.dataset.optionSummary.split(":").map(Number),option=coachMealPlan[coachPlanType]?.[mi]?.options?.[oi];if(option){const m=optionMacros(option);el.textContent="OPTION TOTAL · P "+fmtMeal(m.proteinG)+"g · C "+fmtMeal(m.carbsG)+"g · F "+fmtMeal(m.fatsG)+"g · Fibre "+fmtMeal(m.fibreG)+"g · Sugars "+fmtMeal(m.sugarsG)+"g · "+Math.round(m.calories)+" kcal";}});
  }
  const plan=coachMealPlan[coachPlanType]||[],total=planTotals(plan);
  const rows=plan.map((meal,i)=>{const m=optionMacros((meal.options||[])[0]||{foods:[]});return {name:meal.name||("Meal "+(i+1)),...m};});
@@ -3154,7 +3154,7 @@ function renderCoachMealPlan(){
    (o.foods||[]).forEach((f,fi)=>{
     const row=document.createElement("div");row.className="food-row";
     [["name","Food name"],["grams","Portion g"],["calories100","kcal/100g"],["protein100","P/100g"],["carbs100","C/100g"],["fats100","F/100g"],["fibre100","Fibre/100g"],["sugars100","Sugars/100g"]].forEach(([key,ph])=>{const input=document.createElement("input");input.placeholder=ph;input.value=f[key]??"";input.dataset.foodField=mi+":"+oi+":"+fi+":"+key;input.setAttribute("aria-label",ph);if(key==="name"){input.setAttribute("list","foodSearchOptions");input.dataset.foodSearch="1";}row.append(input);});
-    const preview=document.createElement("div");preview.className="muted";preview.dataset.foodPreview=mi+":"+oi+":"+fi;preview.style.cssText="grid-column:1/-1;font-size:11px;color:#c6ff00";const portion=foodMacros(f);preview.textContent="For "+(Number(f.grams)||0)+"g: "+Math.round(portion.calories)+" kcal · P "+fmtMeal(portion.proteinG)+"g · C "+fmtMeal(portion.carbsG)+"g · F "+fmtMeal(portion.fatsG)+"g";row.append(preview);const remove=document.createElement("button");remove.type="button";remove.className="secondary";remove.textContent="Remove food";remove.dataset.removeFood=mi+":"+oi+":"+fi;row.append(remove);foods.append(row);
+    const preview=document.createElement("div");preview.className="muted";preview.dataset.foodPreview=mi+":"+oi+":"+fi;preview.style.cssText="grid-column:1/-1;font-size:11px;color:#c6ff00";const portion=foodMacros(f);preview.textContent="For "+(Number(f.grams)||0)+"g: "+Math.round(portion.calories)+" kcal · P "+fmtMeal(portion.proteinG)+"g · C "+fmtMeal(portion.carbsG)+"g · F "+fmtMeal(portion.fatsG)+"g · Fibre "+fmtMeal(portion.fibreG)+"g · Sugars "+fmtMeal(portion.sugarsG)+"g";row.append(preview);const remove=document.createElement("button");remove.type="button";remove.className="secondary";remove.textContent="Remove food";remove.dataset.removeFood=mi+":"+oi+":"+fi;row.append(remove);foods.append(row);
    });options.append(op);
   });host.append(block);
  });
@@ -3539,7 +3539,7 @@ async function loadClientMealPlan(){
     if(!foods.length){saveStatus.textContent="This meal has no foods to add.";return;}
     const mealName=destination.value;addPlanned.disabled=true;addPlanned.textContent="ADDING…";
     try{
-     const batchItems=foods.map(food=>{const m=foodMacros(food);return {name:food.name||"Food item",meal:mealName,grams:Number(food.grams)||0,calories:m.calories,proteinG:m.proteinG,carbsG:m.carbsG,fatsG:m.fatsG,plannedMeal:meal.name||("Meal "+(mi+1)),plannedOption:selectedOption.name||"Option",planDayType:type,source:"tailoredMealPlan",createdAt:serverTimestamp()};});
+     const batchItems=foods.map(food=>{const m=foodMacros(food);return {name:food.name||"Food item",meal:mealName,grams:Number(food.grams)||0,calories:m.calories,proteinG:m.proteinG,carbsG:m.carbsG,fatsG:m.fatsG,fibreG:m.fibreG,sugarsG:m.sugarsG,plannedMeal:meal.name||("Meal "+(mi+1)),plannedOption:selectedOption.name||"Option",planDayType:type,source:"tailoredMealPlan",createdAt:serverTimestamp()};});
      for(const entry of batchItems)await addDoc(collection(db,"users",currentUser.uid,"foodLogs",date,"entries"),entry);
      const eatenBox=host.querySelector('[data-meal-eaten="'+mi+'"]');if(eatenBox)eatenBox.checked=false;
      await loadFoodDiary();saveStatus.textContent=(meal.name||"Meal")+" added to "+mealName+".";
@@ -3617,7 +3617,7 @@ async function loadClientMealPlan(){
       const old=foodMacros(food),newCalories=Number(item.calories)||0;
       let grams=Number(food.grams)||0;
       if(matchCalories&&newCalories>0&&old.calories>0)grams=old.calories/newCalories*100;
-      Object.assign(food,{name:item.name,grams:Math.round(grams*10)/10,calories100:newCalories,protein100:Number(item.protein)||0,carbs100:Number(item.carbs)||0,fats100:Number(item.fats)||0});
+      Object.assign(food,{name:item.name,grams:Math.round(grams*10)/10,calories100:newCalories,protein100:Number(item.protein)||0,carbs100:Number(item.carbs)||0,fats100:Number(item.fats)||0,fibre100:item.fibreG==null?null:Number(item.fibreG)*100/grams,sugars100:item.sugarsG==null?null:Number(item.sugarsG)*100/grams});
       update();
      };
      keep.addEventListener("click",()=>applySwap(false));match.addEventListener("click",()=>applySwap(true));
@@ -3742,7 +3742,7 @@ function renderFoodDiary(){
   const mealMeta=document.createElement("span");mealMeta.textContent=items.length+" item"+(items.length===1?"":"s")+" · "+Math.round(mealCalories)+" kcal";
   summary.append(mealTitle,mealMeta);heading.append(summary);mealHost.append(heading);host.append(mealHost);
   const saveGroup=document.createElement("button");saveGroup.type="button";saveGroup.className="secondary";saveGroup.style.cssText="width:100%;margin:8px 0 2px;padding:9px;font-size:11px";saveGroup.textContent="★ SAVE "+mealName.toUpperCase()+" AS FAVOURITE";
-  saveGroup.addEventListener("click",async()=>{const name=prompt("Name this favourite meal:",mealName);if(name===null)return;const foods=items.map(item=>{const grams=Number(item.grams)||100;return {name:item.name,grams,calories100:(Number(item.calories)||0)*100/grams,protein100:(Number(item.proteinG)||0)*100/grams,carbs100:(Number(item.carbsG)||0)*100/grams,fats100:(Number(item.fatsG)||0)*100/grams};});saveGroup.disabled=true;saveGroup.textContent="SAVING…";try{await saveClientFavouriteMeal(name,foods);saveGroup.textContent="SAVED ✓";}catch(e){saveGroup.disabled=false;saveGroup.textContent="★ SAVE "+mealName.toUpperCase()+" AS FAVOURITE";alert("Could not save favourite: "+e.message);}});
+  saveGroup.addEventListener("click",async()=>{const name=prompt("Name this favourite meal:",mealName);if(name===null)return;const foods=items.map(item=>{const grams=Number(item.grams)||100;return {name:item.name,grams,calories100:(Number(item.calories)||0)*100/grams,protein100:(Number(item.proteinG)||0)*100/grams,carbs100:(Number(item.carbsG)||0)*100/grams,fats100:(Number(item.fatsG)||0)*100/grams,fibre100:item.fibreG==null?null:Number(item.fibreG)*100/grams,sugars100:item.sugarsG==null?null:Number(item.sugarsG)*100/grams};});saveGroup.disabled=true;saveGroup.textContent="SAVING…";try{await saveClientFavouriteMeal(name,foods);saveGroup.textContent="SAVED ✓";}catch(e){saveGroup.disabled=false;saveGroup.textContent="★ SAVE "+mealName.toUpperCase()+" AS FAVOURITE";alert("Could not save favourite: "+e.message);}});
   heading.append(saveGroup);
   items.forEach(item=>{
   const row=document.createElement("div");row.className="tile diary-food-row";row.style.marginBottom="9px";
