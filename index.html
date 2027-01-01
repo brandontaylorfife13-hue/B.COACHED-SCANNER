@@ -2993,7 +2993,9 @@ async function searchFoodDatabase(term){
  };
  const preparedPattern=/ready[ -]?meal|ready[ -]?made|ready[ -]?to[ -]?eat|meal deal|microwave meal|takeaway|take away|pizza|lasagne|lasagna|curry|stew|casserole|pasta bake|stir.?fry|sandwich|wrap meal|burger meal|chicken tikka|sweet and sour|fish pie|pot pie|prepared (?:dish|food|meal)|complete meal|with sauce|in sauce|marinated|seasoned|flavoured|flavored/i;
  const preparedCategoryPattern=/(?:ready|prepared|microwave)[-_ ]?(?:meals?|foods?)|meal-replacements?/i;
- const isPreparedProduct=(name,categories=[])=>isPrepared(name)||preparedCategoryPattern.test((categories||[]).join(" "));
+ // Keep the database to individual foods/products, not recipes or combinations of ingredients.
+ const compositeFoodPattern=/\\b(?:made|cooked|prepared|served|mixed|blended|topped|filled)\\s+with\\b|\\b(?:porridge|oats?)\\s+(?:made|cooked|prepared)\\s+with\\b|\\bwith\\s+(?:semi[- ]?skimmed|skimmed|whole|full[- ]?fat)?\\s*(?:milk|water|cream|sugar)\\s+and\\s+/i;
+ const isPreparedProduct=(name,categories=[])=>isPrepared(name)||preparedCategoryPattern.test((categories||[]).join(" "))||compositeFoodPattern.test(String(name||""));
  const isPrepared=name=>preparedPattern.test(String(name||""));
  const simpleScore=name=>{
   const n=String(name||"").toLowerCase();
