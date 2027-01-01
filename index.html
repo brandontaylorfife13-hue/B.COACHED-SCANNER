@@ -2991,7 +2991,9 @@ async function searchFoodDatabase(term){
   if(requestId!==foodSearchRequestId||!item?.name)return;
   candidates.push({item,label:label||item.name,priority,score});
  };
- const preparedPattern=/ready meal|ready-to-eat|meal deal|microwave meal|takeaway|take away|pizza|lasagne|lasagna|curry|stew|casserole|pasta bake|stir.?fry|sandwich|wrap meal|burger meal|chicken tikka|sweet and sour|fish pie|pot pie|prepared dish|complete meal|with sauce|in sauce|marinated|seasoned|flavoured|flavored/i;
+ const preparedPattern=/ready[ -]?meal|ready[ -]?made|ready[ -]?to[ -]?eat|meal deal|microwave meal|takeaway|take away|pizza|lasagne|lasagna|curry|stew|casserole|pasta bake|stir.?fry|sandwich|wrap meal|burger meal|chicken tikka|sweet and sour|fish pie|pot pie|prepared (?:dish|food|meal)|complete meal|with sauce|in sauce|marinated|seasoned|flavoured|flavored/i;
+ const preparedCategoryPattern=/(?:ready|prepared|microwave)[-_ ]?(?:meals?|foods?)|meal-replacements?/i;
+ const isPreparedProduct=(name,categories=[])=>isPrepared(name)||preparedCategoryPattern.test((categories||[]).join(" "));
  const isPrepared=name=>preparedPattern.test(String(name||""));
  const simpleScore=name=>{
   const n=String(name||"").toLowerCase();
@@ -3033,7 +3035,7 @@ async function searchFoodDatabase(term){
    return ap-bp||b.score-a.score||a.f.name.localeCompare(b.f.name);
   }).slice(0,25).forEach(({f,score})=>{
    const p=f.per100||{};
-   if(![p.calories,p.protein,p.carbs,p.fat].every(v=>v!==null&&v!==undefined&&Number.isFinite(Number(v))))return;
+   if(isPreparedProduct(f.name)||![p.calories,p.protein,p.carbs,p.fat].every(v=>v!==null&&v!==undefined&&Number.isFinite(Number(v))))return;
    const item={name:f.name,calories:Number(p.calories),protein:Number(p.protein),carbs:Number(p.carbs),fats:Number(p.fat),fibre:p.fibre==null?null:Number(p.fibre),sugars:p.sugars==null?null:Number(p.sugars),source:"CoFID 2021",foodCode:f.code};
    add(item,"CoFID · "+f.name,isPrepared(f.name)?3:0,score);
   });
@@ -3045,25 +3047,26 @@ async function searchFoodDatabase(term){
  ];
  const fetchRetailer=async retailer=>{
   const url="https://world.openfoodfacts.org/cgi/search.pl?search_terms="+encodeURIComponent(q)+
-   "&search_simple=1&action=process&json=1&page_size=50&sort_by=unique_scans_n"+
-   "&fields=product_name,product_name_en,brands,nutriments,ingredients_text,categories_tags&brands_tags="+encodeURIComponent(retailer.tag);
+   "&search_simple=1&action=process&json=1&page_size=100&sort_by=unique_scans_n"+
+   "&fields=product_name,product_name_en,brands,stores,stores_tags,nutriments,ingredients_text,categories_tags&stores_tags="+encodeURIComponent(retailer.tag);
   const res=await fetch(url);if(!res.ok)throw new Error(retailer.name+" product search unavailable");
   const data=await res.json();
   (data.products||[]).forEach(p=>{
    const name=(p.product_name||p.product_name_en||"").trim(),brand=String(p.brands||"");
+   if(isPreparedProduct(name,p.categories_tags||[]))return;
    const n=p.nutriments||{};
    const kcal=n["energy-kcal_100g"]??(n["energy_100g"]?Math.round(n["energy_100g"]/4.184):null);
    const protein=n.proteins_100g,carbs=n.carbohydrates_100g,fat=n.fat_100g;
    if(!name||![kcal,protein,carbs,fat].every(v=>v!==undefined&&v!==null&&Number.isFinite(Number(v))))return;
    const fibre=n.fiber_100g??n.fibre_100g??null,sugars=n.sugars_100g??null;
     const item={name,calories:Number(kcal),protein:Number(protein),carbs:Number(carbs),fats:Number(fat),fibre:fibre==null?null:Number(fibre),sugars:sugars==null?null:Number(sugars),brand,source:retailer.name};
-   add(item,retailer.name+" · "+name+(brand?" — "+brand:""),isPrepared(name)?3:(retailer.name==="Aldi"?1:2),simpleScore(name));
+   add(item,retailer.name+" · "+name+(brand?" — "+brand:""),retailer.name==="Aldi"?1:2,simpleScore(name));
   });
  };
  const retailerResults=await Promise.allSettled(supermarkets.map(fetchRetailer));
  retailerResults.forEach((r,i)=>{if(r.status==="rejected")console.warn(supermarkets[i].name+" food search:",r.reason);});
  if(requestId!==foodSearchRequestId)return;
- // De-duplicate, then show plain staples and single ingredients first. Prepared/mixed meals stay available at the bottom.
+ // De-duplicate, keeping CoFID staples first and excluding ready-made/prepared meals entirely.
  const seen=new Set(),ordered=candidates.sort((a,b)=>a.priority-b.priority||b.score-a.score||a.item.name.localeCompare(b.item.name));
  ordered.forEach(({item,label})=>{
   const key=(item.name+"|"+(item.brand||item.source||"")).toLowerCase();
