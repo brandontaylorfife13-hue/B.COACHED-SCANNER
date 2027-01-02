@@ -2987,11 +2987,11 @@ async function searchFoodDatabase(term){
  if(q.length<2){list.replaceChildren();hideFoodSearchResults();return;}
  list.replaceChildren();foodLookupCache.clear();
  const candidates=[];
- const preparedPattern=/ready[ -]?meal|ready[ -]?made|ready[ -]?to[ -]?eat|meal deal|microwave meal|takeaway|take away|pizza|lasagne|lasagna|curry|stew|casserole|pasta bake|stir.?fry|sandwich|wrap meal|burger meal|chicken tikka|sweet and sour|fish pie|pot pie|prepared (?:dish|food|meal)|complete meal|with sauce|in sauce|marinated|seasoned|flavoured|flavored/i;
- const compositePattern=/\\b(?:made|cooked|prepared|served|mixed|blended|topped|filled)\\s+with\\b|\\bwith\\s+(?:semi[- ]?skimmed|skimmed|whole|full[- ]?fat)?\\s*(?:milk|water|cream|sugar)\\s+and\\s+/i;
+ const preparedPattern=/ready[ -]?meal|ready[ -]?made|ready[ -]?to[ -]?eat|meal deal|microwave meal|takeaway|take away|pizza|lasagne|lasagna|curry|stew|casserole|pasta bake|stir.?fry|sandwich|wrap meal|burger meal|chicken tikka|sweet and sour|fish pie|pot pie|prepared (?:dish|food|meal)|complete meal|\b(?:in|with)\s+(?:a\s+)?(?:white|cheese|tomato|cream|curry)?\s*sauce\b|\b(?:white|cheese|tomato|cream|curry)\s+sauce\b|\bwith\s+gravy\b|marinated|seasoned|flavoured|flavored/i;
+ const compositePattern=/\b(?:made|cooked|prepared|served|mixed|blended|topped|filled)\s+with\b|\bwith\s+(?:semi[- ]?skimmed|skimmed|whole|full[- ]?fat)?\s*(?:milk|water|cream|sugar)\s+and\s+/i;
  const badCategory=/(?:ready|prepared|microwave)[-_ ]?(?:meals?|foods?)|meal-replacements?/i;
  const isSingleFood=(name,categories=[])=>!preparedPattern.test(String(name||""))&&!compositePattern.test(String(name||""))&&!badCategory.test((categories||[]).join(" "));
- const tokens=q.split(/\\s+/).filter(Boolean);
+ const tokens=q.split(/\s+/).filter(Boolean);
  const scoreName=name=>{
   const n=String(name||"").toLowerCase();
   const hits=tokens.filter(t=>n.includes(t)).length;
@@ -3032,7 +3032,7 @@ async function searchFoodDatabase(term){
    const p=f.per100||{};
    if(![p.calories,p.protein,p.carbs,p.fat].every(v=>v!==null&&v!==undefined&&Number.isFinite(Number(v))))return;
    const item={name:f.name,calories:Number(p.calories),protein:Number(p.protein),carbs:Number(p.carbs),fats:Number(p.fat),fibre:p.fibre==null?null:Number(p.fibre),sugars:p.sugars==null?null:Number(p.sugars),source:"CoFID 2021",foodCode:f.code};
-   add(item,"CoFID · "+f.name,0);
+   add(item,"CoFID · "+f.name,1);
   });
   render();
  }catch(e){console.warn("CoFID search:",e);}
@@ -3041,7 +3041,7 @@ async function searchFoodDatabase(term){
  const retailerSearch=async retailer=>{
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),9000);
   try{
-   const url="https://world.openfoodfacts.org/cgi/search.pl?search_terms="+encodeURIComponent(q)+"&search_simple=1&action=process&json=1&page_size=60&sort_by=unique_scans_n&fields=product_name,product_name_en,brands,stores,stores_tags,nutriments,categories_tags";
+   const url="https://world.openfoodfacts.org/cgi/search.pl?search_terms="+encodeURIComponent(q)+"&search_simple=1&action=process&json=1&page_size=100&sort_by=unique_scans_n&fields=product_name,product_name_en,brands,stores,stores_tags,nutriments,categories_tags";
    const res=await fetch(url,{signal:controller.signal});if(!res.ok)throw new Error("HTTP "+res.status);
    const data=await res.json();
    (data.products||[]).forEach(p=>{
@@ -3055,7 +3055,7 @@ async function searchFoodDatabase(term){
     if(![kcal,protein,carbs,fat].every(v=>v!==undefined&&v!==null&&Number.isFinite(Number(v))))return;
     const fibre=n.fiber_100g??n.fibre_100g??null,sugars=n.sugars_100g??null;
     const item={name,calories:Number(kcal),protein:Number(protein),carbs:Number(carbs),fats:Number(fat),fibre:fibre==null?null:Number(fibre),sugars:sugars==null?null:Number(sugars),brand,source:retailer.name};
-    add(item,retailer.name+" · "+name+(brand?" — "+brand:""),1);
+    add(item,retailer.name+" · "+name+(brand?" — "+brand:""),0);
    });
   }finally{clearTimeout(timeout);}
  };
