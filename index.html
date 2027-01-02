@@ -2987,99 +2987,81 @@ async function searchFoodDatabase(term){
  if(q.length<2){list.replaceChildren();hideFoodSearchResults();return;}
  list.replaceChildren();foodLookupCache.clear();
  const candidates=[];
- const add=(item,label,priority,score=0)=>{
-  if(requestId!==foodSearchRequestId||!item?.name)return;
-  candidates.push({item,label:label||item.name,priority,score});
- };
  const preparedPattern=/ready[ -]?meal|ready[ -]?made|ready[ -]?to[ -]?eat|meal deal|microwave meal|takeaway|take away|pizza|lasagne|lasagna|curry|stew|casserole|pasta bake|stir.?fry|sandwich|wrap meal|burger meal|chicken tikka|sweet and sour|fish pie|pot pie|prepared (?:dish|food|meal)|complete meal|with sauce|in sauce|marinated|seasoned|flavoured|flavored/i;
- const preparedCategoryPattern=/(?:ready|prepared|microwave)[-_ ]?(?:meals?|foods?)|meal-replacements?/i;
- // Keep the database to individual foods/products, not recipes or combinations of ingredients.
- const compositeFoodPattern=/\\b(?:made|cooked|prepared|served|mixed|blended|topped|filled)\\s+with\\b|\\b(?:porridge|oats?)\\s+(?:made|cooked|prepared)\\s+with\\b|\\bwith\\s+(?:semi[- ]?skimmed|skimmed|whole|full[- ]?fat)?\\s*(?:milk|water|cream|sugar)\\s+and\\s+/i;
- const isPreparedProduct=(name,categories=[])=>isPrepared(name)||preparedCategoryPattern.test((categories||[]).join(" "))||compositeFoodPattern.test(String(name||""));
- const isPrepared=name=>preparedPattern.test(String(name||""));
- const simpleScore=name=>{
+ const compositePattern=/\\b(?:made|cooked|prepared|served|mixed|blended|topped|filled)\\s+with\\b|\\bwith\\s+(?:semi[- ]?skimmed|skimmed|whole|full[- ]?fat)?\\s*(?:milk|water|cream|sugar)\\s+and\\s+/i;
+ const badCategory=/(?:ready|prepared|microwave)[-_ ]?(?:meals?|foods?)|meal-replacements?/i;
+ const isSingleFood=(name,categories=[])=>!preparedPattern.test(String(name||""))&&!compositePattern.test(String(name||""))&&!badCategory.test((categories||[]).join(" "));
+ const tokens=q.split(/\\s+/).filter(Boolean);
+ const scoreName=name=>{
   const n=String(name||"").toLowerCase();
-  const words=n.split(/\s+/).filter(Boolean);
-  let score=0;
+  const hits=tokens.filter(t=>n.includes(t)).length;
+  let score=hits*40;
   if(n===q)score+=1000;
-  if(n.startsWith(q))score+=300;
+  if(n.startsWith(q))score+=250;
   if(n.includes(q))score+=100;
-  if(words.every(w=>q.split(/\s+/).some(t=>w.includes(t)||t.includes(w))))score+=60;
-  if(isPrepared(n))score-=500;
-  if(/plain|natural|raw|whole|fillet|breast|lean|rolled oats|basmati|jasmine/i.test(n))score+=20;
+  if(/plain|natural|raw|whole|fillet|breast|lean|rolled oats|basmati|jasmine/i.test(n))score+=25;
   return score;
  };
- // CoFID is the first choice for plain ingredients and unbranded staple foods.
+ const add=(item,label,priority=0)=>{
+  if(requestId!==foodSearchRequestId||!item?.name||!isSingleFood(item.name))return;
+  candidates.push({item,label:label||item.name,priority,score:scoreName(item.name)});
+ };
+ const render=()=>{
+  if(requestId!==foodSearchRequestId)return;
+  const seen=new Set();list.replaceChildren();foodLookupCache.clear();
+  candidates.sort((a,b)=>a.priority-b.priority||b.score-a.score||a.item.name.localeCompare(b.item.name)).forEach(({item,label})=>{
+   const key=(item.name+"|"+(item.brand||item.source||"")).toLowerCase();
+   if(seen.has(key)||list.options.length>=60)return;
+   seen.add(key);const opt=document.createElement("option");opt.value=label;list.append(opt);
+   foodLookupCache.set(label.toLowerCase(),item);foodLookupCache.set(item.name.toLowerCase(),item);
+  });
+  if(!list.options.length){const opt=document.createElement("option");opt.value="No individual foods found — try a shorter search";list.append(opt);}
+  showFoodSearchResults();
+ };
+ // Render CoFID results immediately; do not make users wait for retailer APIs.
  try{
   const foods=await loadCofidFoods();
-  const aliases={
-   "cooked":["cooked","roasted","grilled","boiled","baked","fried"],
-   "grilled":["grilled","roasted","cooked"],"roasted":["roasted","cooked","grilled"],
-   "sliced":["sliced","slices","pieces"],"slices":["slices","sliced","pieces"],
-   "mince":["mince","minced"],"minced":["minced","mince"],
-   "wrap":["wrap","tortilla","flatbread"],"wraps":["wraps","tortilla","flatbread"],
-   "porridge":["porridge","oats","oat"],"oat":["oat","oats","porridge"],"oats":["oats","oat","porridge"],
-   "yoghurt":["yoghurt","yogurt"],"yogurt":["yogurt","yoghurt"],
-   "sweet potato":["sweet potato","sweet potatoes"],"potato":["potato","potatoes"],
-   "chips":["chips","fries"],"fries":["fries","chips"],
-   "cottage cheese":["cottage cheese","curd cheese"],"bagel":["bagel","bagels"],
-   "banana":["banana","bananas"],"egg":["egg","eggs"],"eggs":["eggs","egg"],
-   "tuna":["tuna","tunny"],"prawns":["prawns","shrimp"],"shrimp":["shrimp","prawns"]
-  };
-  const terms=q.split(/\s+/).filter(Boolean),expanded=terms.map(t=>aliases[t]||[t]);
-  foods.map(f=>{
+  if(requestId!==foodSearchRequestId)return;
+  const aliases={"oats":["oat","oats"],"porridge":["oat","oats"],"yoghurt":["yoghurt","yogurt"],"yogurt":["yogurt","yoghurt"],"mince":["mince","minced"],"minced":["mince","minced"],"egg":["egg","eggs"],"eggs":["egg","eggs"],"chips":["chips","fries"],"fries":["chips","fries"],"prawns":["prawns","shrimp"],"shrimp":["prawns","shrimp"]};
+  const expanded=tokens.map(t=>aliases[t]||[t]);
+  foods.forEach(f=>{
+   if(!isSingleFood(f.name))return;
    const name=String(f.name||"").toLowerCase();
-   const hit=expanded.filter(group=>group.some(t=>name.includes(t))).length;
-   const exact=name===q,prefix=name.startsWith(q),all=hit===terms.length;
-   return {f,all,score:(exact?1000:0)+(prefix?300:0)+hit*20+(name.includes(q)?100:0)};
-  }).filter(x=>x.all).sort((a,b)=>{
-   const ap=isPrepared(a.f.name)?1:0,bp=isPrepared(b.f.name)?1:0;
-   return ap-bp||b.score-a.score||a.f.name.localeCompare(b.f.name);
-  }).slice(0,25).forEach(({f,score})=>{
+   const hits=expanded.filter(group=>group.some(t=>name.includes(t))).length;
+   if(!hits)return;
    const p=f.per100||{};
-   if(isPreparedProduct(f.name)||![p.calories,p.protein,p.carbs,p.fat].every(v=>v!==null&&v!==undefined&&Number.isFinite(Number(v))))return;
+   if(![p.calories,p.protein,p.carbs,p.fat].every(v=>v!==null&&v!==undefined&&Number.isFinite(Number(v))))return;
    const item={name:f.name,calories:Number(p.calories),protein:Number(p.protein),carbs:Number(p.carbs),fats:Number(p.fat),fibre:p.fibre==null?null:Number(p.fibre),sugars:p.sugars==null?null:Number(p.sugars),source:"CoFID 2021",foodCode:f.code};
-   add(item,"CoFID · "+f.name,isPrepared(f.name)?3:0,score);
+   add(item,"CoFID · "+f.name,0);
   });
+  render();
  }catch(e){console.warn("CoFID search:",e);}
- // Search products from the UK supermarkets requested. Plain single foods rank above prepared/mixed products.
- const supermarkets=[
-  {name:"Aldi",tag:"aldi"},{name:"Asda",tag:"asda"},{name:"Tesco",tag:"tesco"},
-  {name:"Lidl",tag:"lidl"},{name:"Iceland",tag:"iceland"}
- ];
- const fetchRetailer=async retailer=>{
-  const url="https://world.openfoodfacts.org/cgi/search.pl?search_terms="+encodeURIComponent(q)+
-   "&search_simple=1&action=process&json=1&page_size=100&sort_by=unique_scans_n"+
-   "&fields=product_name,product_name_en,brands,stores,stores_tags,nutriments,ingredients_text,categories_tags&stores_tags="+encodeURIComponent(retailer.tag);
-  const res=await fetch(url);if(!res.ok)throw new Error(retailer.name+" product search unavailable");
-  const data=await res.json();
-  (data.products||[]).forEach(p=>{
-   const name=(p.product_name||p.product_name_en||"").trim(),brand=String(p.brands||"");
-   if(isPreparedProduct(name,p.categories_tags||[]))return;
-   const n=p.nutriments||{};
-   const kcal=n["energy-kcal_100g"]??(n["energy_100g"]?Math.round(n["energy_100g"]/4.184):null);
-   const protein=n.proteins_100g,carbs=n.carbohydrates_100g,fat=n.fat_100g;
-   if(!name||![kcal,protein,carbs,fat].every(v=>v!==undefined&&v!==null&&Number.isFinite(Number(v))))return;
-   const fibre=n.fiber_100g??n.fibre_100g??null,sugars=n.sugars_100g??null;
+ // Search broadly, then match retailer tags/brand locally. This avoids relying on inconsistent store-tag filters.
+ const supermarkets=[{name:"Aldi",tag:"aldi"},{name:"Asda",tag:"asda"},{name:"Lidl",tag:"lidl"},{name:"Tesco",tag:"tesco"},{name:"Iceland",tag:"iceland"}];
+ const retailerSearch=async retailer=>{
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),9000);
+  try{
+   const url="https://world.openfoodfacts.org/cgi/search.pl?search_terms="+encodeURIComponent(q)+"&search_simple=1&action=process&json=1&page_size=60&sort_by=unique_scans_n&fields=product_name,product_name_en,brands,stores,stores_tags,nutriments,categories_tags";
+   const res=await fetch(url,{signal:controller.signal});if(!res.ok)throw new Error("HTTP "+res.status);
+   const data=await res.json();
+   (data.products||[]).forEach(p=>{
+    const name=(p.product_name||p.product_name_en||"").trim(),brand=String(p.brands||"");
+    if(!name||!isSingleFood(name,p.categories_tags||[]))return;
+    const tags=(p.stores_tags||[]).map(x=>String(x).toLowerCase()),stores=String(p.stores||"").toLowerCase(),brands=brand.toLowerCase();
+    const retailerHit=tags.some(x=>x.includes(retailer.tag))||stores.includes(retailer.name.toLowerCase())||brands.includes(retailer.name.toLowerCase());
+    if(!retailerHit)return;
+    const n=p.nutriments||{},kcal=n["energy-kcal_100g"]??(n["energy_100g"]?Math.round(n["energy_100g"]/4.184):null);
+    const protein=n.proteins_100g,carbs=n.carbohydrates_100g,fat=n.fat_100g;
+    if(![kcal,protein,carbs,fat].every(v=>v!==undefined&&v!==null&&Number.isFinite(Number(v))))return;
+    const fibre=n.fiber_100g??n.fibre_100g??null,sugars=n.sugars_100g??null;
     const item={name,calories:Number(kcal),protein:Number(protein),carbs:Number(carbs),fats:Number(fat),fibre:fibre==null?null:Number(fibre),sugars:sugars==null?null:Number(sugars),brand,source:retailer.name};
-   add(item,retailer.name+" · "+name+(brand?" — "+brand:""),retailer.name==="Aldi"?1:2,simpleScore(name));
-  });
+    add(item,retailer.name+" · "+name+(brand?" — "+brand:""),1);
+   });
+  }finally{clearTimeout(timeout);}
  };
- const retailerResults=await Promise.allSettled(supermarkets.map(fetchRetailer));
- retailerResults.forEach((r,i)=>{if(r.status==="rejected")console.warn(supermarkets[i].name+" food search:",r.reason);});
- if(requestId!==foodSearchRequestId)return;
- // De-duplicate, keeping CoFID staples first and excluding ready-made/prepared meals entirely.
- const seen=new Set(),ordered=candidates.sort((a,b)=>a.priority-b.priority||b.score-a.score||a.item.name.localeCompare(b.item.name));
- ordered.forEach(({item,label})=>{
-  const key=(item.name+"|"+(item.brand||item.source||"")).toLowerCase();
-  if(seen.has(key)||foodLookupCache.has(label.toLowerCase()))return;
-  seen.add(key);
-  const opt=document.createElement("option");opt.value=label;list.append(opt);
-  foodLookupCache.set(label.toLowerCase(),item);foodLookupCache.set(item.name.toLowerCase(),item);
- });
- if(list.options.length>60)Array.from(list.options).slice(60).forEach(opt=>opt.remove());
- if(!list.options.length){const opt=document.createElement("option");opt.value="No matching food found — try another search";list.append(opt);}
- showFoodSearchResults();
+ const results=await Promise.allSettled(supermarkets.map(retailerSearch));
+ results.forEach((r,i)=>{if(r.status==="rejected")console.warn(supermarkets[i].name+" food search:",r.reason);});
+ render();
 }
 function applyFoodLookup(input){
  const item=foodLookupCache.get(input.value.trim().toLowerCase());
