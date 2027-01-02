@@ -3033,7 +3033,7 @@ async function searchFoodDatabase(term){
    const p=f.per100||{};
    if(![p.calories,p.protein,p.carbs,p.fat].every(v=>v!==null&&v!==undefined&&Number.isFinite(Number(v))))return;
    const item={name:f.name,calories:Number(p.calories),protein:Number(p.protein),carbs:Number(p.carbs),fats:Number(p.fat),fibre:p.fibre==null?null:Number(p.fibre),sugars:p.sugars==null?null:Number(p.sugars),source:f.source||"Sports nutrition",brand:f.brand,servingG:f.servingG||null};
-   add(item,f.brand+" · "+f.name,0);
+   add(item,f.brand+" · "+f.name,1);
   });
   render();
  }catch(e){console.warn("Supplement search:",e);}
