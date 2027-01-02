@@ -2945,7 +2945,12 @@ function nutritionPlanVisual(total,mealRows,heading="PLAN OVERVIEW",progressPerc
 }
 // Shared searchable food lookup. Open Food Facts supplies branded product data per 100g.
 const foodLookupCache=new Map();
-let foodSearchTimer=null,cofidFoods=null,cofidLoadPromise=null;
+let foodSearchTimer=null,cofidFoods=null,cofidLoadPromise=null,supplementFoods=null,supplementLoadPromise=null;
+async function loadSupplementFoods(){
+ if(supplementFoods)return supplementFoods;
+ if(!supplementLoadPromise)supplementLoadPromise=fetch("./data/supplements.json").then(r=>{if(!r.ok)throw new Error("Supplement database could not be loaded");return r.json();}).then(d=>{supplementFoods=Array.isArray(d.foods)?d.foods:[];return supplementFoods;});
+ return supplementLoadPromise;
+}
 async function loadCofidFoods(){
  if(cofidFoods)return cofidFoods;
  if(!cofidLoadPromise)cofidLoadPromise=fetch("./data/cofid.json").then(r=>{if(!r.ok)throw new Error("CoFID database could not be loaded");return r.json();}).then(d=>{cofidFoods=Array.isArray(d.foods)?d.foods:[];return cofidFoods;});
@@ -3018,6 +3023,20 @@ async function searchFoodDatabase(term){
   if(!list.options.length){const opt=document.createElement("option");opt.value="No individual foods found — try a shorter search";list.append(opt);}
   showFoodSearchResults();
  };
+ // Add verified supplement products before generic CoFID foods.
+ try{
+  const supplements=await loadSupplementFoods();
+  if(requestId!==foodSearchRequestId)return;
+  supplements.forEach(f=>{
+   const name=String(f.name||"").toLowerCase(),brand=String(f.brand||"").toLowerCase();
+   if(!tokens.some(t=>name.includes(t)||brand.includes(t)))return;
+   const p=f.per100||{};
+   if(![p.calories,p.protein,p.carbs,p.fat].every(v=>v!==null&&v!==undefined&&Number.isFinite(Number(v))))return;
+   const item={name:f.name,calories:Number(p.calories),protein:Number(p.protein),carbs:Number(p.carbs),fats:Number(p.fat),fibre:p.fibre==null?null:Number(p.fibre),sugars:p.sugars==null?null:Number(p.sugars),source:f.source||"Sports nutrition",brand:f.brand,servingG:f.servingG||null};
+   add(item,f.brand+" · "+f.name,1);
+  });
+  render();
+ }catch(e){console.warn("Supplement search:",e);}
  // Render CoFID results immediately; do not make users wait for retailer APIs.
  try{
   const foods=await loadCofidFoods();
@@ -3032,7 +3051,7 @@ async function searchFoodDatabase(term){
    const p=f.per100||{};
    if(![p.calories,p.protein,p.carbs,p.fat].every(v=>v!==null&&v!==undefined&&Number.isFinite(Number(v))))return;
    const item={name:f.name,calories:Number(p.calories),protein:Number(p.protein),carbs:Number(p.carbs),fats:Number(p.fat),fibre:p.fibre==null?null:Number(p.fibre),sugars:p.sugars==null?null:Number(p.sugars),source:"CoFID 2021",foodCode:f.code};
-   add(item,"CoFID · "+f.name,1);
+   add(item,"CoFID · "+f.name,2);
   });
   render();
  }catch(e){console.warn("CoFID search:",e);}

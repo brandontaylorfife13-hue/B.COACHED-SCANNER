@@ -1,0 +1,75 @@
+{
+  "_about": "Curated UK sports nutrition products. Values are per 100g. Where a brand does not expose a readable flavour-specific nutrition panel, no guessed values are included. Always check the tub label for the exact flavour and batch.",
+  "foods": [
+    {
+      "name": "Performance Protein, Chocolate Caramel",
+      "brand": "tbJP",
+      "source": "tbJP / retailer nutrition panel (Chocolate Caramel)",
+      "servingG": 30,
+      "per100": {
+        "calories": 393.3,
+        "protein": 70,
+        "carbs": 20,
+        "fat": 3.67,
+        "fibre": null,
+        "sugars": 11.8
+      }
+    },
+    {
+      "name": "Performance Protein, Smooth Series (Caramel Biscuit)",
+      "brand": "tbJP",
+      "source": "Protein Pick and Mix nutrition panel (Caramel Biscuit)",
+      "servingG": 30,
+      "per100": {
+        "calories": 403,
+        "protein": 76,
+        "carbs": 9.1,
+        "fat": 6.6,
+        "fibre": 1.4,
+        "sugars": 6.6
+      }
+    },
+    {
+      "name": "Pro Whey Blend (typical, flavour dependent)",
+      "brand": "tbJP",
+      "source": "The Supplement Store nutrition panel",
+      "servingG": 33,
+      "per100": {
+        "calories": 363,
+        "protein": 68,
+        "carbs": 11,
+        "fat": 5.2,
+        "fibre": 1.9,
+        "sugars": 8.9
+      }
+    },
+    {
+      "name": "Whey Protein, Double Chocolate",
+      "brand": "Per4m",
+      "source": "Active Sports Nutrition nutrition panel (Double Chocolate)",
+      "servingG": 30,
+      "per100": {
+        "calories": 340,
+        "protein": 70,
+        "carbs": 9.9,
+        "fat": 2.4,
+        "fibre": 1,
+        "sugars": 9.9
+      }
+    },
+    {
+      "name": "Advanced Whey Protein, Caramel Biscuit",
+      "brand": "Per4m",
+      "source": "Muscle Supply nutrition panel (Caramel Biscuit)",
+      "servingG": 30,
+      "per100": {
+        "calories": 373,
+        "protein": 70,
+        "carbs": 10.33,
+        "fat": 5.33,
+        "fibre": 1,
+        "sugars": 8.67
+      }
+    }
+  ]
+}
